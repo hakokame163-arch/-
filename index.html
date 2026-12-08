@@ -87,7 +87,7 @@ const CH=[
 {n:'タケ',type:'tet',tot:24,d:1,look:mkLook(10),tag:'鉄壁の番人',pre:[['タケ','俺の鉄壁は、誰にも\n崩せない。\n拳を打ち込んでみろ。']],post:[['タケ','崩された…か。\n狙撃手ソウが、\nこの先で待っている。']]},
  {n:'ソウ',type:'gat',tot:29,d:2,look:mkLook(8),tag:'連射の狙撃手',pre:[['ソウ','俺の連射は止まらない。\n一発でも多く、\n撃ち込んでやる。']],post:[['ソウ','弾切れ…か。\n最後の砂、リクは\n力を溜めて待っている。']]},
  {n:'リク',type:'chg',tot:34,d:2,look:mkLook(9),tag:'【中ボス】蓄電の守護者',boss:{hp:15,arm:.95},pre:[['リク','…力は溜めた。\n城門は俺が守る。\n通りたければ、倒してみろ！']],post:[['リク','全力で負けたか…。\n行け。王の間は\nこの先だ。']]},
- {n:'メガナイト',type:'mgk',tot:24,d:2,look:mkLook(2),tag:'【ボス】鉄球の騎士メガナイト',boss:{hp:45,arm:.85,enr:1},pre:[['メガナイト','来たか、新たな王よ。\n我が鉄球は、あらゆる\n守りを砕く。'],['あなた','砕かれる前に、\n砕き返してやる！']],post:[['メガナイト','…見事だ。\n鎧の下の私は、かつて\n敗れた一人の男だった。'],['メガナイト','二度と負けぬよう、\n鉄の鎧を纏ったのだ。\n誓いは、お前に託そう。']]}
+ {n:'メガナイト',type:'mgk',tot:24,d:2,look:mkLook(2),tag:'【ボス】鉄球の騎士メガナイト',boss:{hp:55,arm:.8,enr:1},pre:[['メガナイト','来たか、新たな王よ。\n我が鉄球は、あらゆる\n守りを砕く。'],['あなた','砕かれる前に、\n砕き返してやる！']],post:[['メガナイト','…見事だ。\n鎧の下の私は、かつて\n敗れた一人の男だった。'],['メガナイト','二度と負けぬよう、\n鉄の鎧を纏ったのだ。\n誓いは、お前に託そう。']]}
  ]},
 {t:'第三章',s:'鉄の心臓',
  intro:[['#T','第三章','鉄の心臓'],['','メガナイトを倒した翌朝。\n謎の研究所から、あなたへの\n招待状が届いた。'],['','差出人は、人と機械を融合した\nボクサー、サイバーサイコ。'],['','だが、またしても\nあなたの力は封じられていた。\n必殺技も、拳の力も、ゼロだ。'],['あなた','何度奪われても、\n拳でつかみ取るだけだ。']],
@@ -98,7 +98,7 @@ const CH=[
  {n:'ナナ',type:'spd',tot:24,d:1,look:mkLook(13),tag:'高速試作機',pre:[['ナナ','私の速さに、\nついてこられるかしら？']],post:[['ナナ','…速さで負けた？\n次は、強化兵ガイよ。']]},
  {n:'ガイ',type:'pow',tot:29,d:2,look:mkLook(14),tag:'試作強化兵',pre:[['ガイ','パワーで叩き潰す。\n逃げ場はないぞ。']],post:[['ガイ','…強い。\n副所長ユウが\nお前を待っている。']]},
  {n:'ユウ',type:'tec',tot:34,d:2,look:mkLook(15),tag:'【中ボス】副所長',boss:{hp:15,arm:.95},pre:[['ユウ','サイバーサイコ様の元へ\n行くには、私を倒す\n必要があります。']],post:[['ユウ','計算外…。\n奥へどうぞ。\n主がお待ちです。']]},
- {n:'サイバーサイコ',type:'cyb',tot:28,d:2,look:mkLook(16),tag:'【ボス】改造人間サイバーサイコ',boss:{hp:35,arm:.88},pre:[['サイバーサイコ','ようこそ、挑戦者。\n私は人であることを捨て、\n機械の力を手にした。'],['あなた','拳に、心はあるのか？']],post:[['サイバーサイコ','…致命傷のはず。\nなのに、なぜ…\n心臓が、まだ熱い。'],['サイバーサイコ','これが…人の拳か。\n負けたのに、\n悪い気分ではない。']]}
+ {n:'サイバーサイコ',type:'cyb',tot:28,d:2,look:mkLook(16),tag:'【ボス】改造人間サイバーサイコ',boss:{hp:50,arm:.82},pre:[['サイバーサイコ','ようこそ、挑戦者。\n私は人であることを捨て、\n機械の力を手にした。'],['あなた','拳に、心はあるのか？']],post:[['サイバーサイコ','…致命傷のはず。\nなのに、なぜ…\n心臓が、まだ熱い。'],['サイバーサイコ','これが…人の拳か。\n負けたのに、\n悪い気分ではない。']]}
  ]}];
 const POOL=['ジン','レイ','タケ','ハル','アキラ','ソウ','リク','マオ','ユウ','カイ','ナギ','トウマ'];
 function scaleStats(type,tot){const b=TYPES.find(t=>t.id==type).st,s={};let sum=0;SK.forEach(k=>sum+=b[k]);SK.forEach(k=>s[k]=cl(Math.round(b[k]*tot/sum),1,10));return s}
@@ -276,8 +276,8 @@ const snd=(n,a)=>{try{SND.play(n,a)}catch(e){}};
  let TR={last:0,total:0,cmb:0,cmbD:0,cmbT:0,max:0,maxD:0},cfg,Fs,wins,round,phase,cdT,koT,introT,winner,reason,timeL,T=0,stop,shk,fx,PR,PT,AI,HAB,FS,bgc=null,bgK='',split,onEnd,AH,FY,HT,CT,done=false,STOP=0,NT=null,NL={};
  const newStat=()=>({hits:0,guards:0,parry:0,ctr:0,maxc:0,sp:0,dmg:0});
  function lay(){HT=split?HH:LH;CT=split?62:(SET.size=='l'?104:84);AH=HT-CT;FY=AH-12}
- function mkF(spec,i){const s=spec.st,b=spec.boss||(spec.type=='mgk'?{hp:35,arm:.9,enr:1,pl:1}:spec.type=='cyb'?{hp:30,arm:.92,pl:1}:spec.type=='ice'?{hp:28,arm:.92,pl:1}:spec.type=='vol'?{hp:32,arm:.9,enr:1,pl:1}:null),f={spec,name:spec.name,type:spec.type,look:spec.look,boss:b,i,x:i?125:55,face:i?-1:1,seed:i*2,
-  maxHp:80+s.tgh*4+(b?b.hp:0),af:(1-s.spd*.03)*(spec.type=='mgk'?1.5:1),df:(.7+s.pow*.07)*(spec.type=='gat'?.92:1),stM:30+s.tgh*3,cb:1.2+s.tec*.03,buf:.15+s.tec*.02,jg:.08+s.tec*.012,mvf:(40+s.spd*2.5)*(spec.type=='spd'?1.25:spec.type=='wlf'?1.12:spec.type=='nin'?1.1:spec.type=='mgk'?.5:1),bkf:(32+s.spd*2)*(spec.type=='mgk'?.55:1),dt:spec.type=='tgh'?.9:1,arm:b?b.arm:1,
+ function mkF(spec,i){const s=spec.st,b=spec.boss||(spec.type=='mgk'?{hp:50,arm:.82,enr:1,pl:1}:spec.type=='cyb'?{hp:45,arm:.85,pl:1}:spec.type=='ice'?{hp:28,arm:.92,pl:1}:spec.type=='vol'?{hp:32,arm:.9,enr:1,pl:1}:null),f={spec,name:spec.name,type:spec.type,look:spec.look,boss:b,i,x:i?125:55,face:i?-1:1,seed:i*2,
+  maxHp:80+s.tgh*4+(b?b.hp:0),af:(1-s.spd*.03)*(spec.type=='mgk'?1.3:spec.type=='cyb'?.88:1),df:(.7+s.pow*.07)*(spec.type=='gat'?.92:spec.type=='cyb'?1.15:1),stM:30+s.tgh*3,cb:1.2+s.tec*.03,buf:.15+s.tec*.02,jg:.08+s.tec*.012,mvf:(40+s.spd*2.5)*(spec.type=='spd'?1.25:spec.type=='wlf'?1.12:spec.type=='nin'?1.1:spec.type=='mgk'?.5:1),bkf:(32+s.spd*2)*(spec.type=='mgk'?.55:1),dt:spec.type=='tgh'?.9:1,arm:b?b.arm:1,
   sg:0,state:'idle',mv:'J',mvd:MV.J,t:0,hitDone:false,landed:false,kv:0,combo:0,cmb:0,cmbT:0,held:{L:0,R:0,G:0,D:0},guard:false,duck:false,moving:0,pend:null,pendT:0,flash:0,gt:9,stance:0,hc:0,enr:0,gs:0,gsT:0,ch:0,chq:0,gbn:0,stcd:0,psn:0,psT:0,tf:0,slow:0,frz:0,chill:0};
   f.hp=f.maxHp;f.stam=f.stM;return f}
  function mkRound(){Fs=[mkF(cfg.a,0),mkF(cfg.b,1)];if(cfg.carry)[0,1].forEach(i=>{const c=cfg.carry[i];if(c!=null)Fs[i].hp=Math.max(1,Math.round(Fs[i].maxHp*c))});if(cfg.sgc)Fs.forEach((f,i)=>f.sg=cfg.sgc[i]||0);Fs.forEach(f=>{f.sgp=f.sg;f.spLock=0});timeL=45;fx=[];RKT.length=0;stop=0;AI={t:1,reacted:0,rel:{}};AI0={t:1,reacted:0,rel:{}}}
@@ -294,16 +294,16 @@ const snd=(n,a)=>{try{SND.play(n,a)}catch(e){}};
  let ivT=0,AI0={t:1,reacted:0,rel:{}};
  function zeroX(f){const o=Fs[1-f.i],d=Math.abs(o.x-f.x);if(f.xForce){f.xv=f.xForce;f.xForce=null}else if(cfg.cvc||(cfg.ai&&f.i==1))f.xv=d>62?'howl':(o.state=='atk'||srnd()<.4)?'zc':'giga';else f.xv=d>62?'howl':'zc';snd(f.xv=='howl'?'roar':f.xv=='zc'?'stance':'mega');pop(f.x,f.xv=='howl'?'覇王の咆哮!':f.xv=='zc'?'覇王の構え':'覇王ブロー!','#ffd36b')}
  function intim(){Fs.forEach(f=>{if(!isZ(f))return;const o=Fs[1-f.i];o.intim=1;if(round==1&&!cfg.train){ivT=1.1;shk=.7;fx.push({k:'r',x:f.x,y:FY-14,t:0,life:.9});o.flash=.5}snd('intim');pop(o.x,'威圧!','#c8f')})}
- function cybX(f){const o=Fs[1-f.i],d=Math.abs(o.x-f.x),ai=cfg.cvc||(cfg.ai&&f.i==1);f.bmbD=0;f.rkL=0;if(f.xForce){f.xv=f.xForce;f.xForce=null}else if(ai)f.xv=(f.hp<=f.maxHp*.3&&d<=56)?'bmb':d>50?'rkt':(o.state=='atk'&&srnd()<.6)?'cwl':'rkt';else f.xv=d>45?'rkt':o.state=='atk'?'cwl':'rkt';pop(f.x,f.xv=='rkt'?'ロケットパンチ!':f.xv=='cwl'?'鉄壁':'自爆準備!','#8cf');if(f.xv=='rkt')snd('mega');else if(f.xv=='bmb')snd('roar')}
+ function cybX(f){const o=Fs[1-f.i],d=Math.abs(o.x-f.x),ai=cfg.cvc||(cfg.ai&&f.i==1);f.bmbD=0;f.rkL=0;if(f.xForce){f.xv=f.xForce;f.xForce=null}else if(ai)f.xv=(d<=56&&(o.hp<=48||(f.hp<=f.maxHp*.3&&srnd()<.35)))?'bmb':d>50?'rkt':(o.state=='atk'&&srnd()<.6)?'cwl':'rkt';else f.xv=d>45?'rkt':o.state=='atk'?'cwl':'rkt';pop(f.x,f.xv=='rkt'?'ロケットパンチ!':f.xv=='cwl'?'鉄壁':'自爆準備!','#8cf');if(f.xv=='rkt')snd('mega');else if(f.xv=='bmb')snd('roar')}
  function cybTap(p){const f=Fs[p];if(f.type=='cyb'&&f.sg>=100)f.xForce='rkt'}
  function iceHit(o,px){if(o.frz>0||o.state=='ko')return;o.slow=4;o.chT=2;o.chill=(o.chill||0)+1;if(o.chill>=3){o.chill=0;o.slow=0;o.frz=.8;pop(px,'FREEZE!','#bff');snd('guard')}else pop(px,'CHILL '+o.chill+'/3','#8ef')}
  function iceX(f){const o=Fs[1-f.i],d=Math.abs(o.x-f.x),ai=cfg.cvc||(cfg.ai&&f.i==1);f.rkL=0;f.iD=0;if(f.xForce){f.xv=f.xForce;f.xForce=null}else if(ai)f.xv=(f.cmb>0&&srnd()<.5)?'igt':d>50?'ick':'ifr';else f.xv=d>50?'ick':'ifr';pop(f.x,f.xv=='ick'?'アイシクル!':f.xv=='ifr'?'フリーズエア!':'氷パンチ連打!','#8ef');snd(f.xv=='igt'?'super':'mega')}
  function iceUpd(f,m){if(f.xv=='ick'&&f.t>=m.st&&!f.rkL){f.rkL=1;const s=Math.sign(Fs[1-f.i].x-f.x)||f.face||1;RKT.push({i:f.i,x:f.x+s*14,x0:f.x+s*14,s,t:0,dy:0,ic:1});snd('mega');spark(f.x+s*14,'#8ef')}else if(f.xv=='ifr'&&f.t>=m.st&&!f.iD){f.iD=1;const o=Fs[1-f.i];fx.push({k:'r',x:f.x,y:FY-14,t:0,life:.5});if(Math.abs(o.x-f.x)<=m.rg&&o.state!='ko'&&o.inv<=0){o.slow=0;o.chill=0;o.frz=.8;o.flash=.3;pop(o.x,'FREEZE!','#8ef');snd('guard')}}}
 function volX(f){const o=Fs[1-f.i],d=Math.abs(o.x-f.x),ai=cfg.cvc||(cfg.ai&&f.i==1);f.rkL=0;f.vD=0;if(f.xForce){f.xv=f.xForce;f.xForce=null}else if(ai)f.xv=d>55?(srnd()<.25?'vbm':'vfb'):((o.state=='idle'&&o.guard)||srnd()<.7?'vpl':'vbm');else f.xv=d>55?'vfb':'vpl';pop(f.x,f.xv=='vfb'?'火球!':f.xv=='vpl'?'火柱!':'大噴火!','#fa4');snd(f.xv=='vbm'?'roar':'mega')}
  function volUpd(f,m){if(f.xv=='vfb'&&f.t>=m.st&&!f.rkL){f.rkL=1;const s=Math.sign(Fs[1-f.i].x-f.x)||f.face||1;RKT.push({i:f.i,x:f.x+s*14,x0:f.x+s*14,s,t:0,dy:0,ic:1,fb:1});snd('mega');spark(f.x+s*14,'#fa4')}else if(f.xv!='vfb'&&f.t>=m.st&&!f.vD){f.vD=1;shk=f.xv=='vbm'?.5:.2;snd('slam')}}
-const RKT=[],FBM={dmg:18,hs:.45,kn:12,rk:1},RKM={dmg:22,hs:.5,kn:22,rk:1},ICM={dmg:16,hs:.4,kn:10,rk:1};
+const RKT=[],FBM={dmg:18,hs:.45,kn:12,rk:1},RKM={dmg:26,hs:.5,kn:22},ICM={dmg:16,hs:.4,kn:10,rk:1};
 function launchRk(f){const o=Fs[1-f.i],s=Math.sign(o.x-f.x)||f.face||1,x0=f.x+s*14;RKT.push({i:f.i,x:x0,x0,s,t:0,dy:f.jy||0});snd('mega');spark(x0,'#fa4')}
-function cybUpd(f,m,dt){if(f.xv=='rkt'){f.jy=f.t<m.st?Math.sin(f.t/m.st*Math.PI/2)*26:Math.cos(Math.min(1,(f.t-m.st)/(m.ac+m.rc))*Math.PI/2)*26;if(f.t>=m.st&&!f.rkL){f.rkL=1;launchRk(f)}}else if(f.xv=='bmb'&&f.t>=m.st&&!f.bmbD){f.bmbD=1;f.hp=1;shk=.7;stop=.12;snd('crush');fx.push({k:'r',x:f.x,y:FY-14,t:0,life:.7});pop(f.x,'自爆!','#f84')}}
+function cybUpd(f,m,dt){if(f.xv=='rkt'){f.jy=f.t<m.st?Math.sin(f.t/m.st*Math.PI/2)*26:Math.cos(Math.min(1,(f.t-m.st)/(m.ac+m.rc))*Math.PI/2)*26;if(f.t>=m.st&&!f.rkL){f.rkL=1;launchRk(f)}}else if(f.xv=='bmb'&&f.t>=m.st&&!f.bmbD){f.bmbD=1;f.hp=Math.max(1,f.hp-f.maxHp*.2);shk=.7;stop=.12;snd('crush');fx.push({k:'r',x:f.x,y:FY-14,t:0,life:.7});pop(f.x,'自爆!','#f84')}}
  function mgkX(f){const o=Fs[1-f.i],d=Math.abs(o.x-f.x),dr=Math.sign(o.x-f.x)||1;if(d>60){f.xv='dash';f.dd=dr;f.cr=0;pop(f.x,'MEGA RUSH!','#f84');snd('mega')}else{f.xv='slam';f.slS=0;f.sx=f.x;f.tx=cl(o.x-dr*26,12,W-12);pop(f.x,'MEGA CRASH!','#f84')}}
  function mgkCatch(f,o,m){const dr=f.dd,px=o.x;
   if(o.state=='idle'&&o.wall>0){if(o.type=='cyb'){const rf=30*f.df*.5*f.dt*f.arm;f.hp-=rf;dealt(o,rf);f.flash=.2;pop(px,'REFLECT!','#4ff');snd('parry');chk(f)}else pop(px,'IRON WALL','#ccc');spark(px,'#ccc');f.t=m.st+m.ac;stop=.06;return 1}
@@ -403,7 +403,7 @@ function cybUpd(f,m,dt){if(f.xv=='rkt'){f.jy=f.t<m.st?Math.sin(f.t/m.st*Math.PI/
   if(AIx.pg){AIx.pg.t-=dt;if(AIx.pg.t<=0){hold('G',AIx.pg.dur);AIx.pg=null}}
   if(o.state=='atk'&&d<oReach(o)&&!AIx.reacted){AIx.reacted=1;aiReact(ix,AIx,f,o,lv,d,hold)}
   /* 飛んでくるロケット・つららはダックでよける */
-  for(const r of RKT){if(r.i==ix)continue;const rd=f.x-r.x;if(Math.abs(rd)<48&&rd*r.s>0&&!r['a'+ix]){r['a'+ix]=1;if(srnd()<[.3,.6,.9][lv])hold('D',.4)}}
+  for(const r of RKT){if(r.i==ix)continue;const rd=f.x-r.x;if(Math.abs(rd)<48&&rd*r.s>0&&!r['a'+ix]){r['a'+ix]=1;if(srnd()<[.3,.6,.9][lv]){if(r.ic)hold('D',.4);else hold('G',.4)}}}
   if(f.state=='atk'&&f.landed&&!f.pend&&srnd()<[.02,.04,.07][lv]){const c=CANCEL[f.mv];if(c&&c.length){f.pend=c[Math.floor(srnd()*c.length)];f.pendT=.3}}
   /* スキを見たら即反撃：ガードブレイク・凍結・大技の後スキ */
   if(f.state=='idle'&&!AIx.pg&&!(o.wall>0)){const m=o.mvd,win=o.state=='gb'||o.state=='hit'&&o.frz>0?(o.frz>0?o.frz:o.t):(o.state=='atk'&&!o.stance&&o.t>=m.st+m.ac)?m.st+m.ac+m.rc-o.t:0,key=o.state+(o.mv||'')+Math.round(o.t*0);
@@ -616,7 +616,7 @@ function drawVs(){bg();win(6,20,W-12,LH-60);tx('たいせん',W/2,40,'#ffd36b',1
 function selP1(){openSel(vs.ai?'あなたの選手':'P1 の選手',P1||{type:'spd',look:mkLook(0)},(t,l)=>{P1={type:t,look:l};if(vs.ai)goVs();else selP2()});CS.back='vsmenu'}
 function selP2(){openSel('P2 の選手',P2||{type:'pow',look:mkLook(3)},(t2,l2)=>{P2={type:t2,look:l2};goVs()},null,'hand2');CS.back=selP1;CS.flip=1}
 function goVs(){const a=specP(P1,vs.ai?'あなた':'P1');let b;
- if(vs.ai){b=vs.ot=='boss'?mkSpec('pow','ゼロ',mkLook(0),scaleStats('pow',46),{boss:{hp:40,arm:.8,enr:1,z:1}}):vs.ot=='mgk'?mkSpec('mgk','メガナイト',mkLook(2),tinfo('mgk').st,{boss:{hp:45,arm:.85,enr:1}}):vs.ot=='cyb'?mkSpec('cyb','サイバーサイコ',mkLook(16),tinfo('cyb').st,{boss:{hp:40,arm:.88}}):vs.ot=='ice'?mkSpec('ice','フロスト',mkLook(9),tinfo('ice').st,{boss:{hp:40,arm:.88,pl:1}}):vs.ot=='vol'?mkSpec('vol','イグニス',mkLook(17),tinfo('vol').st,{boss:{hp:40,arm:.88,enr:1,pl:1}}):mkSpec(vs.ot,tinfo(vs.ot).nm,mkLook(5),tinfo(vs.ot).st)}else b=specP(P2,'P2');
+ if(vs.ai){b=vs.ot=='boss'?mkSpec('pow','ゼロ',mkLook(0),scaleStats('pow',46),{boss:{hp:40,arm:.8,enr:1,z:1}}):vs.ot=='mgk'?mkSpec('mgk','メガナイト',mkLook(2),tinfo('mgk').st,{boss:{hp:55,arm:.8,enr:1}}):vs.ot=='cyb'?mkSpec('cyb','サイバーサイコ',mkLook(16),tinfo('cyb').st,{boss:{hp:50,arm:.82}}):vs.ot=='ice'?mkSpec('ice','フロスト',mkLook(9),tinfo('ice').st,{boss:{hp:40,arm:.88,pl:1}}):vs.ot=='vol'?mkSpec('vol','イグニス',mkLook(17),tinfo('vol').st,{boss:{hp:40,arm:.88,enr:1,pl:1}}):mkSpec(vs.ot,tinfo(vs.ot).nm,mkLook(5),tinfo(vs.ot).st)}else b=specP(P2,'P2');
  startFight(a,b,{ai:vs.ai,diff:vs.diff,tag:vs.ai&&vs.ot=='boss'?'覇王ゼロ':vs.ai&&vs.ot=='mgk'?'鉄球の騎士メガナイト':vs.ai&&vs.ot=='cyb'?'改造人間サイバーサイコ':vs.ai&&vs.ot=='ice'?'氷の女王フロスト':vs.ai&&vs.ot=='vol'?'炎の魔人イグニス':'',cb:()=>scr='vsmenu'})}
 function drawResult(){bg();const r=RS,o=r.o,n=o.cvc?o.names:(o.ai?['あなた','PC']:['P1','P2']);win(6,24,W-12,LH-60);
  const w=r.winner,txt=(o.ai&&!o.cvc)?(w==0?'YOU WIN!':'YOU LOSE'):(w<0?'DRAW':n[w]+' の勝ち！');tx(txt,W/2,50,w==0?'#ffd36b':'#8aa0ff',18,'center');tx('ラウンド '+r.wins[0]+' - '+r.wins[1],W/2,72,'#fff',9,'center');
@@ -686,8 +686,8 @@ let CV={a:'spd',b:'pow',da:1,db:1,act:0,n:30,res:null,run:null},CVS=1;
 function cvName(id){return id=='boss'?'覇王ゼロ':tinfo(id).nm}
 function cvSpec(id,side){
  if(id=='boss')return mkSpec('pow','ゼロ',mkLook(0),scaleStats('pow',46),{boss:{hp:40,arm:.8,enr:1,z:1}});
- if(id=='mgk')return mkSpec('mgk','メガナイト',mkLook(2),tinfo('mgk').st,{boss:{hp:45,arm:.85,enr:1}});
- if(id=='cyb')return mkSpec('cyb','サイバーサイコ',mkLook(16),tinfo('cyb').st,{boss:{hp:40,arm:.88}});
+ if(id=='mgk')return mkSpec('mgk','メガナイト',mkLook(2),tinfo('mgk').st,{boss:{hp:55,arm:.8,enr:1}});
+ if(id=='cyb')return mkSpec('cyb','サイバーサイコ',mkLook(16),tinfo('cyb').st,{boss:{hp:50,arm:.82}});
   if(id=='ice')return mkSpec('ice','フロスト',mkLook(9),tinfo('ice').st,{boss:{hp:40,arm:.88,pl:1}});
   if(id=='vol')return mkSpec('vol','イグニス',mkLook(17),tinfo('vol').st,{boss:{hp:40,arm:.88,enr:1,pl:1}});
  return mkSpec(id,tinfo(id).nm,mkLook(side?5:1),tinfo(id).st)}
