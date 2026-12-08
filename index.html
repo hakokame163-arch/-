@@ -372,17 +372,17 @@ function cybUpd(f,m,dt){if(f.xv=='rkt'){f.jy=f.t<m.st?Math.sin(f.t/m.st*Math.PI/
   if(o.stance)return;/* カウンター構え：何もしない（殴ると反撃される） */
   if(X&&(m.dmg<=0)&&!(o.type=='mgk'&&o.xv=='dash'))return;/* 飛び道具・凍結などは別処理 */
   /* 構え・鉄壁・アーマー持ちは、相手が手を出した瞬間に必殺で返す */
-  if(f.state=='idle'&&f.sg>=100&&!f.spec.nosup&&!o.stance&&srnd()<[.2,.45,.75][lv]){const t=f.type,Z=isZ(f);
+  if(f.state=='idle'&&f.sg>=100&&!f.spec.nosup&&!o.stance&&srnd()<[.1,.25,.45][lv]){const t=f.type,Z=isZ(f);
    if(((t=='tec'||Z)&&!X&&left>.06&&d<=50)||(t=='tet'&&!(X&&o.type=='nin'))||(t=='cyb'&&!X)||(t=='tgh'&&!X&&left>eff(f,'X').st&&d<=42)){atk(ix,'X');return}}
-  if(srnd()>[.25,.5,.8][lv]){if(srnd()<[.1,.2,.3][lv])stepDo(ix,away);return}
+  if(srnd()>[.2,.4,.6][lv]){if(srnd()<[.1,.15,.2][lv])stepDo(ix,away);return}
   const gb=k=='U'||!!m.gb||o.type=='mgk',noG=(X&&o.type=='nin')||o.tf>0,duck=k=='J'||k=='S'||(X&&DUCKX(o));
   /* 出の遅い技にはジャブで割り込む（アーマー技・必殺には割り込まない） */
-  if(lv>=1&&f.state=='idle'&&!m.armor&&!X){const e=eff(f,'J');if(d<=e.rg&&e.st<left-.03&&srnd()<[0,.3,.55][lv]){atk(ix,'J');return}}
+  if(lv>=1&&f.state=='idle'&&!m.armor&&!X){const e=eff(f,'J');if(d<=e.rg&&e.st<left-.03&&srnd()<[0,.15,.3][lv]){atk(ix,'J');return}}
   if(duck){hold('D',left+.35);return}
   if(o.type=='mgk'&&X&&o.xv=='dash'){const tc=left+Math.max(0,d-20)/270;AIx.pg={t:Math.max(0,tc-jg*.5),dur:.5};return}
   if(noG){if(!(X&&o.type=='nin'))stepDo(ix,away);return}/* ガード不能：下がる */
-  if(gb){if(srnd()<[.1,.45,.8][lv])AIx.pg={t:Math.max(0,left-jg*.5),dur:.35};else stepDo(ix,away);return}/* ガード破壊技：ジャストガードを狙うか下がる */
-  if(lv==2&&srnd()<.4)AIx.pg={t:Math.max(0,left-jg*.5),dur:left+.3};else hold('G',left+.3)}
+  if(gb){if(srnd()<[.05,.25,.45][lv])AIx.pg={t:Math.max(0,left-jg*.5),dur:.35};else stepDo(ix,away);return}/* ガード破壊技：ジャストガードを狙うか下がる */
+  if(lv==2&&srnd()<.2)AIx.pg={t:Math.max(0,left-jg*.5),dur:left+.3};else hold('G',left+.3)}
  function aiX(f,o,d,lv,AIx){if(f.sg<100||f.spec.nosup||f.type=='rky'||(f.type=='chg'&&f.ch<100))return 0;if(f.type=='trf'&&!(f.tf>0)&&f.hp>f.maxHp*.5)return 0;
   if(o.wall>0||o.stance||o.inv>0)return 0;const oa=o.state=='atk',og=o.state=='idle'&&o.guard,op=o.state=='gb'||o.frz>0,rec=AIx.oT<1.2;
   if(isZ(f))return d>62||oa||op||srnd()<.5;
@@ -401,13 +401,14 @@ function cybUpd(f,m,dt){if(f.xv=='rkt'){f.jy=f.t<m.st?Math.sin(f.t/m.st*Math.PI/
   AIx.oT=(AIx.oT==null?9:AIx.oT)+dt;
   if(o.state=='atk'&&(AIx.lt==null||o.t<AIx.lt)){AIx.reacted=0;AIx.oT=0}AIx.lt=o.state=='atk'?o.t:null;
   if(AIx.pg){AIx.pg.t-=dt;if(AIx.pg.t<=0){hold('G',AIx.pg.dur);AIx.pg=null}}
-  if(o.state=='atk'&&d<oReach(o)&&!AIx.reacted){AIx.reacted=1;aiReact(ix,AIx,f,o,lv,d,hold)}
+  if(o.state=='atk'&&d<oReach(o)&&!AIx.reacted&&o.t>=[.3,.22,.16][lv]){AIx.reacted=1;aiReact(ix,AIx,f,o,lv,d,hold)}
   /* 飛んでくるロケット・つららはダックでよける */
-  for(const r of RKT){if(r.i==ix)continue;const rd=f.x-r.x;if(Math.abs(rd)<48&&rd*r.s>0&&!r['a'+ix]){r['a'+ix]=1;if(srnd()<[.3,.6,.9][lv]){if(r.ic)hold('D',.4);else hold('G',.4)}}}
+  for(const r of RKT){if(r.i==ix)continue;const rd=f.x-r.x;if(Math.abs(rd)<48&&rd*r.s>0&&!r['a'+ix]){r['a'+ix]=1;if(srnd()<[.2,.4,.65][lv]){if(r.ic)hold('D',.4);else hold('G',.4)}}}
   if(f.state=='atk'&&f.landed&&!f.pend&&srnd()<[.02,.04,.07][lv]){const c=CANCEL[f.mv];if(c&&c.length){f.pend=c[Math.floor(srnd()*c.length)];f.pendT=.3}}
   /* スキを見たら即反撃：ガードブレイク・凍結・大技の後スキ */
   if(f.state=='idle'&&!AIx.pg&&!(o.wall>0)){const m=o.mvd,win=o.state=='gb'||o.state=='hit'&&o.frz>0?(o.frz>0?o.frz:o.t):(o.state=='atk'&&!o.stance&&o.t>=m.st+m.ac)?m.st+m.ac+m.rc-o.t:0,key=o.state+(o.mv||'')+Math.round(o.t*0);
-   if(win>.12&&AIx.pk!==key){AIx.pk=key;if(srnd()<[.25,.55,.85][lv]){let best=null;for(const k of ['U','H','S','J']){const e=eff(f,k);if(d<=e.rg&&e.st<win-.02&&(!best||MV[k].dmg>MV[best].dmg))best=k}
+   const rd=[.3,.22,.16][lv];if(win>.12)AIx.pw=(AIx.pw||0)+dt;else AIx.pw=0;
+   if(win>.12&&AIx.pw>=rd&&AIx.pk!==key){AIx.pk=key;if(srnd()<[.15,.35,.6][lv]){let best=null;for(const k of ['U','H','S','J']){const e=eff(f,k);if(d<=e.rg&&e.st<win-.02&&(!best||MV[k].dmg>MV[best].dmg))best=k}
      if(f.sg>=100&&aiX(f,o,d,lv,AIx)&&srnd()<.5)best='X';if(best){f.held.G=f.held.D=f.held.L=0;delete AIx.rel.G;delete AIx.rel.D;delete AIx.rel.L;atk(ix,best);return}if(d>38&&win>.4){f.held.R=1;AIx.rel.R=.25}}}
    if(win<=.12)AIx.pk=null}
   AIx.t-=dt;if(AIx.t>0)return;AIx.t=[.55,.35,.2][lv]*(.6+srnd()*.8)*(f.enr?.7:1);
