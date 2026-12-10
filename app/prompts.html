@@ -29,6 +29,7 @@ h2{font:900 20px/1.2 "Noto Sans JP";margin:30px 0 10px;scroll-margin-top:12px}
 .top{display:flex;align-items:center;gap:8px}
 .fn{font:800 13px/1 ui-monospace,Menlo,monospace;color:var(--acc);background:rgba(255,210,63,.1);padding:4px 7px;border-radius:6px}
 .el{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ec);font-weight:900;font-size:11px;color:#fff}
+.fx{margin-left:auto;font-size:11px;font-weight:800;color:#ff8ab3}
 .rr{font-size:12px;font-weight:800;color:var(--sub)}
 .nm{font-weight:900;font-size:16px;margin:6px 0 0}.tt{font-size:12px;color:var(--sub)}
 .row{display:flex;gap:6px;margin-top:10px}
@@ -44,7 +45,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <body>
 <div class="wrap">
 <h1>政経ダンジョン 画像プロンプト集</h1>
-<p class="lead">キャラ30・敵15・ボス4・背景4、全53枚。カードの「コピー」を押してGeminiに貼るだけ。</p>
+<p class="lead">キャラ30・敵15・ボス4・背景4、全53枚。カードの「コピー」を押してGeminiに貼るだけ。♡色気UPの付いた女性キャラは、大人っぽく色気のある描き方を指定済み。</p>
 <div class="steps"><ol>
 <li>Geminiで画像を作るモードにして、<b>コピーしたプロンプトをそのまま貼る</b>（1回に1枚）</li>
 <li>キャラ・敵・ボスは<b>背景が緑一色</b>で出てくればOK。アプリが自動で背景を消す</li>
@@ -81,12 +82,12 @@ const CH=[
 ['c06','fire',3,'ゼイゼイ','ひのこ税吏','A small round ember imp who collects taxes. Tiny round spectacles and a pointed hat, carrying a glowing lantern and a little abacus, a ledger book tucked under one arm, puffed cheeks, fussy but adorable, short stubby legs.'],
 ['c07','water',6,'フォレクシア','為替の海神','A majestic sea goddess of currency exchange. Long hair made of cresting ocean waves, a crown of pearls with two interlocking coin-rings, a trident whose three tines end in swirling whirlpools, a gown of translucent layered water, abstract coins of many different designs (no real currency) orbiting her like fish, a giant spiral maelstrom rising behind her shoulders, calm commanding gaze.'],
 ['c08','water',5,'セントラル','中央銀行の蒼騎士','A blue armored knight of the central bank. Ornate sapphire plate armor engraved with vault-door patterns, a tower shield shaped like a round bank vault door, a long lance with a large dial gauge near the grip, a deep navy cape with silver trim, closed visor with glowing ice-blue eyes, stoic unshakable stance.'],
-['c09','water',4,'リクイダ','流動性の歌姫','A siren songstress of liquidity, styled like an idol singer. Flowing aquamarine fins and frills, a coral tiara, a microphone made of a floating water droplet, musical notes made of liquid coins spilling into the air, joyful singing pose, water ribbons spiraling around her.'],
+['c09','water',4,'リクイダ','流動性の歌姫','A siren songstress of liquidity, styled like a glamorous diva singer. Flowing aquamarine fins and frills, a coral tiara, a microphone made of a floating water droplet, musical notes made of liquid coins spilling into the air, joyful singing pose, water ribbons spiraling around her.'],
 ['c10','water',4,'ボンドタートル','国債の氷甲亀','A huge ice turtle whose shell is a tall stack of frozen bond certificates (blank parchment with wax seals, no readable text) locked in clear ice, crystal spikes along the shell rim, a sleepy wise old face, heavy defensive stance, snowflakes drifting.'],
 ['c11','water',3,'マネーラ','しずく通貨','A tiny water-droplet creature with a shiny coin embedded in its forehead, translucent blue jelly body with light refracting inside, sparkly eyes, little splash arms raised happily, bouncy and cute.'],
 ['c12','water',3,'デポジ','預金ペンギン','A chubby baby penguin wearing a tiny bank-teller vest and bow tie, hugging a small safe with a keyhole, round belly, proud cute pose, a few bubbles around.'],
 ['c13','wood',6,'インビジブル','見えざる手の森神','A forest deity of the invisible hand. A serene androgynous forest god in robes woven from leaves and bark, an antler crown from which small golden balance scales and lantern-like market stalls hang, eyes closed in serenity, and behind it an enormous translucent ethereal hand of soft green-gold light reaching forward as if guiding everything, floating seeds and coin-like golden pollen, ancient and benevolent.'],
-['c14','wood',5,'サステナ','持続の大樹姫','A princess of the great world tree. Her dress grows from a living tree, with seventeen glowing fruits of seventeen different colors forming a rainbow ring around her branches, long hair braided with vines and blossoms, a gentle smile, holding a sapling inside a glowing orb, butterflies circling.'],
+['c14','wood',5,'サステナ','持続の大樹姫','A queen of the great world tree. Her dress grows from a living tree, with seventeen glowing fruits of seventeen different colors forming a rainbow ring around her branches, long hair braided with vines and blossoms, a gentle smile, holding a sapling inside a glowing orb, butterflies circling.'],
 ['c15','wood',4,'デマンド＆サプライ','需給の双子鹿','Twin forest deer standing back to back. One has antlers sweeping downward, the other has antlers sweeping upward, and their antlers cross to form an X with a bright glowing star exactly at the crossing point. Soft woodland fur with leaf patterns, elegant and symmetrical, treated as one combined character.'],
 ['c16','wood',4,'アコルド','協定の風精','A wind fairy of the climate accord. Translucent wings like maple leaves, a windswept dress in leaf green and sky blue, holding a slender staff topped with a small glowing earth orb, cool breeze swirls carrying leaves, kind and determined expression.'],
 ['c17','wood',3,'マーケ','若葉の市場リス','A chibi squirrel merchant wearing a tiny apron, carrying a big shiny acorn and a little balance scale, a fresh leaf on its head, huge bushy tail, cheerful salesman smile.'],
@@ -132,15 +133,26 @@ const BG2=[
 ['p2','第2編 政治','A grand gothic parliament citadel hall: three great towers seen through tall windows, red carpet leading forward, hanging plain banners, crimson and stone tones, torchlight.'],
 ['p3','第3編 経済','An underground golden vault city: rivers of coins, glowing strips of market light on the walls (no text), arches and pipes, deep blue shadows with gold highlights.'],
 ['p4','第4編 国際社会','A floating sky arena high above the earth: a ring-shaped world assembly platform, aurora in the sky, the curve of the planet below, bright cyan and gold.']];
+const FEM={
+c01:'Give her the aura of a seductive revolutionary queen: a fitted corset bodice in crimson and gold, bare shoulders, a long skirt with a high side slit opening into flames, a confident half-smile and a burning, alluring gaze over her shoulder.',
+c07:'Give her the aura of an alluring ocean goddess: a sheer layered gown of water that clings to her figure, bare shoulders and an open back, pearls draped over her collarbones, a calm, bewitching half-lidded gaze.',
+c09:'Give her the aura of a charming, flirtatious diva: a glamorous fitted stage dress with an open back and shimmering fins like a mermaid gown, a playful wink, one hand on her hip.',
+c14:'Give her the aura of a graceful, motherly yet alluring queen of nature: an elegant off-the-shoulder gown of leaves and petals that follows her curves, a soft serene smile, long flowing hair framing her face.',
+c16:'Make her an adult wind spirit with the aura of a cool, elegant beauty: a light flowing dress with bare shoulders and a high slit that dances in the wind, a mature confident smile.',
+c20:'Give her the aura of a mature, gentle and quietly alluring angel: a flowing white gown that drapes softly over her figure, bare shoulders, a tender half-lidded gaze.',
+c27:'Give her the aura of a glamorous femme fatale witch: a fitted purple gown with a deep side slit, long gloves, a sly teasing smile and a captivating gaze while she blows a bubble.',
+e10:'Make the false angel an alluring adult woman: a tempting sweet smile and an elegant flowing white dress, with the cracked mask hinting at the danger beneath her beauty.'};
+const FEMBASE='She is an adult woman in her twenties with mature, attractive adult proportions (about 7 heads tall, ignore any chibi or short proportions mentioned above): an elegant hourglass figure, graceful and slightly sensual pose, glossy lips and long lashes, fashionable fantasy costume with tasteful skin such as bare shoulders, an open back or a high leg slit, accented with jewelry. Sexy and glamorous in the way of a headline gacha heroine, but tasteful and non-explicit: no nudity, nothing lewd.';
+const fem=id=>FEM[id]?[FEMBASE,FEM[id]]:[];
 const mk=a=>a.join('\n\n');
-const pCh=c=>mk([`Create an illustration of an original fantasy character for a gacha RPG. Character: "${c[3]}" — ${c[5]}`,EL[c[1]][2],RAR[c[2]],STYLE,COMP,BG,NO]);
-const pEn=e=>mk([`Create an illustration of an original fantasy monster. ${ENS}Monster: ${e[3]}`,EL[e[1]][2],STYLE,COMP.replace('three-quarter view','three-quarter view facing slightly left'),BG,NO]);
+const pCh=c=>mk([`Create an illustration of an original fantasy character for a gacha RPG. Character: "${c[3]}" — ${c[5]}`,EL[c[1]][2],RAR[c[2]],...fem(c[0]),STYLE,COMP,BG,NO]);
+const pEn=e=>mk([`Create an illustration of an original fantasy monster. ${ENS}Monster: ${e[3]}`,EL[e[1]][2],...fem(e[0]),STYLE,COMP.replace('three-quarter view','three-quarter view facing slightly left'),BG,NO]);
 const pBs=e=>mk([`Create an illustration of an original fantasy boss monster. ${BSS}Boss: ${e[4]}`,EL[e[1]][2],STYLE,'Composition: exactly one creature, full body, centered, entire silhouette inside the canvas with a small margin, looming low-angle perspective.',BG,NO]);
 const pBg=b=>mk([b[2],BGS]);
 let done={};try{done=JSON.parse(localStorage.getItem('kz-prompt-done')||'{}')}catch(e){}
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={};
-const card=(id,col,head,name,sub,prompt)=>{P[id]=prompt;return `<div class="cd ${done[id]?'done':''}" style="--ec:${col}" data-id="${id}"><div class="top"><span class="fn">${id}.png</span>${head}</div><div class="nm">${esc(name)}</div><div class="tt">${esc(sub)}</div><div class="row"><button class="cp" data-c="${id}">コピー</button><button class="mk" data-m="${id}">${done[id]?'済':'未'}</button></div><details><summary>プロンプトを見る</summary><pre>${esc(prompt)}</pre></details></div>`};
+const card=(id,col,head,name,sub,prompt)=>{P[id]=prompt;return `<div class="cd ${done[id]?'done':''}" style="--ec:${col}" data-id="${id}"><div class="top"><span class="fn">${id}.png</span>${head}${FEM[id]?'<span class="fx">♡色気UP</span>':''}</div><div class="nm">${esc(name)}</div><div class="tt">${esc(sub)}</div><div class="row"><button class="cp" data-c="${id}">コピー</button><button class="mk" data-m="${id}">${done[id]?'済':'未'}</button></div><details><summary>プロンプトを見る</summary><pre>${esc(prompt)}</pre></details></div>`};
 document.getElementById('gCh').innerHTML=CH.map(c=>card(c[0],EL[c[1]][1],`<span class="el">${EL[c[1]][0]}</span><span class="rr">★${c[2]}</span>`,c[3],c[4],pCh(c))).join('');
 document.getElementById('gEn').innerHTML=EN.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],'ザコ敵',pEn(e))).join('');
 document.getElementById('gBoss').innerHTML=BOSS.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],e[3],pBs(e))).join('');
