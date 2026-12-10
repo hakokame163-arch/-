@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>政経ダンジョン 画像プロンプト集</title>
+<meta name="claude:search" content="政経ダンジョン（公共・政経の問題集ゲーム）のキャラ・敵・ボス・背景を画像生成AIで作るためのプロンプト集。各画像ごとに英語の詳細プロンプトとコピーボタン、保存するファイル名が並ぶ。ガチャRPG風キャラクターの作画指示書。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ゲーム開発の作画指示書。手短で迷わない
+   IDEA: ガチャRPGのキャラ設定資料ファイル
+   PICTURE: 属性色のカードがずらりと並ぶ、図鑑のような一覧
+   COLOUR and TYPE: 夜の深紫に属性5色、Noto Sans JP
+   LAYOUT: 1カラム、上に手順、下にカード。各カードにコピー */
+:root{color-scheme:dark;--bg:#130b1c;--card:#1f1430;--ink:#f3eefb;--sub:#b3a6c7;--line:#3a2b52;--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{font:900 clamp(26px,6vw,38px)/1.1 "Noto Sans JP";margin:8px 0 6px}
+.lead{color:var(--sub);margin:0 0 18px}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.steps ol{margin:0;padding-left:1.3em}.steps li{margin:4px 0}.steps b{color:var(--acc)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+h2{font:900 20px/1.2 "Noto Sans JP";margin:30px 0 10px;scroll-margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cd{position:relative;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ec);border-radius:12px;padding:12px 12px 10px}
+.cd.done{opacity:.5}
+.top{display:flex;align-items:center;gap:8px}
+.fn{font:800 13px/1 ui-monospace,Menlo,monospace;color:var(--acc);background:rgba(255,210,63,.1);padding:4px 7px;border-radius:6px}
+.el{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ec);font-weight:900;font-size:11px;color:#fff}
+.rr{font-size:12px;font-weight:800;color:var(--sub)}
+.nm{font-weight:900;font-size:16px;margin:6px 0 0}.tt{font-size:12px;color:var(--sub)}
+.row{display:flex;gap:6px;margin-top:10px}
+.cp{flex:1;min-height:44px;border:none;border-radius:10px;font:800 14px/1 "Noto Sans JP";color:#1b1206;background:var(--acc);cursor:pointer}
+.cp.ok{background:#4cc98a;color:#fff}
+.mk{min-height:44px;border:1px solid var(--line);background:none;color:var(--sub);border-radius:10px;padding:0 12px;font:700 12px/1 "Noto Sans JP";cursor:pointer}
+details{margin-top:8px}summary{cursor:pointer;font-size:12px;color:var(--sub)}
+pre{white-space:pre-wrap;font:12px/1.55 ui-monospace,Menlo,monospace;color:#d9cfe8;background:#0d0814;border-radius:8px;padding:10px;margin:6px 0 0;max-height:260px;overflow:auto}
+.note{font-size:13px;color:var(--sub);margin:4px 0 0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>政経ダンジョン 画像プロンプト集</h1>
+<p class="lead">キャラ30・敵15・ボス4・背景4、全53枚。カードの「コピー」を押してGeminiに貼るだけ。</p>
+<div class="steps"><ol>
+<li>Geminiで画像を作るモードにして、<b>コピーしたプロンプトをそのまま貼る</b>（1回に1枚）</li>
+<li>キャラ・敵・ボスは<b>背景が緑一色</b>で出てくればOK。アプリが自動で背景を消す</li>
+<li>気に入った画像を保存して、<b>カードに書いてあるファイル名</b>（例：c01.png）に変えてチャットに送る。名前を変えられなければ「これはc01」と書いて送ればOK</li>
+<li>何枚かずつ送ってくれれば、その都度アプリに組み込む。画像がないキャラは今の仮イラストのまま動く</li>
+</ol><p class="note">作った画像は「済」を押すと薄くなる（この端末に記録）。うまくいかない時は同じプロンプトでもう一度生成すると別の絵になる。</p></div>
+<nav class="nav"><a href="#ch">キャラ</a><a href="#en">敵</a><a href="#boss">ボス</a><a href="#bg">背景</a></nav>
+<h2 id="ch">ガチャキャラ（30体）</h2><div class="grid" id="gCh"></div>
+<h2 id="en">ザコ敵（15体）</h2><div class="grid" id="gEn"></div>
+<h2 id="boss">ボス（4体）</h2><div class="grid" id="gBoss"></div>
+<h2 id="bg">バトル背景（4枚）</h2><div class="grid" id="gBg"></div>
+</div>
+<script>
+{
+const EL={fire:['火','#ff5a36','Fire element. Palette: crimson, vermilion, scarlet, molten gold and warm orange; ember particles, heat shimmer, licking flame trails.'],
+water:['水','#2d8cff','Water element. Palette: sapphire, cobalt, aquamarine, pearl white and silver; bubbles, flowing water ribbons, splash droplets and caustic light.'],
+wood:['木','#2fbf5f','Wood element. Palette: deep emerald, jade, moss, olive and warm bark brown with blossom pink accents; leaves, petals, vines and floating seeds. Use deep natural greens only, never neon green.'],
+light:['光','#ffc21a','Light element. Palette: ivory, champagne gold, warm white and pale sky cyan; holy light rays, lens glints, sacred geometry halos.'],
+dark:['闇','#a557ff','Dark element. Palette: violet, amethyst, obsidian black, midnight indigo with hot magenta glow; shadow wisps, cursed smoke, glowing runes.']};
+const RAR={3:'Rarity tier 3 of 6 (common starter): a small cute mascot-like creature, chibi proportions about 2 heads tall, simple readable shapes, big expressive eyes, friendly and lovable, modest detail.',
+4:'Rarity tier 4 of 6 (rare): a more developed design, about 3 to 4 heads tall, distinctive costume or armor with a few ornaments, confident pose, moderate magical effects.',
+5:'Rarity tier 5 of 6 (super rare): an elaborate, ornate design about 5 to 6 heads tall, layered costume with metallic trims and jewels, glowing aura, impressive weapon or wings, dramatic action pose, high detail.',
+6:'Rarity tier 6 of 6 (legendary, god-tier): overwhelming majesty and presence, the most detailed of all, intricate gold filigree and engraved patterns, divine halo or crown, multiple layers of translucent energy effects, epic heroic pose, the kind of art used as the headline character of a gacha banner.'};
+const STYLE='Style: premium Japanese mobile gacha RPG monster-and-hero card illustration. Crisp clean lineart with tapered variable line weight, rich cel shading blended with soft painterly gradients, strong colored rim light, glossy specular highlights on metal and gems, saturated jewel-tone colors with clear value contrast so the silhouette reads instantly at thumbnail size. Original character design: do not copy or imitate any existing game, anime, mascot or franchise character.';
+const BG='Background: perfectly flat, uniform pure chroma-key green (#00FF00) filling the entire canvas edge to edge. No gradient, no floor, no ground shadow, no cast shadow, no vignette, no scenery, no frame. Do not use pure #00FF00 anywhere on the character itself. Keep effects (particles, flames, light) close to the body so the green background stays clean.';
+const COMP='Composition: exactly one character, full body, centered, three-quarter view, entire silhouette inside the canvas with a comfortable margin on every side (nothing cropped: include feet, tail, wings, weapon tips). The face and upper body are in the upper-middle area so the image can also be cropped into a square portrait icon.';
+const NO='No text, no letters, no numbers, no logos, no watermark, no signature, no UI, no card border. Square 1:1 image, 1024x1024, high resolution, sharp focus.';
+const CH=[
+['c01','fire',6,'リベルタ','革命の焔帝','A fierce young empress of revolution wreathed in fire. Flowing crimson-and-gold battle gown whose hem tears into living flames, a tall war banner of three abstract vertical bands of blue flame, white flame and red flame (not any real national flag) with the cloth burning, a laurel crown of molten gold, shattered iron chains dissolving into embers at her wrists, phoenix-feather pauldrons, hair turning into fire at the tips, glowing amber eyes full of resolve, one arm raised commanding a charge.'],
+['c02','fire',5,'ハイパーレイト','暴騰の炎竜','A serpentine fire dragon embodying runaway inflation. Scales made of overlapping glowing price tags and half-melted gold coins, upward-pointing arrow shapes in its horns and spine ridge, chest swollen and glowing like a furnace, wings whose membranes look like rising bar graphs made of flame, exhaling a spiral of fire in which tiny coins melt, coiled in a dynamic S-curve.'],
+['c03','fire',4,'ストライカ','団結の拳闘士','A muscular young labor brawler. Work overalls with rolled sleeves and a sweat headband, heavy fire-forged gauntlets shaped like gears and hammers, an emblem of interlocking hands on the chest, a burning picket sign carried over the shoulder like a great weapon, sparks flying from the fists, determined grin, wide fighting stance.'],
+['c04','fire',4,'デフィシット','赤字の不死鳥','A phoenix made of red ink and fire. Feathers shaped like torn ledger pages glowing red at the edges, long tail of flowing scarlet ribbons, rising from a small pile of burning coins, half of the body still ash and half reborn in flame, noble and slightly melancholic eyes, wings spread wide.'],
+['c05','fire',3,'タリフ','関税の火の子','A tiny chibi fire spirit. Teardrop-shaped flame body, a small customs officer cap, a little red-and-white gate barrier pole held like a baton, a rubber stamp in the other hand, big round shiny eyes, cheeky proud expression, small embers floating around.'],
+['c06','fire',3,'ゼイゼイ','ひのこ税吏','A small round ember imp who collects taxes. Tiny round spectacles and a pointed hat, carrying a glowing lantern and a little abacus, a ledger book tucked under one arm, puffed cheeks, fussy but adorable, short stubby legs.'],
+['c07','water',6,'フォレクシア','為替の海神','A majestic sea goddess of currency exchange. Long hair made of cresting ocean waves, a crown of pearls with two interlocking coin-rings, a trident whose three tines end in swirling whirlpools, a gown of translucent layered water, abstract coins of many different designs (no real currency) orbiting her like fish, a giant spiral maelstrom rising behind her shoulders, calm commanding gaze.'],
+['c08','water',5,'セントラル','中央銀行の蒼騎士','A blue armored knight of the central bank. Ornate sapphire plate armor engraved with vault-door patterns, a tower shield shaped like a round bank vault door, a long lance with a large dial gauge near the grip, a deep navy cape with silver trim, closed visor with glowing ice-blue eyes, stoic unshakable stance.'],
+['c09','water',4,'リクイダ','流動性の歌姫','A siren songstress of liquidity, styled like an idol singer. Flowing aquamarine fins and frills, a coral tiara, a microphone made of a floating water droplet, musical notes made of liquid coins spilling into the air, joyful singing pose, water ribbons spiraling around her.'],
+['c10','water',4,'ボンドタートル','国債の氷甲亀','A huge ice turtle whose shell is a tall stack of frozen bond certificates (blank parchment with wax seals, no readable text) locked in clear ice, crystal spikes along the shell rim, a sleepy wise old face, heavy defensive stance, snowflakes drifting.'],
+['c11','water',3,'マネーラ','しずく通貨','A tiny water-droplet creature with a shiny coin embedded in its forehead, translucent blue jelly body with light refracting inside, sparkly eyes, little splash arms raised happily, bouncy and cute.'],
+['c12','water',3,'デポジ','預金ペンギン','A chubby baby penguin wearing a tiny bank-teller vest and bow tie, hugging a small safe with a keyhole, round belly, proud cute pose, a few bubbles around.'],
+['c13','wood',6,'インビジブル','見えざる手の森神','A forest deity of the invisible hand. A serene androgynous forest god in robes woven from leaves and bark, an antler crown from which small golden balance scales and lantern-like market stalls hang, eyes closed in serenity, and behind it an enormous translucent ethereal hand of soft green-gold light reaching forward as if guiding everything, floating seeds and coin-like golden pollen, ancient and benevolent.'],
+['c14','wood',5,'サステナ','持続の大樹姫','A princess of the great world tree. Her dress grows from a living tree, with seventeen glowing fruits of seventeen different colors forming a rainbow ring around her branches, long hair braided with vines and blossoms, a gentle smile, holding a sapling inside a glowing orb, butterflies circling.'],
+['c15','wood',4,'デマンド＆サプライ','需給の双子鹿','Twin forest deer standing back to back. One has antlers sweeping downward, the other has antlers sweeping upward, and their antlers cross to form an X with a bright glowing star exactly at the crossing point. Soft woodland fur with leaf patterns, elegant and symmetrical, treated as one combined character.'],
+['c16','wood',4,'アコルド','協定の風精','A wind fairy of the climate accord. Translucent wings like maple leaves, a windswept dress in leaf green and sky blue, holding a slender staff topped with a small glowing earth orb, cool breeze swirls carrying leaves, kind and determined expression.'],
+['c17','wood',3,'マーケ','若葉の市場リス','A chibi squirrel merchant wearing a tiny apron, carrying a big shiny acorn and a little balance scale, a fresh leaf on its head, huge bushy tail, cheerful salesman smile.'],
+['c18','wood',3,'ノーキョー','どんぐり農協','A round acorn creature wearing a straw hat and a farmer\'s neck scarf, holding a small woven basket full of nuts to share, rosy cheeks, warm friendly face.'],
+['c19','light',6,'ルクス・レギス','法の支配の天秤神','A colossal radiant god of the rule of law. A towering figure in white-and-gold armor-robes with a serene faceless golden mask, one hand holding enormous perfectly balanced scales made of light, the other resting on a great sword pointing downward, a halo of concentric rings covered in abstract glyphs (no readable letters), wings of pure light feathers, and a tiny crowned king figure kneeling beneath the scales to show that even kings stand under the law.'],
+['c20','light',5,'ヒューマナ','人権の聖天使','A holy angel of human rights. Six luminous wings, a gentle compassionate face, white and pale gold robes, a round shield of light bearing an emblem of many different hands joined in a circle, sheltering a cluster of small glowing orbs in her arms, soft light rays falling.'],
+['c21','light',4,'トリアス','三権の守護騎士','A knight in radiant white-gold armor with three floating shields orbiting him in a triangle: one shield bears a quill, one a crown, one a judge\'s gavel. The shields are linked by beams of light forming a triangle, noble upright stance with a longsword.'],
+['c22','light',4,'ヴォータ','一票の光鳩','An elegant dove made of light carrying a sealed blank envelope in its beak, an olive-leaf crown, long glowing tail feathers, wings spread in flight, rays of light around it.'],
+['c23','light',3,'ジョーブン','条文ひよこ','A tiny fluffy chick wearing round glasses, standing proudly on a thick closed law book bigger than itself, holding a quill pen, earnest serious expression, glowing yellow fluff.'],
+['c24','light',3,'ボックス','投票箱ナイト','A small knight whose whole armor is a ballot box with a slot on top of the helmet, a tiny sword and round shield, brave cute pose, light gold and white colors.'],
+['c25','dark',6,'リヴァイアサン','国家の深淵獣','A colossal abyssal sea beast representing the state. A serpentine leviathan rising in a coil from a pool of shadow, its scales made of countless tiny stylized human silhouettes fused together, a crown of black iron spires on its head, a royal scepter shape forming its spine crest, glowing magenta eyes, dark storm aura and violet lightning, overwhelming majesty.'],
+['c26','dark',5,'クラッシュ','恐慌の黒騎士','A black knight of the great depression. Jagged obsidian armor cracked with glowing violet lines that look like falling chart lines, a tattered cape made of shredded ticker-tape ribbons, a huge greatsword shaped like a downward arrow, smoky dark aura, imposing stance.'],
+['c27','dark',4,'バブリーナ','泡沫の魔女','A glamorous witch of the bubble economy. A wide-brimmed hat decorated with iridescent bubbles, a wand blowing giant soap bubbles that contain tiny towers and jewels, purple and hot-pink gown, playful but dangerous smile, sitting on a floating bubble.'],
+['c28','dark',4,'ヴェト','拒否権の影王','A shadow king seated on a floating throne of darkness, raising one open palm in a commanding stop gesture, a crown of five dark spikes, a cloak dissolving into smoke, glowing violet eyes, menacing calm.'],
+['c29','dark',3,'デフレン','デフレスライム','A cute purple slime with a down-pointing arrow mark on its forehead, droopy tired expression, small shrunken coins slowly sinking inside its translucent jelly body.'],
+['c30','dark',3,'サブプラ','サブプライム蝙蝠','A small bat creature wrapped in a crumpled paper cloak, clutching a bundle of tiny sealed envelopes, mischievous grin, dark purple patchwork wings.']];
+const ENS='Character type: an enemy monster for a turn-based RPG battle, menacing but stylized and readable, facing the viewer at a slight angle, mid-size threat. ';
+const EN=[
+['e01','fire','フンカ・プライス','A bubbling volcanic magma slime erupting a plume of fire in which small blank price tags fly upward, cracked crust, angry eyes.'],
+['e02','fire','エンジョウ鳥','A screeching flame bird whose feathers are burning empty speech bubbles, wild eyes, spreading sparks everywhere.'],
+['e03','fire','ボウソウ・ゴーレム','A hulking lava golem of an overheated economy, factory chimneys on its shoulders belching fire, cracked molten body, glowing core.'],
+['e04','water','エンヤス・クラゲ','A large translucent jellyfish whose long tentacles dissolve coins into glowing dust, deep-sea blue bioluminescence.'],
+['e05','water','ヘイブン・シャーク','A sleek shark wearing a pinstripe vest, lurking with treasure chests under its fins, sly toothy grin, dark water swirls.'],
+['e06','water','リュウシュツ・ゴースト','A ghost formed of flowing blank paper bills, drifting away into a swirling blue portal, hollow eyes, trailing mist.'],
+['e07','wood','キセイ・ヴァイン','A writhing mass of thorny vines tangled with red tape ribbons and rubber stamps, reaching tendrils, small glaring eyes in the knot.'],
+['e08','wood','カルテル・マッシュ','Three sinister mushrooms wearing masks, holding hands in a secret circle, spores drifting, treated as one enemy unit.'],
+['e09','wood','ドクセン・トレント','A greedy old treant hugging a huge pile of golden apples, branches spread to block everything, hungry glowing eyes.'],
+['e10','light','ポピュリス','A false angel with a sweet smile on a cracked porcelain mask, wings made of blank paper flyers, a hidden dark eye behind the mask.'],
+['e11','light','プロパガンダ・ランタン','A floating lantern creature with one giant eye that projects a narrow spotlight beam, hanging chains, eerie glow.'],
+['e12','light','カクサ・スケール','A monstrous tilted balance scale walking on spider-like legs, one pan crushed down and heavy, the other empty and high.'],
+['e13','dark','オショク・ゴブリン','A sneaky small goblin hugging a sack of coins and envelopes, hiding something behind its back, shifty grin.'],
+['e14','dark','フンショク・トロール','A large troll covered in white powder, holding a giant eraser and a fake ledger book, smug expression.'],
+['e15','dark','ブラック・リッチ','An undead lich manager in a tattered business suit, wrapped in clock chains, glowing purple eyes, skeletal hand pointing.']];
+const BSS='Character type: a colossal raid boss for an RPG, imposing and intimidating, the most impressive enemy design, filling about 85 percent of the canvas while still fully visible. ';
+const BOSS=[
+['b1','dark','無知の巨像 イグノラムス','第1編 公共のボス','A colossal stone colossus of ignorance with a blindfold over its eyes and hands covering its ears, cracked tablets of forgotten knowledge orbiting it, dark fog pouring from its cracks.'],
+['b2','fire','専制の暴君竜 ティラニス','第2編 政治のボス','A tyrant dragon wearing a massive heavy crown, clutching and burning a long blank parchment scroll, magma armor plates, roaring with fire.'],
+['b3','water','恐慌の多頭蛇 デプレシオン','第3編 経済のボス','A many-headed sea serpent of financial panic, each head crashing like a collapsing wave, cascades of falling coins pouring from its jaws.'],
+['b4','light','覇権の機械巨神 ヘゲモン','第4編 国際社会のボス','A towering mechanical titan of hegemony, gleaming golden machine body with a globe-shaped glowing core in its chest, radiating harsh blinding light.']];
+const BGS='A battle backdrop for a Japanese fantasy mobile RPG, wide 16:9 landscape, 1920x1080. Painterly, atmospheric, rich lighting and depth, slightly dark and moody so characters stand out on top. No characters, no monsters, no people. The center and lower-middle are open, less detailed space where a monster will stand on a visible ground plane in the lower third. No text, no letters, no logos, no watermark, no UI, no frame.';
+const BG2=[
+['p1','第1編 公共','An ancient temple-library dungeon of philosophy: towering marble columns, endless bookshelves, floating open books and candle lights, soft purple and gold light beams.'],
+['p2','第2編 政治','A grand gothic parliament citadel hall: three great towers seen through tall windows, red carpet leading forward, hanging plain banners, crimson and stone tones, torchlight.'],
+['p3','第3編 経済','An underground golden vault city: rivers of coins, glowing strips of market light on the walls (no text), arches and pipes, deep blue shadows with gold highlights.'],
+['p4','第4編 国際社会','A floating sky arena high above the earth: a ring-shaped world assembly platform, aurora in the sky, the curve of the planet below, bright cyan and gold.']];
+const mk=a=>a.join('\n\n');
+const pCh=c=>mk([`Create an illustration of an original fantasy character for a gacha RPG. Character: "${c[3]}" — ${c[5]}`,EL[c[1]][2],RAR[c[2]],STYLE,COMP,BG,NO]);
+const pEn=e=>mk([`Create an illustration of an original fantasy monster. ${ENS}Monster: ${e[3]}`,EL[e[1]][2],STYLE,COMP.replace('three-quarter view','three-quarter view facing slightly left'),BG,NO]);
+const pBs=e=>mk([`Create an illustration of an original fantasy boss monster. ${BSS}Boss: ${e[4]}`,EL[e[1]][2],STYLE,'Composition: exactly one creature, full body, centered, entire silhouette inside the canvas with a small margin, looming low-angle perspective.',BG,NO]);
+const pBg=b=>mk([b[2],BGS]);
+let done={};try{done=JSON.parse(localStorage.getItem('kz-prompt-done')||'{}')}catch(e){}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={};
+const card=(id,col,head,name,sub,prompt)=>{P[id]=prompt;return `<div class="cd ${done[id]?'done':''}" style="--ec:${col}" data-id="${id}"><div class="top"><span class="fn">${id}.png</span>${head}</div><div class="nm">${esc(name)}</div><div class="tt">${esc(sub)}</div><div class="row"><button class="cp" data-c="${id}">コピー</button><button class="mk" data-m="${id}">${done[id]?'済':'未'}</button></div><details><summary>プロンプトを見る</summary><pre>${esc(prompt)}</pre></details></div>`};
+document.getElementById('gCh').innerHTML=CH.map(c=>card(c[0],EL[c[1]][1],`<span class="el">${EL[c[1]][0]}</span><span class="rr">★${c[2]}</span>`,c[3],c[4],pCh(c))).join('');
+document.getElementById('gEn').innerHTML=EN.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],'ザコ敵',pEn(e))).join('');
+document.getElementById('gBoss').innerHTML=BOSS.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],e[3],pBs(e))).join('');
+document.getElementById('gBg').innerHTML=BG2.map(b=>card(b[0],'#ffd23f','<span class="rr">16:9</span>',b[1]+'の背景','横長の背景画像',pBg(b))).join('');
+document.addEventListener('click',async e=>{const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]');
+ if(c){const t=P[c.dataset.c];let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){const pre=c.closest('.cd').querySelector('pre');c.closest('.cd').querySelector('details').open=true;const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+  c.textContent=ok?'コピーした！':'選択したのでコピーしてね';c.classList.toggle('ok',ok);setTimeout(()=>{c.textContent='コピー';c.classList.remove('ok')},1800)}
+ if(m){const id=m.dataset.m;done[id]=!done[id];try{localStorage.setItem('kz-prompt-done',JSON.stringify(done))}catch(_){}m.textContent=done[id]?'済':'未';m.closest('.cd').classList.toggle('done',!!done[id])}});
+}
+</script>
+</body>
+</html>
