@@ -48,6 +48,7 @@ pre{white-space:pre-wrap;font:12px/1.55 ui-monospace,Menlo,monospace;color:#d9cf
 .sqgo:active{transform:translateY(4px);box-shadow:0 1px 0 #a87400}
 .sqgo.ok{background:linear-gradient(135deg,#6ee7a8,#2fbf6f);box-shadow:0 5px 0 #17703f;color:#06210f}
 .sq2{display:flex;gap:8px;margin-top:8px}.sq2 button{flex:1;min-height:40px;border:1px solid var(--line);background:none;color:var(--sub);border-radius:10px;font:700 12px/1 "Noto Sans JP";cursor:pointer}
+.sqbt{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:8px;padding:10px;border:2px solid #ffb800;border-radius:14px;background:rgba(255,184,0,.08);color:#ffe066;font:800 15px/1.2 "Noto Sans JP";cursor:pointer}.sqbt small{font-size:11px;font-weight:600;color:var(--sub)}
 .sqmsg{margin-top:6px;font-size:12px;color:#7fe0a8;min-height:1.2em;text-align:center}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
@@ -58,7 +59,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <h1>政経ダンジョン 画像プロンプト集</h1>
 <p class="lead">キャラ35・敵15・ボス4・背景4、全58枚。カードの「コピー」を押してGeminiに貼るだけ。♡色気UPの付いた女性キャラは大人っぽく色気のある描き方、NEWの5体は元気・クール・清楚・かわいい・ミステリアスの別タイプ。</p>
 <div class="steps"><ol>
-<li>上の<b>黄色いボタンを押す</b>とコピーされて次のキャラに進む。Geminiに貼って生成 → 戻ってまた押す、の繰り返しだけ</li>
+<li><b>らくな方法</b>：上の「まとめて10体ぶんコピー」を押して、Geminiの<b>新しいチャット</b>に貼る。1枚目が出たら、あとは「次」と打つだけで1枚ずつ進む。気に入らなければ「もう一回」。10体終わったら新しいチャットで次の10体</li>
+<li>1体ずつやりたい時は黄色いボタン。押すとコピーされて次のキャラに進む</li>
 <li>キャラ・敵・ボスは<b>背景が緑一色</b>で出てくればOK。アプリが自動で背景を消す</li>
 <li>気に入った画像を保存して、<b>カードに書いてあるファイル名</b>（例：c01.png）に変えてチャットに送る。名前を変えられなければ「これはc01」と書いて送ればOK</li>
 <li>何枚かずつ送ってくれれば、その都度アプリに組み込む。画像がないキャラは今の仮イラストのまま動く</li>
@@ -167,6 +169,36 @@ const pCh=c=>mk([`Create an illustration of an original fantasy character for a 
 const pEn=e=>mk([`Create an illustration of an original fantasy monster. ${ENS}Monster: ${e[3]}`,EL[e[1]][2],...fem(e[0]),STYLE,COMP.replace('three-quarter view','three-quarter view facing slightly left'),BG,NO]);
 const pBs=e=>mk([`Create an illustration of an original fantasy boss monster. ${BSS}Boss: ${e[4]}`,EL[e[1]][2],STYLE,'Composition: exactly one creature, full body, centered, entire silhouette inside the canvas with a small margin, looming low-angle perspective.',BG,NO]);
 const pBg=b=>mk([b[2],BGS]);
+const SPEC={};
+CH.forEach(c=>SPEC[c[0]]=mk([`Original gacha RPG character "${c[3]}" — ${c[5]}`,EL[c[1]][2],RAR[c[2]],...fem(c[0])]));
+EN.forEach(e=>SPEC[e[0]]=mk([`Original fantasy monster (enemy). ${ENS}Monster: ${e[3]}`,EL[e[1]][2],...fem(e[0]),'Facing slightly left.']));
+BOSS.forEach(e=>SPEC[e[0]]=mk([`Original fantasy BOSS monster. ${BSS}Boss: ${e[4]}`,EL[e[1]][2],'Exception to the composition rule: looming low-angle perspective, a small margin is enough.']));
+BG2.forEach(b=>SPEC[b[0]]=mk(['EXCEPTION — this one is a battle BACKGROUND, not a character: ignore the common rules about one character, the green background and the 1:1 square.',b[2],BGS]));
+const BATCH=10;
+function batchText(ids){return `You are going to draw a series of ${ids.length} images for my game, ONE image per reply.
+
+HOW THIS WORKS
+- Read the whole list below and keep it in mind for the entire conversation.
+- Right now, generate ONLY item 1 (${ids[0]}). Do not draw the others yet.
+- Every time I say 「次」, generate the next item in the list, in order, one image only.
+- If I say 「もう一回」, redraw the same item again with a fresh take.
+- If I write an ID such as 「${ids[Math.min(2,ids.length-1)]}」, jump to that item and continue from there.
+- Under each image, write only its ID and name in one short line (e.g. "${ids[0]}.png — ${NAME[ids[0]]}"). That text goes in your reply, never inside the image.
+- After the last item, say 「全部完了」.
+
+COMMON RULES FOR EVERY IMAGE (unless an item says it is an exception)
+${STYLE}
+
+${COMP}
+
+${BG}
+
+${NO}
+
+THE LIST
+${ids.map((id,i)=>`=== ${i+1}. ${id}.png — ${NAME[id]} ===\n${SPEC[id]}`).join('\n\n')}
+
+Start now with item 1 (${ids[0]}) only.`}
 let done={};try{done=JSON.parse(localStorage.getItem('kz-prompt-done')||'{}')}catch(e){}
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={};
@@ -183,10 +215,13 @@ function syncCard(id){const c=document.querySelector(`.cd[data-id="${id}"]`);if(
 function drawSeq(){const n=ORDER.filter(id=>done[id]).length,el=document.getElementById('seq');
  el.innerHTML=`<div class="sq1"><span>連続モード</span><span class="sqbar"><i style="width:${n/ORDER.length*100}%"></i></span><span><b>${n}</b>/${ORDER.length}</span></div>
  ${cur?`<button class="sqgo" id="sqGo"><span>${cur}.png をコピー</span><small>${NAME[cur]} → 押したらGeminiに貼る</small></button>`:`<button class="sqgo ok" id="sqGo" disabled><span>ぜんぶ完了！</span><small>おつかれさま。画像をチャットに送ってね</small></button>`}
+ ${cur?`<button class="sqbt" id="sqBatch">まとめて${Math.min(BATCH,ORDER.filter(x=>!done[x]).length)}体ぶんコピー<small>Geminiに1回貼るだけ → あとは「次」と打つたびに1枚ずつ</small></button>`:''}
  <div class="sqmsg">${msg}</div>
  <div class="sq2"><button id="sqBack" ${last?'':'disabled'}>↶ ${last?last+' をもう一度':'もう一度'}</button><button id="sqSkip" ${cur?'':'disabled'}>とばす</button><button id="sqReset">最初から</button></div>`;
  const g=document.getElementById('sqGo');if(cur)g.onclick=async()=>{const id=cur,ok=await copyText(P[id]);if(!ok){msg='コピーできなかった。下のカードから手動でコピーしてね';const d=document.querySelector(`.cd[data-id="${id}"] details`);if(d){d.open=true;d.scrollIntoView({block:'center'})}drawSeq();return}
   done[id]=true;saveDone();syncCard(id);last=id;msg=`✓ ${id}（${NAME[id]}）をコピーした。Geminiに貼って、保存名は ${id}.png`;const i=ORDER.indexOf(id);cur=ORDER.slice(i+1).find(x=>!done[x])||ORDER.find(x=>!done[x])||null;drawSeq()};
+ const bt=document.getElementById('sqBatch');if(bt)bt.onclick=async()=>{const i=ORDER.indexOf(cur),ids=[...ORDER.slice(i),...ORDER.slice(0,i)].filter(x=>!done[x]).slice(0,BATCH);const ok=await copyText(batchText(ids));if(!ok){msg='コピーできなかった';drawSeq();return}
+  ids.forEach(x=>{done[x]=true;syncCard(x)});saveDone();last=null;cur=ORDER.find(x=>!done[x])||null;msg=`✓ ${ids[0]}〜${ids[ids.length-1]}（${ids.length}体）をコピーした。Geminiの新しいチャットに貼って、あとは「次」`;drawSeq()};
  document.getElementById('sqBack').onclick=async()=>{if(!last)return;const ok=await copyText(P[last]);msg=ok?`✓ ${last} をもう一度コピーした`:'コピーできなかった';drawSeq()};
  document.getElementById('sqSkip').onclick=()=>{if(!cur)return;const i=ORDER.indexOf(cur);cur=ORDER.slice(i+1).find(x=>!done[x])||ORDER.find(x=>!done[x]&&x!==cur)||cur;msg='';drawSeq()};
  const r=document.getElementById('sqReset');r.onclick=()=>{if(!r.dataset.k){r.dataset.k=1;r.textContent='もう一度押すと全部「未」に戻す';return}done={};saveDone();ORDER.forEach(syncCard);cur=ORDER[0];last=null;msg='';drawSeq()}}
