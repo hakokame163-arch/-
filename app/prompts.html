@@ -29,6 +29,7 @@ h2{font:900 20px/1.2 "Noto Sans JP";margin:30px 0 10px;scroll-margin-top:12px}
 .top{display:flex;align-items:center;gap:8px}
 .fn{font:800 13px/1 ui-monospace,Menlo,monospace;color:var(--acc);background:rgba(255,210,63,.1);padding:4px 7px;border-radius:6px}
 .el{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ec);font-weight:900;font-size:11px;color:#fff}
+.fx.nw{color:#7fd6ff}
 .fx{margin-left:auto;font-size:11px;font-weight:800;color:#ff8ab3}
 .rr{font-size:12px;font-weight:800;color:var(--sub)}
 .nm{font-weight:900;font-size:16px;margin:6px 0 0}.tt{font-size:12px;color:var(--sub)}
@@ -45,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <body>
 <div class="wrap">
 <h1>政経ダンジョン 画像プロンプト集</h1>
-<p class="lead">キャラ30・敵15・ボス4・背景4、全53枚。カードの「コピー」を押してGeminiに貼るだけ。♡色気UPの付いた女性キャラは、大人っぽく色気のある描き方を指定済み。</p>
+<p class="lead">キャラ35・敵15・ボス4・背景4、全58枚。カードの「コピー」を押してGeminiに貼るだけ。♡色気UPの付いた女性キャラは大人っぽく色気のある描き方、NEWの5体は元気・クール・清楚・かわいい・ミステリアスの別タイプ。</p>
 <div class="steps"><ol>
 <li>Geminiで画像を作るモードにして、<b>コピーしたプロンプトをそのまま貼る</b>（1回に1枚）</li>
 <li>キャラ・敵・ボスは<b>背景が緑一色</b>で出てくればOK。アプリが自動で背景を消す</li>
@@ -53,7 +54,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <li>何枚かずつ送ってくれれば、その都度アプリに組み込む。画像がないキャラは今の仮イラストのまま動く</li>
 </ol><p class="note">作った画像は「済」を押すと薄くなる（この端末に記録）。うまくいかない時は同じプロンプトでもう一度生成すると別の絵になる。</p></div>
 <nav class="nav"><a href="#ch">キャラ</a><a href="#en">敵</a><a href="#boss">ボス</a><a href="#bg">背景</a></nav>
-<h2 id="ch">ガチャキャラ（30体）</h2><div class="grid" id="gCh"></div>
+<h2 id="ch">ガチャキャラ（35体）</h2><div class="grid" id="gCh"></div>
 <h2 id="en">ザコ敵（15体）</h2><div class="grid" id="gEn"></div>
 <h2 id="boss">ボス（4体）</h2><div class="grid" id="gBoss"></div>
 <h2 id="bg">バトル背景（4枚）</h2><div class="grid" id="gBg"></div>
@@ -103,7 +104,12 @@ const CH=[
 ['c27','dark',4,'バブリーナ','泡沫の魔女','A glamorous witch of the bubble economy. A wide-brimmed hat decorated with iridescent bubbles, a wand blowing giant soap bubbles that contain tiny towers and jewels, purple and hot-pink gown, playful but dangerous smile, sitting on a floating bubble.'],
 ['c28','dark',4,'ヴェト','拒否権の影王','A shadow king seated on a floating throne of darkness, raising one open palm in a commanding stop gesture, a crown of five dark spikes, a cloak dissolving into smoke, glowing violet eyes, menacing calm.'],
 ['c29','dark',3,'デフレン','デフレスライム','A cute purple slime with a down-pointing arrow mark on its forehead, droopy tired expression, small shrunken coins slowly sinking inside its translucent jelly body.'],
-['c30','dark',3,'サブプラ','サブプライム蝙蝠','A small bat creature wrapped in a crumpled paper cloak, clutching a bundle of tiny sealed envelopes, mischievous grin, dark purple patchwork wings.']];
+['c30','dark',3,'サブプラ','サブプライム蝙蝠','A small bat creature wrapped in a crumpled paper cloak, clutching a bundle of tiny sealed envelopes, mischievous grin, dark purple patchwork wings.'],
+['c31','fire',4,'ヒナタ','消費者保護の熱血少女','An energetic, sporty young heroine who protects consumers from scams. Short spiky red-orange ponytail, a big confident grin showing a little fang, a sporty jacket with rolled sleeves over a hoodie, shorts with leggings and sneakers, a large shield shaped like a red stop sign in one hand, the other fist raised high, flames bursting behind her like cheering fireworks.'],
+['c32','water',4,'ミナモ','EEZの守り手','A cool, boyish young swordswoman who guards the seas. Short layered navy-blue hair, a calm sharp gaze, a long navy coat with a high collar over practical light armor, slim trousers and boots, a curved blade of flowing water drawn in a low ready stance, a compass-shaped emblem on her chest, sea spray and a faint wave ring marking a wide boundary around her.'],
+['c33','wood',5,'フローラ','里山の令嬢','A gentle, graceful young lady of the countryside forest who protects nature. Long soft wavy light-brown hair with a wide sun hat decorated with wildflowers, a modest high-necked long dress in cream and sage green with lace trim, a parasol made of a giant leaf, a calm kind smile with slightly closed eyes, small forest animals and fireflies around her, a woven basket of seedlings.'],
+['c34','light',4,'ポルル','支持率アイドル','A bubbly, adorable young idol singer of public support. Twin-tail blonde hair with star clips, sparkling eyes, a cute frilly stage dress in white, gold and pale yellow with a big ribbon, a heart-shaped microphone, a mid-jump pose with one leg kicked back and a peace sign, glowing light sticks and confetti stars around her.'],
+['c35','dark',5,'ノクティア','黙秘権の夜姫','A quiet, mysterious young princess of the night who keeps her silence. Long straight black hair with blunt bangs, calm half-closed violet eyes, one finger raised to her lips in a shush gesture, an elegant modest gothic dress in black and deep purple with a high collar and long sleeves, a small crescent-moon tiara, a sleeping black cat on her shoulder, a veil of night sky with stars flowing behind her like a cape.']];
 const ENS='Character type: an enemy monster for a turn-based RPG battle, menacing but stylized and readable, facing the viewer at a slight angle, mid-size threat. ';
 const EN=[
 ['e01','fire','フンカ・プライス','A bubbling volcanic magma slime erupting a plume of fire in which small blank price tags fly upward, cracked crust, angry eyes.'],
@@ -143,7 +149,9 @@ c20:'Give her the aura of a mature, gentle and quietly alluring angel: a flowing
 c27:'Give her the aura of a glamorous femme fatale witch: a fitted purple gown with a deep side slit, long gloves, a sly teasing smile and a captivating gaze while she blows a bubble.',
 e10:'Make the false angel an alluring adult woman: a tempting sweet smile and an elegant flowing white dress, with the cracked mask hinting at the danger beneath her beauty.'};
 const FEMBASE='She is an adult woman in her twenties with mature, attractive adult proportions (about 7 heads tall, ignore any chibi or short proportions mentioned above): a voluptuous hourglass figure with a large full bust, a slim waist and wide, curvy hips, emphasized by form-fitting clothing, graceful and sensual pose that shows off her curves, glossy lips and long lashes, fashionable fantasy costume with tasteful skin such as bare shoulders, an open back or a high leg slit, accented with jewelry. Sexy and glamorous in the way of a headline gacha heroine, but tasteful and non-explicit: no nudity, nothing lewd.';
-const fem=id=>FEM[id]?[FEMBASE,FEM[id]]:[];
+const CUTE={c31:'元気',c32:'クール',c33:'清楚',c34:'かわいい',c35:'ミステリアス'};
+const CUTEBASE='She is a young woman with stylish anime proportions of about 6 heads tall (ignore any chibi or short proportions mentioned above). Her charm comes from personality and expression, not sex appeal: a modest, non-revealing outfit and a pose that shows her character. She should look clearly different in type from glamorous, voluptuous heroines.';
+const fem=id=>FEM[id]?[FEMBASE,FEM[id]]:CUTE[id]?[CUTEBASE]:[];
 const mk=a=>a.join('\n\n');
 const pCh=c=>mk([`Create an illustration of an original fantasy character for a gacha RPG. Character: "${c[3]}" — ${c[5]}`,EL[c[1]][2],RAR[c[2]],...fem(c[0]),STYLE,COMP,BG,NO]);
 const pEn=e=>mk([`Create an illustration of an original fantasy monster. ${ENS}Monster: ${e[3]}`,EL[e[1]][2],...fem(e[0]),STYLE,COMP.replace('three-quarter view','three-quarter view facing slightly left'),BG,NO]);
@@ -152,7 +160,7 @@ const pBg=b=>mk([b[2],BGS]);
 let done={};try{done=JSON.parse(localStorage.getItem('kz-prompt-done')||'{}')}catch(e){}
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={};
-const card=(id,col,head,name,sub,prompt)=>{P[id]=prompt;return `<div class="cd ${done[id]?'done':''}" style="--ec:${col}" data-id="${id}"><div class="top"><span class="fn">${id}.png</span>${head}${FEM[id]?'<span class="fx">♡色気UP</span>':''}</div><div class="nm">${esc(name)}</div><div class="tt">${esc(sub)}</div><div class="row"><button class="cp" data-c="${id}">コピー</button><button class="mk" data-m="${id}">${done[id]?'済':'未'}</button></div><details><summary>プロンプトを見る</summary><pre>${esc(prompt)}</pre></details></div>`};
+const card=(id,col,head,name,sub,prompt)=>{P[id]=prompt;return `<div class="cd ${done[id]?'done':''}" style="--ec:${col}" data-id="${id}"><div class="top"><span class="fn">${id}.png</span>${head}${FEM[id]?'<span class="fx">♡色気UP</span>':CUTE[id]?`<span class="fx nw">NEW・${CUTE[id]}</span>`:''}</div><div class="nm">${esc(name)}</div><div class="tt">${esc(sub)}</div><div class="row"><button class="cp" data-c="${id}">コピー</button><button class="mk" data-m="${id}">${done[id]?'済':'未'}</button></div><details><summary>プロンプトを見る</summary><pre>${esc(prompt)}</pre></details></div>`};
 document.getElementById('gCh').innerHTML=CH.map(c=>card(c[0],EL[c[1]][1],`<span class="el">${EL[c[1]][0]}</span><span class="rr">★${c[2]}</span>`,c[3],c[4],pCh(c))).join('');
 document.getElementById('gEn').innerHTML=EN.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],'ザコ敵',pEn(e))).join('');
 document.getElementById('gBoss').innerHTML=BOSS.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],e[3],pBs(e))).join('');
