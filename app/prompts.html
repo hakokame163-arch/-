@@ -40,15 +40,25 @@ h2{font:900 20px/1.2 "Noto Sans JP";margin:30px 0 10px;scroll-margin-top:12px}
 details{margin-top:8px}summary{cursor:pointer;font-size:12px;color:var(--sub)}
 pre{white-space:pre-wrap;font:12px/1.55 ui-monospace,Menlo,monospace;color:#d9cfe8;background:#0d0814;border-radius:8px;padding:10px;margin:6px 0 0;max-height:260px;overflow:auto}
 .note{font-size:13px;color:var(--sub);margin:4px 0 0}
+.seq{position:sticky;top:0;z-index:5;margin:-24px -16px 14px;padding:12px 16px;background:linear-gradient(#1c1129,#1c1129 85%,rgba(28,17,41,.92));border-bottom:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.sq1{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub)}
+.sq1 b{color:var(--ink);font-size:14px}.sqbar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.sqbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.sqgo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:76px;margin-top:10px;border:none;border-radius:16px;cursor:pointer;color:#1b1206;background:linear-gradient(135deg,#ffe066,#ffb800);box-shadow:0 5px 0 #a87400;font:900 20px/1.1 "Noto Sans JP"}
+.sqgo small{font-size:12px;font-weight:700;opacity:.75}
+.sqgo:active{transform:translateY(4px);box-shadow:0 1px 0 #a87400}
+.sqgo.ok{background:linear-gradient(135deg,#6ee7a8,#2fbf6f);box-shadow:0 5px 0 #17703f;color:#06210f}
+.sq2{display:flex;gap:8px;margin-top:8px}.sq2 button{flex:1;min-height:40px;border:1px solid var(--line);background:none;color:var(--sub);border-radius:10px;font:700 12px/1 "Noto Sans JP";cursor:pointer}
+.sqmsg{margin-top:6px;font-size:12px;color:#7fe0a8;min-height:1.2em;text-align:center}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div class="seq" id="seq"></div>
 <h1>政経ダンジョン 画像プロンプト集</h1>
 <p class="lead">キャラ35・敵15・ボス4・背景4、全58枚。カードの「コピー」を押してGeminiに貼るだけ。♡色気UPの付いた女性キャラは大人っぽく色気のある描き方、NEWの5体は元気・クール・清楚・かわいい・ミステリアスの別タイプ。</p>
 <div class="steps"><ol>
-<li>Geminiで画像を作るモードにして、<b>コピーしたプロンプトをそのまま貼る</b>（1回に1枚）</li>
+<li>上の<b>黄色いボタンを押す</b>とコピーされて次のキャラに進む。Geminiに貼って生成 → 戻ってまた押す、の繰り返しだけ</li>
 <li>キャラ・敵・ボスは<b>背景が緑一色</b>で出てくればOK。アプリが自動で背景を消す</li>
 <li>気に入った画像を保存して、<b>カードに書いてあるファイル名</b>（例：c01.png）に変えてチャットに送る。名前を変えられなければ「これはc01」と書いて送ればOK</li>
 <li>何枚かずつ送ってくれれば、その都度アプリに組み込む。画像がないキャラは今の仮イラストのまま動く</li>
@@ -165,10 +175,26 @@ document.getElementById('gCh').innerHTML=CH.map(c=>card(c[0],EL[c[1]][1],`<span 
 document.getElementById('gEn').innerHTML=EN.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],'ザコ敵',pEn(e))).join('');
 document.getElementById('gBoss').innerHTML=BOSS.map(e=>card(e[0],EL[e[1]][1],`<span class="el">${EL[e[1]][0]}</span>`,e[2],e[3],pBs(e))).join('');
 document.getElementById('gBg').innerHTML=BG2.map(b=>card(b[0],'#ffd23f','<span class="rr">16:9</span>',b[1]+'の背景','横長の背景画像',pBg(b))).join('');
+const ORDER=[...document.querySelectorAll('.cd')].map(x=>x.dataset.id),NAME={};document.querySelectorAll('.cd').forEach(x=>NAME[x.dataset.id]=x.querySelector('.nm').textContent);
+let cur=ORDER.find(id=>!done[id])||null,last=null,msg='';
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(__){return false}}}
+function saveDone(){try{localStorage.setItem('kz-prompt-done',JSON.stringify(done))}catch(_){}}
+function syncCard(id){const c=document.querySelector(`.cd[data-id="${id}"]`);if(!c)return;c.classList.toggle('done',!!done[id]);c.querySelector('[data-m]').textContent=done[id]?'済':'未'}
+function drawSeq(){const n=ORDER.filter(id=>done[id]).length,el=document.getElementById('seq');
+ el.innerHTML=`<div class="sq1"><span>連続モード</span><span class="sqbar"><i style="width:${n/ORDER.length*100}%"></i></span><span><b>${n}</b>/${ORDER.length}</span></div>
+ ${cur?`<button class="sqgo" id="sqGo"><span>${cur}.png をコピー</span><small>${NAME[cur]} → 押したらGeminiに貼る</small></button>`:`<button class="sqgo ok" id="sqGo" disabled><span>ぜんぶ完了！</span><small>おつかれさま。画像をチャットに送ってね</small></button>`}
+ <div class="sqmsg">${msg}</div>
+ <div class="sq2"><button id="sqBack" ${last?'':'disabled'}>↶ ${last?last+' をもう一度':'もう一度'}</button><button id="sqSkip" ${cur?'':'disabled'}>とばす</button><button id="sqReset">最初から</button></div>`;
+ const g=document.getElementById('sqGo');if(cur)g.onclick=async()=>{const id=cur,ok=await copyText(P[id]);if(!ok){msg='コピーできなかった。下のカードから手動でコピーしてね';const d=document.querySelector(`.cd[data-id="${id}"] details`);if(d){d.open=true;d.scrollIntoView({block:'center'})}drawSeq();return}
+  done[id]=true;saveDone();syncCard(id);last=id;msg=`✓ ${id}（${NAME[id]}）をコピーした。Geminiに貼って、保存名は ${id}.png`;const i=ORDER.indexOf(id);cur=ORDER.slice(i+1).find(x=>!done[x])||ORDER.find(x=>!done[x])||null;drawSeq()};
+ document.getElementById('sqBack').onclick=async()=>{if(!last)return;const ok=await copyText(P[last]);msg=ok?`✓ ${last} をもう一度コピーした`:'コピーできなかった';drawSeq()};
+ document.getElementById('sqSkip').onclick=()=>{if(!cur)return;const i=ORDER.indexOf(cur);cur=ORDER.slice(i+1).find(x=>!done[x])||ORDER.find(x=>!done[x]&&x!==cur)||cur;msg='';drawSeq()};
+ const r=document.getElementById('sqReset');r.onclick=()=>{if(!r.dataset.k){r.dataset.k=1;r.textContent='もう一度押すと全部「未」に戻す';return}done={};saveDone();ORDER.forEach(syncCard);cur=ORDER[0];last=null;msg='';drawSeq()}}
+drawSeq();
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]');
  if(c){const t=P[c.dataset.c];let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){const pre=c.closest('.cd').querySelector('pre');c.closest('.cd').querySelector('details').open=true;const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r)}
   c.textContent=ok?'コピーした！':'選択したのでコピーしてね';c.classList.toggle('ok',ok);setTimeout(()=>{c.textContent='コピー';c.classList.remove('ok')},1800)}
- if(m){const id=m.dataset.m;done[id]=!done[id];try{localStorage.setItem('kz-prompt-done',JSON.stringify(done))}catch(_){}m.textContent=done[id]?'済':'未';m.closest('.cd').classList.toggle('done',!!done[id])}});
+ if(m){const id=m.dataset.m;done[id]=!done[id];try{localStorage.setItem('kz-prompt-done',JSON.stringify(done))}catch(_){}m.textContent=done[id]?'済':'未';if(!cur||cur===id)cur=ORDER.find(x=>!done[x])||null;drawSeq();m.closest('.cd').classList.toggle('done',!!done[id])}});
 }
 </script>
 </body>
