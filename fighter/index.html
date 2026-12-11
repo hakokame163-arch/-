@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05050c">
 <title>烈拳ファイト</title>
 <style>
-html,body{margin:0;height:100%;background:#05050c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
+html,body{margin:0;height:100%;background:#05050c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
   font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:#fff}
 #c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000}
+body.port #c{left:0;top:0;transform:none}
 .panel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-  background:rgba(6,6,22,.9);overflow:auto;padding:16px;box-sizing:border-box}
+  background:rgba(6,6,22,.9);overflow:auto;padding:16px;box-sizing:border-box;touch-action:pan-y}
 .panel.show{display:flex}
 #imgPanel{justify-content:flex-start}
 h1{margin:0 0 6px;font-size:clamp(28px,6vw,54px);letter-spacing:.08em;
@@ -28,35 +31,79 @@ button:hover{border-color:#ffb347}
 .slot .opt{position:absolute;top:2px;right:4px;color:#8af;font-size:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 select{font:inherit;font-size:16px;padding:6px;border-radius:6px}
+/* ===== スマホ操作 ===== */
 #touch{position:absolute;inset:0;pointer-events:none;display:none}
 #touch.show{display:block}
-#stick{position:absolute;left:0;bottom:0;width:45%;height:60%;pointer-events:auto}
-#knobBase{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff4;display:none;transform:translate(-50%,-50%)}
-#knob{position:absolute;width:56px;height:56px;border-radius:50%;background:#fff5;display:none;transform:translate(-50%,-50%)}
-.tb{position:absolute;width:76px;height:76px;border-radius:50%;border:3px solid #fff6;background:#0006;color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;pointer-events:auto}
-.tb.on{background:#ffb34788}
-#tbMenu{position:absolute;top:6px;left:50%;transform:translateX(-50%);pointer-events:auto;font-size:12px;padding:4px 10px;min-width:0;opacity:.7}
+body.port #touch{top:var(--gh);background:linear-gradient(#141428,#07070f);border-top:2px solid #fff2}
+#stick{position:absolute;left:0;bottom:0;width:48%;height:75%;pointer-events:auto}
+body.port #stick{width:calc(100% - var(--bs) - 8px);height:100%}
+#knobBase{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff5;background:#ffffff0d;transform:translate(-50%,-50%);pointer-events:none}
+#knobBase i{position:absolute;color:#fff6;font-style:normal;font-size:14px;transform:translate(-50%,-50%)}
+#knob{position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(#fff9,#fff4);border:2px solid #fff8;transform:translate(-50%,-50%);pointer-events:none}
+#touch{--bs:196px;--tb:72px;--ta:80px}
+body.port #touch{--bs:220px;--tb:84px;--ta:94px}
+@media (max-width:430px){body.port #touch{--bs:min(200px,49vw);--tb:min(76px,19vw);--ta:min(86px,21vw)}
+ .tb[data-b=jump],.tb[data-b=dash]{font-size:13px!important}#hint{font-size:10px!important}}
+.tb{white-space:nowrap}
+#btns{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:10px;width:var(--bs);height:var(--bs);pointer-events:none}
+body.port #btns{right:6px;bottom:auto;top:calc((100% - 40px - var(--bs))/2)}
+.tb{position:absolute;width:var(--tb);height:var(--tb);margin:calc(var(--tb)/-2) 0 0 calc(var(--tb)/-2);border-radius:50%;border:3px solid #fff7;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;pointer-events:auto;text-shadow:0 1px 2px #000;
+  box-shadow:0 4px 0 #0008;touch-action:none}
+.tb.on{transform:translateY(3px) scale(.95);box-shadow:0 1px 0 #0008;filter:brightness(1.5)}
+.tb[data-b=atk]{left:20%;top:50%;width:var(--ta);height:var(--ta);margin:calc(var(--ta)/-2) 0 0 calc(var(--ta)/-2);background:#c0392bcc;font-size:18px}
+.tb[data-b=sp]{left:50%;top:18%;background:#d68910cc;font-size:18px}
+.tb[data-b=jump]{left:80%;top:50%;background:#2471a3cc}
+.tb[data-b=dash]{left:50%;top:82%;background:#7d3c98cc;font-size:14px}
+body:not(.port) .tb{opacity:.85}
+#hint{position:absolute;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));text-align:center;font-size:11px;line-height:1.5;color:#aab;display:none}
+body.port #hint{display:block}
+#hint b{color:#ffcf6b}
+#bPause{position:absolute;pointer-events:auto;min-width:0;padding:6px 14px;font-size:14px;opacity:.85;left:50%;transform:translateX(-50%);bottom:6px}
+body.port #bPause{left:8px;top:8px;bottom:auto;transform:none}
+#pause{z-index:5}
+.touchOnly{display:none}
+body.touchdev .touchOnly{display:block}
+body.touchdev .keyOnly{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
 
 <div id="touch">
-  <div id="stick"></div><div id="knobBase"></div><div id="knob"></div>
-  <div class="tb" data-b="atk"  style="right:110px;bottom:40px">攻撃</div>
-  <div class="tb" data-b="sp"   style="right:20px;bottom:110px">必殺</div>
-  <div class="tb" data-b="jump" style="right:20px;bottom:20px;width:70px;height:70px">ジャンプ</div>
-  <div class="tb" data-b="dash" style="right:200px;bottom:20px;width:64px;height:64px;font-size:13px">ダッシュ</div>
-  <button id="tbMenu">メニュー</button>
+  <div id="stick"></div>
+  <div id="knobBase"><i style="left:50%;top:12%">▲</i><i style="left:50%;top:88%">▼</i><i style="left:12%;top:50%">◀</i><i style="left:88%;top:50%">▶</i></div><div id="knob"></div>
+  <div id="btns">
+    <div class="tb" data-b="sp">必殺</div>
+    <div class="tb" data-b="atk">攻撃</div>
+    <div class="tb" data-b="jump">ジャンプ</div>
+    <div class="tb" data-b="dash">ダッシュ</div>
+  </div>
+  <div id="hint"><b>攻撃</b> ▲上 ▼下 / ダッシュ中=ダッシュげり / 空中=ジャンプ攻撃<br>
+  <b>必殺</b> そのまま=飛び道具 ◀▶横 ▲上 ▼下 / <b>ガード</b> 相手と逆に倒す</div>
+  <button id="bPause">Ⅱ</button>
+</div>
+
+<div id="pause" class="panel">
+  <h1 style="font-size:36px">一時停止</h1>
+  <button id="bResume">つづける</button>
+  <button id="bRestart">さいしょから</button>
+  <button id="bQuit">メニューへ</button>
 </div>
 
 <div id="menu" class="panel show">
   <h1>烈拳ファイト</h1>
   <div style="color:#cfd3ff;font-size:14px;margin-top:-4px">炎の拳 火野レン　vs　氷の拳 氷室カイ</div>
   <button id="bCpu">1人で遊ぶ（vs CPU）</button>
-  <button id="bVs">2人で遊ぶ</button>
+  <button id="bVs" class="keyOnly">2人で遊ぶ（キーボード）</button>
   <button id="bImg">画像を入れる</button>
   <button id="bPrm" onclick="location.href='prompts.html'">画像プロンプト集（コピペ用）</button>
-  <div class="keys">
+  <div class="keys touchOnly">
+    <b>左側</b>：指を置いてスライド → 移動（▼でしゃがみ、▲は上入力）<br>
+    <b>攻撃・必殺</b>：方向と組み合わせて技が変わる（▲+攻撃=上攻撃 など）<br>
+    <b>ダッシュ</b>：ダッシュボタン か ◀▶を2回はじく。ダッシュ中に攻撃=ダッシュげり<br>
+    <b>ガード</b>：相手と反対方向に倒す（下段は ▼も入れる）<br>
+    横向きにすると画面が大きくなります
+  </div>
+  <div class="keys keyOnly">
     <b>1P</b>：A D 移動 / W 上 / S 下（しゃがみ）/ <b>J</b> 攻撃 / <b>K</b> 必殺 / <b>Space</b> ジャンプ / <b>L</b> ダッシュ（← → 2回押しでもOK）<br>
     <b>2P</b>：矢印キー / <b>.</b> 攻撃 / <b>/</b> 必殺 / <b>Enter</b> ジャンプ / <b>,</b> ダッシュ（テンキー 1 2 0 3 も可）<br>
     <b>技</b>：攻撃=横攻撃　↑+攻撃=上攻撃　↓+攻撃=下攻撃　ダッシュ中に攻撃=ダッシュげり　空中で攻撃=ジャンプ攻撃<br>
@@ -87,10 +134,28 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:6px}
 const W=960,H=540,GY=470;           // 画面サイズ / 地面の高さ
 const GRAV=0.9,JUMP_V=-17,WALK=4.2,BACKWALK=3.2,DASH_V=10;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
-let S=1,DPR=1;
-function resize(){S=Math.min(innerWidth/W,innerHeight/H);DPR=Math.min(2,devicePixelRatio||1);
-  cv.style.width=W*S+'px';cv.style.height=H*S+'px';cv.width=Math.round(W*S*DPR);cv.height=Math.round(H*S*DPR);}
-addEventListener('resize',resize);resize();
+let DPR=1,PORT=false,GW=W,GH=H;   // GW,GH = 画面に出すゲーム部分の大きさ(px)
+// 縦持ち：上がゲーム画面、下がコントローラー / 横持ち：全体がゲーム画面、操作ボタンは上に重ねる
+function resize(){
+  DPR=Math.min(2,devicePixelRatio||1);const iw=innerWidth,ih=innerHeight;
+  PORT=ih>iw*1.1;document.body.classList.toggle('port',PORT);
+  if(PORT){GW=iw;GH=Math.round(Math.min(ih*.56,iw*1.15))}
+  else{const s=Math.min(iw/W,ih/H);GW=W*s;GH=H*s}
+  cv.style.width=GW+'px';cv.style.height=GH+'px';cv.width=Math.round(GW*DPR);cv.height=Math.round(GH*DPR);
+  document.documentElement.style.setProperty('--gh',GH+'px');
+  if(typeof placeStick==='function')placeStick();
+}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
+// カメラ（縦持ちの時は2人に合わせてズーム）
+const cam={x:0,y:0,vw:W};
+function updateCam(){
+  if(!PORT){cam.x=0;cam.y=0;cam.vw=W;return}
+  let mid=W/2,dist=500;if(P.length&&game.phase!=='menu'){mid=(P[0].x+P[1].x)/2;dist=Math.abs(P[0].x-P[1].x)}
+  const vw=clamp(dist+340,520,W);cam.vw+=(vw-cam.vw)*.12;
+  const s=GW/cam.vw,vh=GH/s;
+  cam.x+=(clamp(mid-cam.vw/2,0,W-cam.vw)-cam.x)*.12;cam.x=clamp(cam.x,0,W-cam.vw);
+  cam.y=GY+62-vh;
+}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=Math.random,lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ======================= 画像（スプライト） =======================
@@ -203,7 +268,7 @@ const KEYMAP={
 const keys=new Set(),latch=new Set();
 const GAMEKEYS=new Set(Object.values(KEYMAP).flatMap(m=>Object.values(m).flat()));
 addEventListener('keydown',e=>{
-  if(e.code==='Escape'){showMenu();return}
+  if(e.code==='Escape'){if(game.phase==='menu')return;game.paused?resume():pause();return}
   if(e.code==='KeyH'){debug=!debug}
   if(GAMEKEYS.has(e.code)&&game.phase!=='menu'){e.preventDefault()}
   if(!e.repeat){keys.add(e.code);latch.add(e.code)}
@@ -252,13 +317,14 @@ function totalF(m){return m.st+m.ac+m.rc}
 
 /* ======================= ゲーム状態 ======================= */
 let debug=false;
-const game={mode:'cpu',phase:'menu',round:1,wins:[0,0],timer:0,phaseT:0,frame:0,hitstop:0,shake:0,winner:-1,msg:''};
+const game={paused:false,mode:'cpu',phase:'menu',round:1,wins:[0,0],timer:0,phaseT:0,frame:0,hitstop:0,shake:0,winner:-1,msg:''};
 let P=[],ents=[],parts=[];
 function newPlayer(side){return{side,key:side?'p2':'p1',x:side?W-280:280,y:GY,vx:0,vy:0,dir:side?-1:1,hp:100,hpShow:100,
   state:'idle',move:null,mf:0,stun:0,grounded:true,hitDone:false,noGrav:false,inv:0,landT:0,dashT:0,dashDir:1,dashReq:0,
   buf:{atk:0,sp:0,jump:0,dash:0},held:{},usedUp:false,usedSide:false,t:0,combo:0,comboT:0,label:'',labelT:0,flash:0,
   lastTap:{l:-99,r:-99},trail:[],guardV:false,crouchG:false,cpu:null}}
 function startMatch(mode){game.mode=mode;game.wins=[0,0];game.round=1;hideAll();
+  if(isTouch&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
   document.getElementById('touch').classList.toggle('show',isTouch);startRound()}
 function startRound(){P=[newPlayer(0),newPlayer(1)];ents=[];parts=[];game.phase='intro';game.phaseT=0;game.timer=99*60;game.winner=-1;game.msg=''}
 
@@ -406,6 +472,7 @@ function applyHit(att,q,d,srcX,cx,cy){
     if(d.sp)q.hp=Math.max(1,q.hp-Math.round(d.dmg*.15));
     game.hitstop=5;burst(cx,cy,'#8cf',8,4);say(q,'ガード');return;
   }
+  if(isTouch&&(att.side===0||q.side===0))navigator.vibrate?.(d.sp?45:20);
   q.hp-=d.dmg;q.move=null;q.noGrav=false;q.flash=8;
   att.combo=(q.state==='hurt'?att.combo:0)+1;att.comboT=60;
   q.state='hurt';q.stun=d.stun;q.vx=dir*d.kb[0];
@@ -472,7 +539,7 @@ function cpuInput(p,o){
 function neutral(){const held={},pressed={};BTN.forEach(b=>{held[b]=false;pressed[b]=false});return{held,pressed}}
 function step(){
   game.frame++;
-  if(game.phase==='menu'){latch.clear();touch.tap.clear();return}
+  if(game.phase==='menu'||game.paused){latch.clear();touch.tap.clear();return}
   game.phaseT++;
   let inputs=[neutral(),neutral()];
   if(game.phase==='fight'||(game.phase==='intro'&&game.phaseT>60)){
@@ -664,8 +731,8 @@ function drawBG(){
   ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(0,GY,W,2);
 }
 function drawHUD(){
-  const bw=380;
-  for(const p of P){const left=p.side===0,x=left?30:W-30-bw,y=22;
+  const bw=HW/2-100;
+  for(const p of P){const left=p.side===0,x=left?30:HW-30-bw,y=22;
     ctx.fillStyle='#000a';ctx.fillRect(x-4,y-4,bw+8,30);
     ctx.fillStyle='#5a0d0d';ctx.fillRect(x,y,bw,22);
     const wS=bw*p.hpShow/100,wH=bw*p.hp/100;
@@ -678,16 +745,22 @@ function drawHUD(){
     for(let i=0;i<2;i++){ctx.fillStyle=game.wins[p.side]>i?'#ffcf3a':'#0008';ctx.strokeStyle='#fff8';ctx.lineWidth=2;
       const cx=left?x+bw-12-i*22:x+12+i*22;ctx.beginPath();ctx.arc(cx,y+40,7,0,7);ctx.fill();ctx.stroke()}
     if(p.combo>1&&p.comboT>0){ctx.font='bold 30px sans-serif';ctx.textAlign=left?'left':'right';ctx.fillStyle='#ffcf3a';
-      ctx.strokeStyle='#000';ctx.lineWidth=5;const t=p.combo+' HIT';ctx.strokeText(t,left?30:W-30,140);ctx.fillText(t,left?30:W-30,140)}
+      ctx.strokeStyle='#000';ctx.lineWidth=5;const t=p.combo+' HIT';ctx.strokeText(t,left?30:HW-30,140);ctx.fillText(t,left?30:HW-30,140)}
   }
   ctx.textAlign='center';ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=5;
-  const tt=String(Math.ceil(game.timer/60));ctx.strokeText(tt,W/2,50);ctx.fillText(tt,W/2,50);
+  const tt=String(Math.ceil(game.timer/60));ctx.strokeText(tt,HW/2,50);ctx.fillText(tt,HW/2,50);
 }
-function bigText(t,y,size,col){ctx.save();ctx.textAlign='center';ctx.font=`900 ${size}px sans-serif`;ctx.lineWidth=10;ctx.strokeStyle='#000';
-  ctx.strokeText(t,W/2,y);ctx.fillStyle=col;ctx.fillText(t,W/2,y);ctx.restore()}
+let HW=W,HH=H;  // HUDの仮想サイズ
+function bigText(t,y,size,col){ctx.save();ctx.textAlign='center';ctx.font=`900 ${size}px sans-serif`;
+  const mw=ctx.measureText(t).width;if(mw>HW-24){size=size*(HW-24)/mw;ctx.font=`900 ${size}px sans-serif`}
+  ctx.lineWidth=Math.max(4,size/8);ctx.strokeStyle='#000';
+  ctx.strokeText(t,HW/2,y);ctx.fillStyle=col;ctx.fillText(t,HW/2,y);ctx.restore()}
 function draw(){
-  ctx.setTransform(S*DPR,0,0,S*DPR,0,0);
+  updateCam();
+  const cs=GW/cam.vw*DPR;
+  ctx.setTransform(cs,0,0,cs,-cam.x*cs,-cam.y*cs);
   ctx.save();
+  if(cam.y<0){ctx.fillStyle='#1a1440';ctx.fillRect(-20,cam.y-20,W+40,-cam.y+40)}
   if(game.shake)ctx.translate((rnd()-.5)*game.shake,(rnd()-.5)*game.shake);
   drawBG();
   if(game.phase!=='menu'){
@@ -705,13 +778,15 @@ function draw(){
   }
   ctx.restore();
   if(game.phase==='menu')return;
+  HW=PORT?520:W;const hs=GW/HW;HH=GH/hs;
+  ctx.setTransform(hs*DPR,0,0,hs*DPR,0,0);
   drawHUD();
-  if(game.phase==='intro'){if(game.phaseT<60)bigText('ROUND '+game.round,H/2-20,64,'#fff');else bigText('FIGHT!',H/2-20,84,'#ffcf3a')}
-  if(game.phase==='ko'){bigText(game.msg,H/2-20,96,'#ff4b2b');
-    if(game.phaseT>60)bigText(game.winner<0?'DRAW':CHARS[game.winner].name+' の勝ち',H/2+50,40,'#fff')}
+  if(game.phase==='intro'){if(game.phaseT<60)bigText('ROUND '+game.round,HH/2-20,64,'#fff');else bigText('FIGHT!',HH/2-20,84,'#ffcf3a')}
+  if(game.phase==='ko'){bigText(game.msg,HH/2-20,96,'#ff4b2b');
+    if(game.phaseT>60)bigText(game.winner<0?'DRAW':CHARS[game.winner].name+' の勝ち',HH/2+50,40,'#fff')}
   if(game.phase==='over'){const w=game.wins[0]>=2?0:1;
-    bigText(CHARS[w].name+' の勝利！',H/2-20,60,'#ffcf3a');
-    if(game.phaseT>40&&(game.phaseT/30|0)%2)bigText('攻撃 か ジャンプ でもう一回 / Esc でメニュー',H/2+40,24,'#fff')}
+    bigText(CHARS[w].name+' の勝利！',HH/2-20,60,'#ffcf3a');
+    if(game.phaseT>40&&(game.phaseT/30|0)%2)bigText(isTouch?'攻撃ボタンで もう一回':'攻撃 か ジャンプ でもう一回 / Esc でメニュー',HH/2+40,24,'#fff')}
 }
 let acc=0,last=performance.now();
 function loop(now){acc+=Math.min(100,now-last);last=now;
@@ -723,12 +798,21 @@ requestAnimationFrame(loop);
 const $=id=>document.getElementById(id);
 const isTouch=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
 function hideAll(){document.querySelectorAll('.panel').forEach(e=>e.classList.remove('show'))}
-function showMenu(){hideAll();$('menu').classList.add('show');$('touch').classList.remove('show');game.phase='menu'}
+document.body.classList.toggle('touchdev',isTouch);
+function clearTouch(){for(const k in touch.held)touch.held[k]=false;touch.tap.clear();keys.clear()}
+function showMenu(){hideAll();$('menu').classList.add('show');$('touch').classList.remove('show');game.phase='menu';game.paused=false;clearTouch()}
+function pause(){if(game.phase==='menu')return;game.paused=true;clearTouch();hideAll();$('pause').classList.add('show')}
+function resume(){game.paused=false;hideAll();clearTouch()}
+$('bPause').onclick=pause;$('bResume').onclick=resume;$('bQuit').onclick=showMenu;
+$('bRestart').onclick=()=>{game.paused=false;startMatch(game.mode)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.phase!=='menu'&&game.phase!=='over')pause()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
 $('bCpu').onclick=()=>startMatch('cpu');
 $('bVs').onclick=()=>startMatch('vs');
 $('bImg').onclick=()=>{hideAll();$('imgPanel').classList.add('show');refreshGrid()};
 $('bBack').onclick=showMenu;
-$('tbMenu').onclick=showMenu;
 let pickName=null;
 function slotList(){return $('imgSide').value==='bg'?[['bg','背景',{}]]:POSES}
 function refreshGrid(){
@@ -758,19 +842,30 @@ $('bClear').onclick=()=>{const side=$('imgSide').value;if(!confirm('この枠の
   for(const n of Object.keys(SPR[side])){DB.del(side+'/'+n);delete SPR[side][n]}refreshGrid()};
 
 /* ======================= タッチ操作 ======================= */
-(()=>{const st=$('stick'),kb=$('knobBase'),kn=$('knob');let id=null,ox=0,oy=0;
-  const set=(dx,dy)=>{const T=22;const was={...touch.held};
-    touch.held.left=dx<-T;touch.held.right=dx>T;touch.held.up=dy<-T*1.4;touch.held.down=dy>T*1.2;
+// 左側：指を置いた所がスティックの中心になる（離すと元の位置に戻る）
+var placeStick=()=>{};
+(()=>{const st=$('stick'),kb=$('knobBase'),kn=$('knob'),R=55;let id=null,ox=0,oy=0;
+  const home=()=>{const r=st.getBoundingClientRect();
+    return PORT?[r.left+Math.min(r.width*.5,r.width-72),r.top+(r.height-40)/2]:[r.left+Math.max(100,r.width*.26),r.bottom-Math.max(95,r.height*.3)]};
+  const put=(el,x,y)=>{const t=$('touch').getBoundingClientRect();el.style.left=(x-t.left)+'px';el.style.top=(y-t.top)+'px'};
+  placeStick=()=>{if(id!==null)return;const[x,y]=home();put(kb,x,y);put(kn,x,y)};
+  const set=(dx,dy)=>{const was={...touch.held},d=Math.hypot(dx,dy);
+    const on=d>18;
+    touch.held.left=on&&dx<-d*.38;touch.held.right=on&&dx>d*.38;
+    touch.held.up=on&&dy<-d*.5;touch.held.down=on&&dy>d*.5;
     for(const b of['left','right','up','down'])if(touch.held[b]&&!was[b])touch.tap.add(b)};
-  st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);ox=e.clientX;oy=e.clientY;
-    kb.style.display=kn.style.display='block';kb.style.left=kn.style.left=ox+'px';kb.style.top=kn.style.top=oy+'px';set(0,0)});
+  st.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;st.setPointerCapture(id);ox=e.clientX;oy=e.clientY;
+    put(kb,ox,oy);put(kn,ox,oy);kb.style.borderColor='#ffcf6b';set(0,0)});
   st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-ox,dy=e.clientY-oy;const d=Math.hypot(dx,dy);
-    if(d>55){dx*=55/d;dy*=55/d}kn.style.left=ox+dx+'px';kn.style.top=oy+dy+'px';set(dx,dy)});
-  const up=e=>{if(e.pointerId!==id)return;id=null;kb.style.display=kn.style.display='none';set(0,0)};
+    if(d>R*1.6){ox+=dx*(1-R*1.6/d);oy+=dy*(1-R*1.6/d);put(kb,ox,oy);dx=e.clientX-ox;dy=e.clientY-oy} // 指が遠くに行ったら中心もついてくる
+    const k=Math.min(1,R/Math.max(1,Math.hypot(dx,dy)));put(kn,ox+dx*k,oy+dy*k);set(dx,dy)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;kb.style.borderColor='';set(0,0);placeStick()};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   document.querySelectorAll('.tb').forEach(b=>{const k=b.dataset.b;
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.held[k]=true;touch.tap.add(k);b.classList.add('on')});
+    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.held[k]=true;touch.tap.add(k);
+      b.classList.add('on');navigator.vibrate?.(8)});
     const u=()=>{touch.held[k]=false;b.classList.remove('on')};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u)});
+  new ResizeObserver(placeStick).observe(st);
 })();
 
 initImages();
