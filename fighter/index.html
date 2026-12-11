@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>2D格闘ゲーム</title>
+<title>烈拳ファイト</title>
 <style>
 html,body{margin:0;height:100%;background:#05050c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
   font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:#fff}
@@ -50,10 +50,12 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:6px}
 </div>
 
 <div id="menu" class="panel show">
-  <h1>2D格闘ゲーム</h1>
+  <h1>烈拳ファイト</h1>
+  <div style="color:#cfd3ff;font-size:14px;margin-top:-4px">炎の拳 火野レン　vs　氷の拳 氷室カイ</div>
   <button id="bCpu">1人で遊ぶ（vs CPU）</button>
   <button id="bVs">2人で遊ぶ</button>
   <button id="bImg">画像を入れる</button>
+  <button id="bPrm" onclick="location.href='prompts.html'">画像プロンプト集（コピペ用）</button>
   <div class="keys">
     <b>1P</b>：A D 移動 / W 上 / S 下（しゃがみ）/ <b>J</b> 攻撃 / <b>K</b> 必殺 / <b>Space</b> ジャンプ / <b>L</b> ダッシュ（← → 2回押しでもOK）<br>
     <b>2P</b>：矢印キー / <b>.</b> 攻撃 / <b>/</b> 必殺 / <b>Enter</b> ジャンプ / <b>,</b> ダッシュ（テンキー 1 2 0 3 も可）<br>
@@ -68,7 +70,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:6px}
   <h1 style="font-size:30px">画像を入れる</h1>
   <div class="row">
     <span>入れる先：</span>
-    <select id="imgSide"><option value="p1">1Pキャラ</option><option value="p2">2Pキャラ（無ければ1Pの色ちがい）</option><option value="bg">背景</option></select>
+    <select id="imgSide"><option value="p1">1P 火野レン</option><option value="p2">2P 氷室カイ（無ければレンの色ちがい）</option><option value="bg">背景</option></select>
     <button class="small" id="bBulk">まとめて選ぶ（ファイル名で自動判定）</button>
     <button class="small" id="bClear">この枠の画像を全部消す</button>
   </div>
@@ -261,9 +263,16 @@ function startMatch(mode){game.mode=mode;game.wins=[0,0];game.round=1;hideAll();
 function startRound(){P=[newPlayer(0),newPlayer(1)];ents=[];parts=[];game.phase='intro';game.phaseT=0;game.timer=99*60;game.winner=-1;game.msg=''}
 
 /* ======================= プレイヤーの動き ======================= */
+// キャラごとの技の名前
+const CHARS=[
+ {name:'火野レン',moves:{atk_side:'正拳突き',atk_up:'昇り拳',atk_down:'足払い',dash_kick:'疾風蹴り',jump_atk:'飛燕脚',
+   sp_neutral:'炎玉',sp_side:'烈火突進',sp_up:'昇炎拳',sp_down:'地烈破',sp_dive:'落炎脚'}},
+ {name:'氷室カイ',moves:{atk_side:'貫手',atk_up:'氷柱突き',atk_down:'低空払い',dash_kick:'滑氷脚',jump_atk:'霜降り蹴り',
+   sp_neutral:'氷牙弾',sp_side:'氷河突進',sp_up:'昇氷撃',sp_down:'凍土砕き',sp_dive:'氷落とし'}}];
+const pName=i=>(i===1&&game.mode==='cpu'?'CPU ':'')+CHARS[i].name;
 function say(p,t){p.label=t;p.labelT=40}
 function startMove(p,k){const m=MOVES[k];p.state='move';p.move=k;p.mf=0;p.hitDone=false;p.noGrav=false;p.trail=[];
-  if(m.start)m.start(p);say(p,m.n)}
+  if(m.start)m.start(p);say(p,CHARS[p.side].moves[k]||m.n)}
 function endMove(p){const m=MOVES[p.move];p.noGrav=false;p.move=null;
   if(p.grounded){p.state='idle'}else p.state=m.helpless?'fall':'air'}
 function hasFireball(p){return ents.some(e=>e.k==='fire'&&e.owner===p)}
@@ -664,7 +673,7 @@ function drawHUD(){
     const g=ctx.createLinearGradient(0,y,0,y+22);g.addColorStop(0,'#fff27a');g.addColorStop(1,p.hp<30?'#ff8a2a':'#e3b81c');
     ctx.fillStyle=g;left?ctx.fillRect(x+bw-wH,y,wH,22):ctx.fillRect(x,y,wH,22);
     ctx.font='bold 16px sans-serif';ctx.textAlign=left?'left':'right';ctx.fillStyle='#fff';
-    const nm=p.side===0?'PLAYER 1':game.mode==='cpu'?'CPU':'PLAYER 2';
+    const nm=pName(p.side);
     ctx.fillText(nm,left?x:x+bw,y+44);
     for(let i=0;i<2;i++){ctx.fillStyle=game.wins[p.side]>i?'#ffcf3a':'#0008';ctx.strokeStyle='#fff8';ctx.lineWidth=2;
       const cx=left?x+bw-12-i*22:x+12+i*22;ctx.beginPath();ctx.arc(cx,y+40,7,0,7);ctx.fill();ctx.stroke()}
@@ -699,9 +708,9 @@ function draw(){
   drawHUD();
   if(game.phase==='intro'){if(game.phaseT<60)bigText('ROUND '+game.round,H/2-20,64,'#fff');else bigText('FIGHT!',H/2-20,84,'#ffcf3a')}
   if(game.phase==='ko'){bigText(game.msg,H/2-20,96,'#ff4b2b');
-    if(game.phaseT>60)bigText(game.winner<0?'DRAW':(game.winner===0?'PLAYER 1':game.mode==='cpu'?'CPU':'PLAYER 2')+' WIN',H/2+50,40,'#fff')}
+    if(game.phaseT>60)bigText(game.winner<0?'DRAW':CHARS[game.winner].name+' の勝ち',H/2+50,40,'#fff')}
   if(game.phase==='over'){const w=game.wins[0]>=2?0:1;
-    bigText((w===0?'PLAYER 1':game.mode==='cpu'?'CPU':'PLAYER 2')+' の勝ち！',H/2-20,60,'#ffcf3a');
+    bigText(CHARS[w].name+' の勝利！',H/2-20,60,'#ffcf3a');
     if(game.phaseT>40&&(game.phaseT/30|0)%2)bigText('攻撃 か ジャンプ でもう一回 / Esc でメニュー',H/2+40,24,'#fff')}
 }
 let acc=0,last=performance.now();

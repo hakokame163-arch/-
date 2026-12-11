@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} 画像プロンプト集</title>
+<style>
+body{margin:0;background:#0d0d1c;color:#eef;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:#0d0d1cf0;border-bottom:1px solid #fff2;padding:10px 14px}
+h1{margin:0;font-size:clamp(16px,4.5vw,22px);color:#ffcf6b}
+.tabs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tabs button,.copy,.back{font:inherit;font-weight:700;border:0;border-radius:8px;cursor:pointer}
+.tabs button{padding:8px 14px;background:#24244a;color:#ccd}
+.tabs button.on{background:#ffcf6b;color:#222}
+main{max-width:860px;margin:0 auto;padding:14px}
+.how{background:#ffffff0d;border-radius:10px;padding:10px 14px;font-size:14px}
+.how ol{margin:4px 0;padding-left:20px}
+.chr{border-left:6px solid;padding:6px 12px;margin:14px 0;background:#ffffff08;border-radius:6px}
+.chr b{font-size:18px}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;font-size:13px;margin-top:6px}
+.moves span{background:#0004;border-radius:4px;padding:2px 6px}
+h2{font-size:16px;margin:22px 0 6px;color:#9fb0ff}
+.card{background:#16162e;border:1px solid #fff1;border-radius:10px;padding:10px 12px;margin:10px 0}
+.card.done{opacity:.45}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.num{background:#ffcf6b;color:#222;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.jp{font-weight:800;font-size:17px}
+.mv{color:#ffb38a;font-size:14px}
+.file{font-family:monospace;background:#000;padding:1px 6px;border-radius:4px;font-size:13px;color:#8f8}
+.note{font-size:12px;color:#fd8;margin-top:4px}
+pre{white-space:pre-wrap;word-break:break-all;background:#0007;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0;max-height:7.5em;overflow:hidden;position:relative}
+pre.open{max-height:none}
+.row{display:flex;gap:8px;align-items:center}
+.copy{padding:10px 18px;background:#3fbf6b;color:#fff;font-size:15px}
+.copy.ok{background:#2a7}
+.more{background:none;border:0;color:#9ab;font:inherit;font-size:12px;cursor:pointer}
+label{font-size:13px;color:#aab;margin-left:auto;cursor:pointer}
+.back{padding:6px 12px;background:#333;color:#fff;font-size:13px;float:right}
+</style></head><body>
+<header><a href="index.html"><button class="back">ゲームへ</button></a><h1>{{TITLE}} 画像プロンプト集</h1>
+<div class="tabs" id="tabs"></div></header>
+<main>
+<div class="how"><b>使い方</b>
+<ol>
+<li>①「待機」のプロンプトを<b>コピー</b>して、画像AI（ChatGPT・Geminiなど）に貼るだけ</li>
+<li>②からは、<b>①で作った待機の画像を添付して</b>プロンプトを貼る（同じキャラになる）</li>
+<li>できた画像は、ゲームのメニュー →「画像を入れる」→ 同じ名前の枠をタップして入れる</li>
+</ol>
+左向きで出たら左右反転してから入れる／服に緑が混ざったら作り直し。まずは<b>必須</b>だけでOK。<br>
+作り終わったらチェックを入れておくと、どこまで作ったか分かります。
+</div>
+<div id="list"></div>
+</main>
+<script>
+const D=/*DATA*/null;
+let tab=localStorage.getItem('prm_tab')||'p1';
+const done=JSON.parse(localStorage.getItem('prm_done')||'{}');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function copy(text,btn){
+  const ok=()=>{btn.textContent='コピーした！';btn.classList.add('ok');setTimeout(()=>{btn.textContent='コピー';btn.classList.remove('ok')},1500)};
+  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(text).then(ok,()=>fb());else fb();
+  function fb(){const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove();ok()}
+}
+function card(n,title,mv,file,note,prompt,key){
+  const c=document.createElement('div');c.className='card'+(done[key]?' done':'');
+  c.innerHTML=`<div class="top"><span class="num">${n}</span><span class="jp">${esc(title)}</span>${mv?`<span class="mv">${esc(mv)}</span>`:''}
+   <span class="file">${esc(file)}</span><label><input type="checkbox" ${done[key]?'checked':''}> できた</label></div>
+   ${note?`<div class="note">${note}</div>`:''}<pre>${esc(prompt)}</pre>
+   <div class="row"><button class="copy">コピー</button><button class="more">全文を見る</button></div>`;
+  c.querySelector('.copy').onclick=e=>copy(prompt,e.target);
+  c.querySelector('.more').onclick=e=>{const p=c.querySelector('pre');p.classList.toggle('open');e.target.textContent=p.classList.contains('open')?'たたむ':'全文を見る'};
+  c.querySelector('input').onchange=e=>{done[key]=e.target.checked;c.classList.toggle('done',e.target.checked);localStorage.setItem('prm_done',JSON.stringify(done))};
+  return c;
+}
+function render(){
+  localStorage.setItem('prm_tab',tab);
+  const tabs=document.getElementById('tabs');tabs.innerHTML='';
+  [...D.chars.map(c=>[c.side,c.tag+' '+c.name.replace(/（.*/,'')]),['bg','背景']].forEach(([k,t])=>{
+    const b=document.createElement('button');b.textContent=t;b.className=k===tab?'on':'';b.onclick=()=>{tab=k;render();scrollTo(0,0)};tabs.append(b)});
+  const L=document.getElementById('list');L.innerHTML='';
+  if(tab==='bg'){L.append(card(1,'背景','','bg.png','キャラの画像は添付しない。「画像を入れる」→ 入れる先「背景」で入れる。',D.bg,'bg'));return}
+  const ch=D.chars.find(c=>c.side===tab);
+  const head=document.createElement('div');head.className='chr';head.style.borderColor=ch.color;
+  const mvn={atk_side:'横攻撃',atk_up:'上攻撃',atk_down:'下攻撃',dash_kick:'ダッシュげり',jump_atk:'ジャンプ攻撃',sp_neutral:'必殺技',sp_side:'必殺横',sp_up:'必殺上',sp_down:'必殺下'};
+  head.innerHTML=`<b style="color:${ch.color}">${esc(ch.tag)}：${esc(ch.name)}</b><div>${esc(ch.concept)}</div>
+    <div class="moves">${Object.entries(mvn).map(([k,j])=>`<span>${j}：<b>${esc(ch.moves[k])}</b></span>`).join('')}</div>
+    ${ch.side==='p2'?'<div class="note">2Pは作らなくても遊べます（レンの色ちがいになる）。入れる時は「入れる先：2P」を選ぶ。</div>':''}`;
+  L.append(head);
+  let lv=0;
+  ch.items.forEach((it,i)=>{
+    if(it.lv!==lv){lv=it.lv;const h=document.createElement('h2');h.textContent=D.lv[lv];L.append(h)}
+    const note=it.file==='idle.png'?'★いちばん最初に作る。画像は添付しない。':it.file==='fireball.png'?'キャラの画像は添付しない。':'';
+    L.append(card(i+1,it.jp,it.move,it.file,note,it.prompt,tab+'/'+it.file));
+  });
+}
+render();
+</script>
+</body></html>
