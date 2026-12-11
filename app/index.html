@@ -162,7 +162,7 @@ body.critflash::after{content:"";position:fixed;inset:0;z-index:58;pointer-event
 .cr2{font-weight:900;color:#e0002a}.fin2 .msg{font-weight:700;margin:10px 0 18px}
 
 /* 正解演出 */
-#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:200}
 .stamp{position:fixed;left:50%;top:42%;z-index:61;pointer-events:none;transform:translate(-50%,-50%);text-align:center}
 .stamp .w{display:inline-block;font:900 clamp(44px,14vw,64px)/1 "Hiragino Mincho ProN","Yu Mincho",serif;color:#fff;padding:18px 30px;border-radius:22px;background:linear-gradient(135deg,#ff3d6e,#ff9a2e 55%,#ffd23f);box-shadow:0 10px 40px rgba(255,90,60,.55),0 0 0 6px rgba(255,255,255,.85) inset;animation:pop2 .75s cubic-bezier(.2,1.6,.4,1) both,fade .35s ease-in 1.7s forwards;letter-spacing:.06em;white-space:nowrap}
 .stamp .cb{display:block;white-space:nowrap;margin-top:12px;font:800 22px/1 system-ui;color:#ff7a00;text-shadow:0 2px 0 #fff,0 0 18px rgba(255,170,0,.9);animation:rise 1.9s ease-out .25s both;line-height:1.3}
@@ -281,6 +281,78 @@ body.critflash::after{content:"";position:fixed;inset:0;z-index:58;pointer-event
 /* ホーム・チーム */
 .pbr{display:flex;gap:8px}.pbr .pb2{flex:1}
 .tmrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;cursor:pointer}
+/* ガチャ演出 v2 */
+.gbgi{position:fixed;inset:0;pointer-events:none;opacity:.5}.gbgi img{width:100%;height:100%;object-fit:cover}
+.gorbw{position:relative;width:min(46vw,200px);margin:30px auto 18px}.gorbw .gorb{margin:0 auto}
+.gmc{position:absolute;left:50%;top:50%;width:min(112vw,560px);aspect-ratio:1;translate:-50% -50%;color:var(--c,#ff6a9a);filter:drop-shadow(0 0 5px var(--c,#ff6a9a));opacity:.8;transition:color .4s,opacity .4s;pointer-events:none}
+.gorbw .gmc{width:190%;opacity:.55;--c:#ff6a9a}
+.gmc .mc{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:.8;overflow:visible}
+.gmc .mc text{fill:currentColor;stroke:none;font:700 7px/1 serif;letter-spacing:1.4px}
+.gmc .mc circle.dt{fill:currentColor}
+.gmc .r1,.gmc .r2{transform-box:view-box;transform-origin:50% 50%;animation:spin 22s linear infinite}.gmc .r2{animation-duration:14s;animation-direction:reverse}
+.gmc .fxi{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;animation:spin 30s linear infinite}
+.gmc.hi .mc{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gs2{position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 28%,#14081a),#07040a 72%);transition:background .5s;-webkit-tap-highlight-color:transparent}
+.gs2 .gbgi{position:absolute;opacity:.35}
+.gs2 .gmc{top:45%}
+.gfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gs2 .gorb{position:absolute;left:50%;top:45%;margin:0;translate:-50% -50%;width:min(44vw,200px);animation:shk .5s ease-in-out infinite;transition:filter .3s}
+.gs2 .gorb.jolt{animation:jolt .4s cubic-bezier(.2,1.6,.4,1),shk .5s ease-in-out .4s infinite}
+.gs2.lv4 .gorb{animation:shk .25s ease-in-out infinite,hue2 1.2s linear infinite}
+.gs2 .gorb.crack{animation:shk .08s linear infinite}
+.gs2 .gorb.burst{animation:burst .45s ease-in forwards}
+.gs2.dim .gorb{filter:brightness(.25) saturate(.3)}.gs2.dim .gmc{opacity:.12}
+.gs2.shk{animation:sshk .35s}
+@keyframes sshk{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(5px,6px)}}
+.grays{position:absolute;left:50%;top:45%;width:300vmax;height:300vmax;translate:-50% -50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 40%,transparent) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000,transparent 40%);mask:radial-gradient(circle,#000,transparent 40%);opacity:0;transition:opacity .6s;animation:spin 16s linear infinite;pointer-events:none}
+.gs2.lv3 .grays,.gs2.lv4 .grays{opacity:1}
+.gs2.lv4 .grays{background:repeating-conic-gradient(#ff3d6e88 0 5deg,transparent 5deg 12deg,#ffd40088 12deg 17deg,transparent 17deg 24deg,#3dffb088 24deg 29deg,transparent 29deg 36deg,#3db4ff88 36deg 41deg,transparent 41deg 48deg)}
+.gorb .crk{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;filter:drop-shadow(0 0 3px #fff)}
+.gorb.crack .crk{animation:crk .5s forwards}@keyframes crk{to{stroke-dashoffset:0}}
+.gbolt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 10px #fff);animation:bolt .5s forwards}
+@keyframes bolt{0%,25%{opacity:1}10%{opacity:.2}100%{opacity:0}}
+.gban{position:absolute;left:0;right:0;top:15%;text-align:center;pointer-events:none;z-index:3}
+.gban b{display:inline-block;font:900 italic clamp(28px,9vw,46px)/1 system-ui;letter-spacing:.02em;text-shadow:0 0 18px currentColor,0 3px 0 #000;opacity:0}
+.gban.on b{animation:bnrb 1.8s forwards,bnr 1.8s forwards}
+.gban b.rb,.gcbig{background:linear-gradient(90deg,#ff3d6e,#ffb800,#ffe066,#3dffb0,#3db4ff,#b44dff,#ff3d6e);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px rgba(255,200,0,.9)) drop-shadow(0 3px 0 #000)}
+.gs2 .ghint{position:absolute;left:0;right:0;bottom:18%;text-align:center;font-size:15px}
+.gskip{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:4;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:7px 14px;font:800 11px/1 system-ui;letter-spacing:.1em}
+.gflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}.gflash.on{animation:gfl .8s ease-out}
+@keyframes gfl{0%{opacity:var(--fo,1)}100%{opacity:0}}
+.gci{position:fixed;inset:0;z-index:6;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 38%,#0a0510),#05030a 72%);animation:lvbg .2s;-webkit-tap-highlight-color:transparent}
+.gci.out{animation:lvbye .25s forwards}
+.gcrays{position:absolute;left:50%;top:40%;width:300vmax;height:300vmax;translate:-50% -50%;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 50%,transparent) 0 5deg,transparent 5deg 14deg);-webkit-mask:radial-gradient(circle,#000,transparent 38%);mask:radial-gradient(circle,#000,transparent 38%);opacity:0;animation:spin 18s linear infinite,gfin .5s 1.1s forwards;pointer-events:none}
+.gci.lv4 .gcrays{background:repeating-conic-gradient(#ff3d6e99 0 5deg,transparent 5deg 12deg,#ffd40099 12deg 17deg,transparent 17deg 24deg,#3dffb099 24deg 29deg,transparent 29deg 36deg,#3db4ff99 36deg 41deg,transparent 41deg 48deg)}
+@keyframes gfin{to{opacity:1}}
+.gcbig{position:absolute;top:8%;left:-10%;right:-10%;text-align:center;font:900 italic clamp(60px,22vw,140px)/1 system-ui;opacity:.0;animation:fevbg 2s linear infinite,gbig 2.6s .1s forwards;pointer-events:none}
+@keyframes gbig{0%{opacity:0;transform:translateX(40%) skewX(-15deg)}20%{opacity:.9;transform:none}100%{opacity:.35;transform:translateX(-4%)}}
+.gcsil{position:relative;width:min(84vw,400px);aspect-ratio:1;animation:silin 1.1s cubic-bezier(.2,.8,.3,1) both}
+.gcsil>img,.gcsil>svg{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 4px var(--rc)) drop-shadow(0 0 16px var(--rc));animation:silcol .35s 1.1s forwards,bob 2.4s 1.5s ease-in-out infinite}
+@keyframes silin{0%{opacity:0;transform:scale(1.9) translateY(10%)}55%{opacity:1}100%{transform:scale(1)}}
+@keyframes silcol{to{filter:brightness(1) drop-shadow(0 0 10px var(--rc)) drop-shadow(0 0 26px color-mix(in srgb,var(--rc) 60%,transparent))}}
+.gcflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:gfl2 .7s 1.05s ease-out}
+@keyframes gfl2{0%{opacity:1}100%{opacity:0}}
+.gcinfo{position:relative;text-align:center;margin-top:-4%;padding:0 16px}
+.gcst i{display:inline-block;font-style:normal;font-size:clamp(24px,7.5vw,36px);color:#ffd23f;text-shadow:0 0 10px #ffb800,0 2px 0 #7a4a00;opacity:0;animation:stpop .4s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes stpop{0%{opacity:0;transform:scale(3.2) rotate(-40deg)}100%{opacity:1;transform:none}}
+.gctl{margin-top:6px;font:700 13px/1.3 system-ui;color:rgba(255,255,255,.8);animation:gin2 .45s 2.05s both}
+.gcnm{margin-top:4px;font:900 clamp(32px,10vw,48px)/1.1 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.08em;text-shadow:0 0 18px var(--rc),0 0 4px var(--rc),0 3px 0 #000;animation:gin2 .5s 2.15s both}
+@keyframes gin2{from{opacity:0;transform:translateX(-50px) skewX(-12deg)}to{opacity:1;transform:none}}
+.gcnew{display:inline-block;margin-top:10px;padding:5px 16px;border-radius:999px;background:linear-gradient(135deg,#ff2e5a,#ff8a00);font:900 15px/1 system-ui;letter-spacing:.1em;box-shadow:0 0 18px rgba(255,60,90,.8);animation:stampin .5s cubic-bezier(.2,1.6,.4,1) 2.5s both}
+.gctap{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:800 12px/1 system-ui;letter-spacing:.5em;opacity:0;animation:gb 1.2s 2.7s infinite}
+.gci.done .gcsil,.gci.done .gcflash,.gci.done .gcst i,.gci.done .gctl,.gci.done .gcnm,.gci.done .gcnew{animation:none;opacity:1}
+.gci.done .gcflash{opacity:0}.gci.done .gcrays{animation:spin 18s linear infinite;opacity:1}.gci.done .gctap{animation:gb 1.2s infinite}
+.gci.done .gcsil>img,.gci.done .gcsil>svg{animation:bob 2.4s ease-in-out infinite;filter:brightness(1) drop-shadow(0 0 10px var(--rc)) drop-shadow(0 0 26px color-mix(in srgb,var(--rc) 60%,transparent))}
+.gfl{perspective:700px}
+.gfl .gin{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.4,.5,1);transform:rotateY(180deg)}
+.gfl.fl .gin{transform:rotateY(0)}
+.gfl .gcard{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.gback{position:absolute;inset:0;z-index:3;border-radius:12px;transform:rotateY(180deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;border:2px solid var(--rc);background:url(img/fx/cback.png) center/cover,radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 50%,#1a0d22) 0 18%,transparent 19% 24%,color-mix(in srgb,var(--rc) 25%,transparent) 25% 27%,transparent 28%),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 10px),radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 35%,#1a0d22),#0b0610 78%);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 60%,transparent)}
+.gfl.tease .gin{animation:tease .75s}
+.gfl.tease .gback{box-shadow:0 0 26px var(--rc),0 0 60px var(--rc);filter:brightness(1.5)}
+@keyframes tease{0%,100%{transform:rotateY(180deg)}20%,60%{transform:rotateY(180deg) scale(1.14) rotate(-5deg)}40%,80%{transform:rotateY(180deg) scale(1.14) rotate(5deg)}}
+.gall{display:block;margin:16px auto 0;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:10px 22px;font:800 13px/1 system-ui}
 .gnote{margin-top:10px;font:700 11px/1 system-ui;color:rgba(255,255,255,.55)}
 .tedit{padding:0 14px 8px;max-width:640px;margin:0 auto}
 .tslots,.tlb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -1021,22 +1093,56 @@ function grade(r){return r>=1?'S':r>=.8?'A':r>=.6?'B':'C'}
 // ---- ガチャ
 const LV={3:1,4:2,5:3,6:4};
 function roll(min){const pool=min?[6,5]:RORD;const tot=pool.reduce((a,r)=>a+RAR[r].w,0);let p=Math.random()*tot,acc=0;for(const r of pool){acc+=RAR[r].w;if(p<acc){const L=BYR[r];return L[Math.floor(Math.random()*L.length)]}}return BYR[3][0]}
+function noise(t,d,v,f){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const src=AC.createBufferSource();src.buffer=b;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f||2000;const g=AC.createGain();g.gain.value=v||.3;src.connect(fl).connect(g).connect(AC.destination);src.start(AC.currentTime+t)}
 function gsnd(kind,lv){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();
  if(kind==='build'){for(let i=0;i<10;i++)tone(220*Math.pow(2,i/6),i*.1,.12,'triangle',.05)}
  if(kind==='up'){tone(660*Math.pow(1.26,lv),0,.4,'square',.06);tone(990*Math.pow(1.26,lv),.05,.5,'triangle',.08)}
  if(kind==='crack'){tone(120,0,.3,'sawtooth',.12);tone(2400,0,.08,'square',.05)}
+ if(kind==='thunder'){noise(0,.9,.4,1400);tone(55,0,.8,'sawtooth',.14)}
+ if(kind==='boom'){noise(0,1.3,.5,700+lv*500);tone(70,0,1,'sine',.35);[1,1.5,2,3].forEach((m,i)=>tone(523.25*m*Math.pow(1.12,lv),.06+i*.06,1,'triangle',.07))}
+ if(kind==='flip'){noise(0,.09,.14,4500);if(lv>=2)tone(880*Math.pow(1.26,lv),0,.3,'triangle',.07)}
+ if(kind==='star'){tone(1046.5*Math.pow(1.122,lv),0,.3,'square',.05);tone(2093*Math.pow(1.122,lv),.02,.25,'sine',.05)}
+ if(kind==='whoosh'){noise(0,.8,.25,2500)}
+ if(kind==='hush'){tone(98,0,1,'sine',.18)}
  if(kind==='reveal'){const b=[392,440,523.25,659.25,783.99][lv];[1,1.25,1.5,2].forEach((m,i)=>tone(b*m,i*.07,lv>=3?1.4:.7,'triangle',.12));if(lv>=4)[2,2.5,3,4].forEach((m,i)=>tone(b*m,.35+i*.08,1.2,'sine',.08))}
 }catch(e){}}
+const FXC=['#c9ced6','#22b36b','#2d8cff','#b44dff','#ffb800'],RAINBOW=['#ff3d6e','#ffb800','#ffe066','#3dffb0','#3db4ff','#b44dff'];
+const fxImg=n=>`<img class="fxi" src="img/fx/${n}.png" alt="" onload="this.parentNode.classList.add('hi')" onerror="this.remove()">`;
+const bgHTML=()=>`<div class="gbgi"><img src="img/fx/gbg.png" alt="" onerror="this.parentNode.remove()"></div>`;
+function circSVG(){const P=(r,a)=>[(r*Math.cos(a)).toFixed(1),(r*Math.sin(a)).toFixed(1)];
+ const poly=(r,n,o)=>`<polygon points="${Array.from({length:n},(_,k)=>P(r,o+k*2*Math.PI/n).join(',')).join(' ')}"/>`;
+ let tk='';for(let i=0;i<72;i++){const a=i*Math.PI/36,[x1,y1]=P(i%6?91:86,a),[x2,y2]=P(95,a);tk+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}
+ let dt='';for(let i=0;i<8;i++){const [x,y]=P(58,i*Math.PI/4+Math.PI/8);dt+=`<circle cx="${x}" cy="${y}" r="5"/><circle class="dt" cx="${x}" cy="${y}" r="1.6"/>`}
+ return `<svg class="mc" viewBox="-100 -100 200 200"><defs><path id="mcp1" d="M0,-80a80,80 0 1,1 0,160a80,80 0 1,1 0,-160"/><path id="mcp2" d="M0,-33a33,33 0 1,0 0,66a33,33 0 1,0 0,-66"/></defs>
+ <g class="r1"><circle r="97"/><circle r="95" stroke-width=".4"/><circle r="74"/>${tk}<text><textPath href="#mcp1">LIBERTAS ✦ AEQUITAS ✦ DEMOCRATIA ✦ IUSTITIA ✦ SOLIDARITAS ✦ PAX ✦ RES PUBLICA ✦ </textPath></text></g>
+ <g class="r2">${poly(74,3,-Math.PI/2)}${poly(74,3,Math.PI/2)}<circle r="44"/>${dt}</g>
+ <g class="r1">${poly(44,4,0)}${poly(44,4,Math.PI/4)}<circle r="27"/><text style="font-size:6px;letter-spacing:.6px"><textPath href="#mcp2">公共 ✦ 政治 ✦ 経済 ✦ 国際 ✦ 公共 ✦ 政治 ✦ 経済 ✦ 国際</textPath></text></g></svg>`}
+function crackSVG(){let s='';for(let i=0;i<7;i++){let a=i*.9+Math.random()*.5,x=50,y=50;const pts=['50,50'];for(let j=0;j<4;j++){a+=(Math.random()-.5)*.9;x+=Math.cos(a)*13;y+=Math.sin(a)*13;pts.push(x.toFixed(1)+','+y.toFixed(1))}s+=`<polyline points="${pts.join(' ')}"/>`}return `<svg class="crk" viewBox="0 0 100 100">${s}</svg>`}
+function gParticles(host){const cv=document.createElement('canvas');cv.className='gfx';host.prepend(cv);const g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);const W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr;const P=[],S={col:FXC[0],rate:2,on:true};
+ const tick=()=>{if(!cv.isConnected)return;const cx=W/2,cy=H*.45;
+  if(S.on)for(let i=0;i<S.rate;i++){const a=Math.random()*6.283;P.push({k:0,a,r:Math.hypot(W,H)*.5*(.55+Math.random()*.45),w:(1+Math.random()*2.2)*dpr,c:S.col,sp:.02+Math.random()*.03})}
+  g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';g.lineCap='round';
+  for(let i=P.length-1;i>=0;i--){const p=P[i];let x0,y0,x1,y1;
+   if(p.k===0){x0=cx+Math.cos(p.a)*p.r;y0=cy+Math.sin(p.a)*p.r;p.r*=1-p.sp;p.a+=.035;x1=cx+Math.cos(p.a)*p.r;y1=cy+Math.sin(p.a)*p.r;if(p.r<14*dpr){P.splice(i,1);continue}g.globalAlpha=Math.min(1,p.r/(120*dpr))}
+   else{x0=p.x;y0=p.y;p.x+=p.vx;p.y+=p.vy;p.vx*=.955;p.vy=p.vy*.955+.06*dpr;p.l-=.011;x1=p.x;y1=p.y;if(p.l<=0){P.splice(i,1);continue}g.globalAlpha=p.l}
+   g.strokeStyle=p.c;g.lineWidth=p.w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1+(x1-x0)*2,y1+(y1-y0)*2);g.stroke()}
+  g.globalAlpha=1;requestAnimationFrame(tick)};tick();
+ return {set(c,r){S.col=c;if(r!=null)S.rate=r},stop(){S.on=false},burst(n,cols){const cx=W/2,cy=H*.45;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(3+Math.random()*16)*dpr;P.push({k:1,x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:(1.5+Math.random()*3)*dpr,c:cols[i%cols.length],l:1})}}}}
+function gBolt(st,c){const w=innerWidth,h=innerHeight,tx=w/2,ty=h*.45;let x=w*(.15+Math.random()*.7),y=0;const pts=[[x,y]];while(y<ty-10){y=Math.min(ty,y+h*(.04+Math.random()*.06));x+=(tx-x)*.22+(Math.random()-.5)*w*.14;pts.push([x,y])}
+ const pl=pts.map(p=>p[0].toFixed(0)+','+p[1].toFixed(0)).join(' ');const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','gbolt');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<polyline points="${pl}" stroke="${c}" stroke-width="9"/><polyline points="${pl}" stroke="#fff" stroke-width="2.5"/>`;st.appendChild(s);setTimeout(()=>s.remove(),550)}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function reflow(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function openGacha(){
  document.getElementById('gc')?.remove();
  const o=document.createElement('div');o.id='gc';document.body.appendChild(o);document.body.style.overflow='hidden';
  const render=()=>{o.innerHTML=`<div class="gtop"><button class="gx" id="gX">✕</button><span class="gco">🪙 <b>${D.coins}</b></span></div>
-  <div class="gmain"><div class="gorb idle"><i></i></div><div class="gtt">政経ガチャ</div><div class="grt">${RORD.map(r=>`<span style="color:${RAR[r].c}">${RAR[r].j} ${RAR[r].w}%</span>`).join('')}</div><div class="gnote">コインはダンジョンをクリアするともらえる</div></div>
+  ${bgHTML()}<div class="gmain"><div class="gorbw"><div class="gmc">${circSVG()}${fxImg('circle')}</div><div class="gorb idle"><i></i></div></div><div class="gtt">政経ガチャ</div><div class="grt">${RORD.map(r=>`<span style="color:${RAR[r].c}">${RAR[r].j} ${RAR[r].w}%</span>`).join('')}</div><div class="gnote">コインはダンジョンをクリアするともらえる</div></div>
   <div class="gbts"><button class="gb1" id="g1" ${D.coins<5?'disabled':''}><b>1回ひく</b><span>🪙 5</span></button><button class="gb2" id="g11" ${D.coins<50?'disabled':''}><b>11連ガチャ</b><span>🪙 50　<em>★5以上1体確定！</em></span></button></div>
   <button class="gzk" id="gZ">BOXを見る（${owned()}/${CH.length}）</button>`;
   o.querySelector('#gX').onclick=close;o.querySelector('#gZ').onclick=()=>{close();openZukan()};
   o.querySelector('#g1').onclick=()=>pull(1);o.querySelector('#g11').onclick=()=>pull(11)};
  const close=()=>{o.remove();document.body.style.overflow='';refreshCoins()};
+ let tok=0;
  function pull(n){
   const cost=n===11?50:5;if(D.coins<cost)return;D.coins-=cost;
   const res=[];for(let i=0;i<n;i++)res.push(roll(n===11&&i===10));
@@ -1044,21 +1150,51 @@ function openGacha(){
   const isNew=res.map(m=>!(D.own[m.id]>0));const seen={};res.forEach((m,i)=>{if(seen[m.id])isNew[i]=false;seen[m.id]=1;D.own[m.id]=(D.own[m.id]||0)+1});D.pulls+=n;
   if(D.team.filter(Boolean).length<5)res.forEach((m,i)=>{if(isNew[i]){const j=D.team.indexOf(null);if(j>=0)D.team[j]=m.id}});dsave();
   const top=Math.max(...res.map(m=>LV[m.rar]));
-  o.innerHTML=`<div class="gstage"><div class="gorb"><i></i></div><div class="ghint">タップ</div></div>`;
-  const orb=o.querySelector('.gorb'),st=o.querySelector('.gstage');const cols=['#c9ced6','#22b36b','#2d8cff','#b44dff','#ffb800'];
-  let ready=false;gsnd('build');orb.style.setProperty('--c',cols[0]);
-  const steps=[];for(let k=1;k<=top;k++)steps.push(k);
-  steps.forEach((k,i)=>setTimeout(()=>{orb.style.setProperty('--c',cols[k]);orb.classList.remove('jolt');void orb.offsetWidth;orb.classList.add('jolt');st.classList.add('lv'+k);gsnd('up',k);try{navigator.vibrate&&navigator.vibrate(30+k*15)}catch(e){};if(k===4)confetti(innerWidth/2,innerHeight*.45,80)},700+i*600));
-  setTimeout(()=>{ready=true;o.querySelector('.ghint').classList.add('on')},700+steps.length*600);
-  st.onclick=()=>{if(!ready)return;ready=false;gsnd('crack');orb.classList.add('burst');try{navigator.vibrate&&navigator.vibrate([40,30,120])}catch(e){};setTimeout(()=>n===1?show1(res[0],isNew[0]):show11(res,isNew),450)};
+  const my=++tok,T=(f,ms)=>setTimeout(()=>{if(my===tok&&o.isConnected)f()},ms);
+  o.innerHTML=`<div class="gs2" style="--c:${FXC[0]}">${bgHTML()}<div class="grays"></div><div class="gmc">${circSVG()}${fxImg('circle')}</div><div class="gorb" style="--c:${FXC[0]}"><i></i>${crackSVG()}</div><div class="gban"></div><div class="ghint">タップ！</div><button class="gskip">SKIP ▶▶</button><div class="gflash"></div></div>`;
+  const st=o.querySelector('.gs2'),orb=st.querySelector('.gorb'),ban=st.querySelector('.gban'),fl=st.querySelector('.gflash');const fx=gParticles(st);
+  const flash=v=>{fl.style.setProperty('--fo',v);reflow(fl,'on')};
+  const banner=(t,c)=>{ban.innerHTML=`<b class="${c?'':'rb'}" style="${c?'color:'+c:''}">${t}</b>`;reflow(ban,'on')};
+  st.querySelector('.gskip').onclick=e=>{e.stopPropagation();tok++;n===1?show1(res[0],isNew[0]):show11(res,isNew,true)};
+  gsnd('build');
+  const lvl=k=>{const c=FXC[k];st.style.setProperty('--c',c);orb.style.setProperty('--c',c);fx.set(c,2+k*3);reflow(orb,'jolt');st.classList.add('lv'+k);reflow(st,'shk');gsnd('up',k);vib(30+k*20);
+   if(k>=3){gBolt(st,c);setTimeout(()=>gBolt(st,'#fff'),120);gsnd('thunder');flash(.55)}
+   if(k===3)banner('SUPER RARE !?',c);
+   if(k===4){banner('★6 LEGEND 確定!!');setTimeout(()=>gBolt(st,'#ffd400'),260);fx.burst(120,RAINBOW);vib([60,40,160])}};
+  let t=800;const fake=top>=3&&Math.random()<.5;
+  for(let k=1;k<=top;k++){
+   if(fake&&k===top){t+=350;T(()=>{st.classList.add('dim');fx.set('#555',1);gsnd('hush')},t);t+=1000;T(()=>st.classList.remove('dim'),t)}
+   T(()=>lvl(k),t);t+=k>=3?1200:620}
+  let ready=false;T(()=>{ready=true;st.querySelector('.ghint').classList.add('on')},t);
+  st.onclick=()=>{if(!ready)return;ready=false;st.querySelector('.ghint').remove();orb.classList.add('crack');gsnd('crack');reflow(st,'shk');vib([30,30,30,30,30]);
+   T(()=>{flash(1);fx.stop();fx.burst(top>=4?320:top>=3?220:120,top>=4?RAINBOW:[FXC[top],'#ffffff',FXC[top]]);orb.classList.add('burst');gsnd('boom',top);vib(120)},560);
+   T(()=>n===1?cutin(res[0],isNew[0],()=>show1(res[0],isNew[0],true)):show11(res,isNew),1500)};
  }
+ function cutin(m,nw,done){const l=LV[m.rar],R0=RAR[m.rar],E=EL[m.el];const d=document.createElement('div');d.className='gci lv'+l;d.style.setProperty('--rc',R0.c);
+  d.innerHTML=`${l>=4?'<div class="gcbig">LEGEND</div>':''}<div class="gcrays"></div><div class="gcsil">${art('ch',m)}</div><div class="gcflash"></div><div class="gcinfo"><div class="gcst">${Array.from({length:m.rar},(_,i)=>`<i style="animation-delay:${1.45+i*.11}s">★</i>`).join('')}</div><div class="gctl"><span class="elb" style="background:${E.c}">${E.j}</span> ${esc(m.title)}</div><div class="gcnm">${esc(m.name)}</div>${nw?'<div class="gcnew">NEW!</div>':''}</div><div class="gctap">TAP</div>`;
+  o.appendChild(d);const tm=[],at=(f,ms)=>tm.push(setTimeout(()=>{if(d.isConnected)f()},ms));
+  gsnd('whoosh');
+  const pop=()=>{gsnd('crack');gsnd('reveal',l);vib(60);if(l>=3){fanfare();confetti(innerWidth/2,innerHeight*.38,l>=4?220:110)}};
+  at(pop,1100);for(let i=0;i<m.rar;i++)at(()=>gsnd('star',i),1450+i*110);
+  let end=false;at(()=>end=true,1450+m.rar*110+250);
+  d.onclick=()=>{if(!end){end=true;tm.forEach(clearTimeout);if(!d.classList.contains('done')){d.classList.add('done');if(!pop.did)pop()}return}d.onclick=null;d.classList.add('out');setTimeout(()=>{d.remove();done()},250)};
+  at(()=>pop.did=1,1101)}
  function card(m,nw,big){const R0=RAR[m.rar];return `<div class="gcard r${m.rar} ${big?'big':''}" style="--rc:${R0.c}" data-id="${m.id}">${nw?'<span class="new">NEW</span>':''}<span class="elb ce" style="background:${EL[m.el].c}">${EL[m.el].j}</span><div class="gart">${art('ch',m)}</div><div class="grn">${R0.j}</div>${big?`<div class="gtl">${esc(m.title)}</div>`:''}<div class="gnm">${esc(m.name)}</div>${big?`<div class="gds">${esc(m.desc)}</div>`:''}</div>`}
  function after(){return `<div class="gaft"><button class="gb0" id="gBack">戻る</button><button class="gb1" id="gAg1" ${D.coins<5?'disabled':''}>もう1回 🪙5</button><button class="gb2" id="gAg11" ${D.coins<50?'disabled':''}>11連 🪙50</button></div>`}
- function bindAfter(){o.querySelector('#gBack').onclick=render;o.querySelector('#gAg1').onclick=()=>pull(1);o.querySelector('#gAg11').onclick=()=>pull(11);o.querySelectorAll('.gcard').forEach(c=>c.onclick=()=>detail(CHM[c.dataset.id]))}
- function show1(m,nw){const l=LV[m.rar];o.innerHTML=`<div class="greveal lv${l}"><div class="grb" style="color:${RAR[m.rar].c}">${RAR[m.rar].n}</div>${card(m,nw,true)}${after()}</div>`;gsnd('reveal',l);if(l>=3){fanfare();confetti(innerWidth/2,innerHeight*.35,l===4?220:110)}bindAfter()}
- function show11(res,nw){const top=Math.max(...res.map(m=>LV[m.rar]));o.innerHTML=`<div class="greveal r11 lv${top}"><div class="ggrid">${res.map((m,i)=>`<div class="gslot" style="animation-delay:${i*.12}s">${card(m,nw[i])}</div>`).join('')}</div>${after()}</div>`;
-  res.forEach((m,i)=>setTimeout(()=>{const l=LV[m.rar];if(l>=2)gsnd('up',l)},i*120+200));
-  setTimeout(()=>{gsnd('reveal',top);if(top>=3){fanfare();confetti(innerWidth/2,innerHeight*.3,top===4?220:120)}},11*120+300);bindAfter()}
+ function bindAfter(){o.querySelector('#gBack').onclick=render;o.querySelector('#gAg1').onclick=()=>pull(1);o.querySelector('#gAg11').onclick=()=>pull(11);o.querySelectorAll('.gcard').forEach(c=>c.onclick=()=>{if(o.querySelector('.gall,.gci')||c.closest('.gfl:not(.fl)'))return;detail(CHM[c.dataset.id])})}
+ function show1(m,nw,q){tok++;const l=LV[m.rar];o.innerHTML=`<div class="greveal lv${l}"><div class="grb" style="color:${RAR[m.rar].c}">${RAR[m.rar].n}</div>${card(m,nw,true)}${after()}</div>`;if(!q){gsnd('reveal',l);if(l>=3){fanfare();confetti(innerWidth/2,innerHeight*.35,l===4?220:110)}}bindAfter()}
+ function show11(res,nw,instant){const top=Math.max(...res.map(m=>LV[m.rar]));const my=++tok;
+  o.innerHTML=`<div class="greveal r11 lv${top}"><div class="ggrid">${res.map((m,i)=>`<div class="gslot gfl${instant?' fl':''}" style="animation-delay:${instant?0:i*.07}s;--rc:${RAR[m.rar].c}"><div class="gin"><div class="gback"></div>${card(m,nw[i])}</div></div>`).join('')}</div>${instant?'':'<button class="gall">すべてめくる ▶▶</button>'}${after()}</div>`;
+  bindAfter();const fin=()=>{gsnd('reveal',top);if(top>=3){fanfare();confetti(innerWidth/2,innerHeight*.3,top===4?220:120)}};
+  if(instant){fin();return}
+  const sl=[...o.querySelectorAll('.gfl')],aft=o.querySelector('.gaft'),all=o.querySelector('.gall');aft.style.visibility='hidden';
+  let i=0,fast=false;all.onclick=()=>{fast=true;all.remove()};
+  const next=()=>{if(my!==tok||!o.isConnected)return;
+   if(i>=res.length){all.remove();aft.style.visibility='';fin();return}
+   const m=res[i],el=sl[i],l=LV[m.rar],w=nw[i];i++;
+   if(l>=3&&!fast){el.classList.add('tease');gsnd('up',l);vib(40);setTimeout(()=>{if(my!==tok)return;cutin(m,w,()=>{el.classList.remove('tease');el.classList.add('fl');gsnd('flip',l);setTimeout(next,260)})},800)}
+   else{el.classList.add('fl');gsnd('flip',l);setTimeout(next,fast?45:l>=2?320:190)}};
+  setTimeout(next,11*70+500)}
  render();
 }
 
