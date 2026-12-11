@@ -29,19 +29,6 @@
    "element": "fire",
    "element_ja": "火",
    "rarity": 6,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 2125,
-    "atk": 480,
-    "rcv": 120
-   },
-   "leader_skill": "火属性のHP1.2倍・攻撃力3倍",
-   "active_skill": {
-    "name": "紅蓮の三色旗",
-    "turns": 8,
-    "effect": "敵に火属性で攻撃力×25の大ダメージ"
-   },
    "description": "圧政の城を焼き払い、自由・平等・友愛の旗を掲げる炎の女帝。",
    "image": "img/ch/c01.png",
    "appearance_prompt": "A fierce young empress of revolution wreathed in fire. Flowing crimson-and-gold battle gown whose hem tears into living flames, a tall war banner of three abstract vertical bands of blue flame, white flame and red flame (not any real national flag) with the cloth burning, a laurel crown of molten gold, shattered iron chains dissolving into embers at her wrists, phoenix-feather pauldrons, hair turning into fire at the tips, glowing amber eyes full of resolve, one arm raised commanding a charge."
@@ -53,19 +40,6 @@
    "element": "fire",
    "element_ja": "火",
    "rarity": 5,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 1445,
-    "atk": 312,
-    "rcv": 80
-   },
-   "leader_skill": "3コンボ以上で全員の攻撃力3倍",
-   "active_skill": {
-    "name": "物価大暴騰",
-    "turns": 6,
-    "effect": "2ターンの間、チームの攻撃力2倍"
-   },
    "description": "吐く炎で物価を跳ね上げる竜。勢いに乗ると手がつけられない。",
    "image": "img/ch/c02.png",
    "appearance_prompt": "A serpentine fire dragon embodying runaway inflation. Scales made of overlapping glowing price tags and half-melted gold coins, upward-pointing arrow shapes in its horns and spine ridge, chest swollen and glowing like a furnace, wings whose membranes look like rising bar graphs made of flame, exhaling a spiral of fire in which tiny coins melt, coiled in a dynamic S-curve."
@@ -77,19 +51,6 @@
    "element": "fire",
    "element_ja": "火",
    "rarity": 4,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 1100,
-    "atk": 170,
-    "rcv": 70
-   },
-   "leader_skill": "火属性の攻撃力2倍",
-   "active_skill": {
-    "name": "ゼネラル・ストライク",
-    "turns": 6,
-    "effect": "敵に火属性で攻撃力×10の大ダメージ"
-   },
    "description": "労働者の権利を拳で勝ち取った闘士。団体交渉は物理派。",
    "image": "img/ch/c03.png",
    "appearance_prompt": "A muscular young labor brawler. Work overalls with rolled sleeves and a sweat headband, heavy fire-forged gauntlets shaped like gears and hammers, an emblem of interlocking hands on the chest, a burning picket sign carried over the shoulder like a great weapon, sparks flying from the fists, determined grin, wide fighting stance."
@@ -101,19 +62,6 @@
    "element": "fire",
    "element_ja": "火",
    "rarity": 4,
-   "type": "hp",
-   "type_ja": "体力タイプ",
-   "stats_base": {
-    "hp": 1430,
-    "atk": 145,
-    "rcv": 70
-   },
-   "leader_skill": "全員のHP1.5倍",
-   "active_skill": {
-    "name": "財政出動",
-    "turns": 6,
-    "effect": "HPを40%回復"
-   },
    "description": "何度赤字に沈んでも財政出動で蘇る不死鳥。",
    "image": "img/ch/c04.png",
    "appearance_prompt": "A phoenix made of red ink and fire. Feathers shaped like torn ledger pages glowing red at the edges, long tail of flowing scarlet ribbons, rising from a small pile of burning coins, half of the body still ash and half reborn in flame, noble and slightly melancholic eyes, wings spread wide."
@@ -125,19 +73,6 @@
    "element": "fire",
    "element_ja": "火",
    "rarity": 3,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 700,
-    "atk": 110,
-    "rcv": 45
-   },
-   "leader_skill": "火属性の攻撃力1.5倍",
-   "active_skill": {
-    "name": "関税ファイア",
-    "turns": 5,
-    "effect": "敵に火属性で攻撃力×5の大ダメージ"
-   },
    "description": "輸入品にだけ熱くなる火の精。保護したがり。",
    "image": "img/ch/c05.png",
    "appearance_prompt": "A tiny chibi fire spirit. Teardrop-shaped flame body, a small customs officer cap, a little red-and-white gate barrier pole held like a baton, a rubber stamp in the other hand, big round shiny eyes, cheeky proud expression, small embers floating around."
@@ -149,19 +84,6 @@
    "element": "fire",
    "element_ja": "火",
    "rarity": 3,
-   "type": "hp",
-   "type_ja": "体力タイプ",
-   "stats_base": {
-    "hp": 910,
-    "atk": 94,
-    "rcv": 45
-   },
-   "leader_skill": "全員の攻撃力1.3倍",
-   "active_skill": {
-    "name": "徴税ストップ",
-    "turns": 5,
-    "effect": "敵の攻撃を2ターン遅らせる"
-   },
    "description": "ランタンで帳簿を照らす小さな徴税官。",
    "image": "img/ch/c06.png",
    "appearance_prompt": "A small round ember imp who collects taxes. Tiny round spectacles and a pointed hat, carrying a glowing lantern and a little abacus, a ledger book tucked under one arm, puffed cheeks, fussy but adorable, short stubby legs."
@@ -173,19 +95,6 @@
    "element": "water",
    "element_ja": "水",
    "rarity": 6,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 2125,
-    "atk": 480,
-    "rcv": 120
-   },
-   "leader_skill": "水属性のHP1.2倍・攻撃力3倍",
-   "active_skill": {
-    "name": "重圧",
-    "turns": 8,
-    "effect": "敵の残りHPを30%削る"
-   },
    "description": "変動相場の大渦を操る海の女神。円もドルも潮の満ち引き次第。",
    "image": "img/ch/c07.png",
    "appearance_prompt": "A majestic sea goddess of currency exchange. Long hair made of cresting ocean waves, a crown of pearls with two interlocking coin-rings, a trident whose three tines end in swirling whirlpools, a gown of translucent layered water, abstract coins of many different designs (no real currency) orbiting her like fish, a giant spiral maelstrom rising behind her shoulders, calm commanding gaze."
@@ -197,19 +106,6 @@
    "element": "water",
    "element_ja": "水",
    "rarity": 5,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 1700,
-    "atk": 260,
-    "rcv": 100
-   },
-   "leader_skill": "全員のHP1.2倍・攻撃力2倍",
-   "active_skill": {
-    "name": "金融引き締め",
-    "turns": 6,
-    "effect": "3ターンの間、受けるダメージ50%減"
-   },
    "description": "物価の安定を誓う蒼き騎士。金利の槍は滅多に動かない。",
    "image": "img/ch/c08.png",
    "appearance_prompt": "A blue armored knight of the central bank. Ornate sapphire plate armor engraved with vault-door patterns, a tower shield shaped like a round bank vault door, a long lance with a large dial gauge near the grip, a deep navy cape with silver trim, closed visor with glowing ice-blue eyes, stoic unshakable stance."
@@ -221,19 +117,6 @@
    "element": "water",
    "element_ja": "水",
    "rarity": 4,
-   "type": "rcv",
-   "type_ja": "回復タイプ",
-   "stats_base": {
-    "hp": 1100,
-    "atk": 145,
-    "rcv": 112
-   },
-   "leader_skill": "全員のHP1.5倍・回復力2倍",
-   "active_skill": {
-    "name": "量的緩和の歌",
-    "turns": 5,
-    "effect": "HPを50%回復"
-   },
    "description": "量的緩和の歌で市場に潤いを満たすセイレーン。",
    "image": "img/ch/c09.png",
    "appearance_prompt": "A siren songstress of liquidity, styled like a glamorous diva singer. Flowing aquamarine fins and frills, a coral tiara, a microphone made of a floating water droplet, musical notes made of liquid coins spilling into the air, joyful singing pose, water ribbons spiraling around her."
@@ -245,19 +128,6 @@
    "element": "water",
    "element_ja": "水",
    "rarity": 4,
-   "type": "hp",
-   "type_ja": "体力タイプ",
-   "stats_base": {
-    "hp": 1430,
-    "atk": 145,
-    "rcv": 70
-   },
-   "leader_skill": "全員のHP2倍",
-   "active_skill": {
-    "name": "国債の盾",
-    "turns": 5,
-    "effect": "2ターンの間、受けるダメージ50%減"
-   },
    "description": "背負う国債の甲羅は年々分厚くなる。防御だけは最強。",
    "image": "img/ch/c10.png",
    "appearance_prompt": "A huge ice turtle whose shell is a tall stack of frozen bond certificates (blank parchment with wax seals, no readable text) locked in clear ice, crystal spikes along the shell rim, a sleepy wise old face, heavy defensive stance, snowflakes drifting."
@@ -269,19 +139,6 @@
    "element": "water",
    "element_ja": "水",
    "rarity": 3,
-   "type": "rcv",
-   "type_ja": "回復タイプ",
-   "stats_base": {
-    "hp": 700,
-    "atk": 94,
-    "rcv": 72
-   },
-   "leader_skill": "水属性の攻撃力1.5倍",
-   "active_skill": {
-    "name": "しずくの潤い",
-    "turns": 4,
-    "effect": "HPを25%回復"
-   },
    "description": "市場をめぐる水滴のお金の精。貯まると大きくなる。",
    "image": "img/ch/c11.png",
    "appearance_prompt": "A tiny water-droplet creature with a shiny coin embedded in its forehead, translucent blue jelly body with light refracting inside, sparkly eyes, little splash arms raised happily, bouncy and cute."
@@ -293,19 +150,6 @@
    "element": "water",
    "element_ja": "水",
    "rarity": 3,
-   "type": "hp",
-   "type_ja": "体力タイプ",
-   "stats_base": {
-    "hp": 910,
-    "atk": 94,
-    "rcv": 45
-   },
-   "leader_skill": "全員のHP1.3倍",
-   "active_skill": {
-    "name": "ペイオフガード",
-    "turns": 4,
-    "effect": "2ターンの間、受けるダメージ30%減"
-   },
    "description": "ペイオフ上限まではしっかり守ってくれる。",
    "image": "img/ch/c12.png",
    "appearance_prompt": "A chubby baby penguin wearing a tiny bank-teller vest and bow tie, hugging a small safe with a keyhole, round belly, proud cute pose, a few bubbles around."
@@ -317,19 +161,6 @@
    "element": "wood",
    "element_ja": "木",
    "rarity": 6,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 2125,
-    "atk": 480,
-    "rcv": 120
-   },
-   "leader_skill": "木属性のHP1.2倍・攻撃力3倍",
-   "active_skill": {
-    "name": "神の見えざる手",
-    "turns": 8,
-    "effect": "2ターンの間、チームの攻撃力3倍"
-   },
    "description": "姿は見えないが、森のすべての取引を導く神。",
    "image": "img/ch/c13.png",
    "appearance_prompt": "A forest deity of the invisible hand. A serene androgynous forest god in robes woven from leaves and bark, an antler crown from which small golden balance scales and lantern-like market stalls hang, eyes closed in serenity, and behind it an enormous translucent ethereal hand of soft green-gold light reaching forward as if guiding everything, floating seeds and coin-like golden pollen, ancient and benevolent."
@@ -341,19 +172,6 @@
    "element": "wood",
    "element_ja": "木",
    "rarity": 5,
-   "type": "rcv",
-   "type_ja": "回復タイプ",
-   "stats_base": {
-    "hp": 1700,
-    "atk": 221,
-    "rcv": 160
-   },
-   "leader_skill": "全員のHP2倍・回復力1.5倍",
-   "active_skill": {
-    "name": "SDGsの祝福",
-    "turns": 9,
-    "effect": "HPを全回復"
-   },
    "description": "17の果実を実らせる大樹の姫。未来の世代を守る。",
    "image": "img/ch/c14.png",
    "appearance_prompt": "A queen of the great world tree. Her dress grows from a living tree, with seventeen glowing fruits of seventeen different colors forming a rainbow ring around her branches, long hair braided with vines and blossoms, a gentle smile, holding a sapling inside a glowing orb, butterflies circling."
@@ -365,19 +183,6 @@
    "element": "wood",
    "element_ja": "木",
    "rarity": 4,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 1100,
-    "atk": 170,
-    "rcv": 70
-   },
-   "leader_skill": "3コンボ以上で全員の攻撃力2.5倍",
-   "active_skill": {
-    "name": "均衡点の見極め",
-    "turns": 4,
-    "effect": "この問題の間違った選択肢を1つ消す"
-   },
    "description": "右下がりと右上がりの角を持つ双子。交わる一点を見抜く。",
    "image": "img/ch/c15.png",
    "appearance_prompt": "Twin forest deer standing back to back. One has antlers sweeping downward, the other has antlers sweeping upward, and their antlers cross to form an X with a bright glowing star exactly at the crossing point. Soft woodland fur with leaf patterns, elegant and symmetrical, treated as one combined character."
@@ -389,19 +194,6 @@
    "element": "wood",
    "element_ja": "木",
    "rarity": 4,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 1100,
-    "atk": 170,
-    "rcv": 70
-   },
-   "leader_skill": "木属性の攻撃力2倍",
-   "active_skill": {
-    "name": "1.5℃の約束",
-    "turns": 5,
-    "effect": "敵の攻撃を3ターン遅らせる"
-   },
    "description": "気温上昇を抑える約束の風をまとう精霊。",
    "image": "img/ch/c16.png",
    "appearance_prompt": "A wind fairy of the climate accord. Translucent wings like maple leaves, a windswept dress in leaf green and sky blue, holding a slender staff topped with a small glowing earth orb, cool breeze swirls carrying leaves, kind and determined expression."
@@ -413,19 +205,6 @@
    "element": "wood",
    "element_ja": "木",
    "rarity": 3,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 595,
-    "atk": 132,
-    "rcv": 36
-   },
-   "leader_skill": "木属性の攻撃力1.5倍",
-   "active_skill": {
-    "name": "どんぐり投げ",
-    "turns": 5,
-    "effect": "敵に木属性で攻撃力×5の大ダメージ"
-   },
    "description": "どんぐりの値段を需要と供給で決める商売上手。",
    "image": "img/ch/c17.png",
    "appearance_prompt": "A chibi squirrel merchant wearing a tiny apron, carrying a big shiny acorn and a little balance scale, a fresh leaf on its head, huge bushy tail, cheerful salesman smile."
@@ -437,19 +216,6 @@
    "element": "wood",
    "element_ja": "木",
    "rarity": 3,
-   "type": "rcv",
-   "type_ja": "回復タイプ",
-   "stats_base": {
-    "hp": 700,
-    "atk": 94,
-    "rcv": 72
-   },
-   "leader_skill": "全員の回復力1.5倍",
-   "active_skill": {
-    "name": "分かち合い",
-    "turns": 4,
-    "effect": "HPを20%回復"
-   },
    "description": "みんなで集めた木の実を分け合う協同組合の子。",
    "image": "img/ch/c18.png",
    "appearance_prompt": "A round acorn creature wearing a straw hat and a farmer\\'s neck scarf, holding a small woven basket full of nuts to share, rosy cheeks, warm friendly face."
@@ -461,19 +227,6 @@
    "element": "light",
    "element_ja": "光",
    "rarity": 6,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 2125,
-    "atk": 480,
-    "rcv": 120
-   },
-   "leader_skill": "全員のHP1.5倍・攻撃力2.5倍",
-   "active_skill": {
-    "name": "法の裁き",
-    "turns": 9,
-    "effect": "敵に光属性で攻撃力×30の大ダメージ"
-   },
    "description": "王でさえ法の下に置く、天秤と剣を携えた光の神。",
    "image": "img/ch/c19.png",
    "appearance_prompt": "A colossal radiant god of the rule of law. A towering figure in white-and-gold armor-robes with a serene faceless golden mask, one hand holding enormous perfectly balanced scales made of light, the other resting on a great sword pointing downward, a halo of concentric rings covered in abstract glyphs (no readable letters), wings of pure light feathers, and a tiny crowned king figure kneeling beneath the scales to show that even kings stand under the law."
@@ -485,19 +238,6 @@
    "element": "light",
    "element_ja": "光",
    "rarity": 5,
-   "type": "rcv",
-   "type_ja": "回復タイプ",
-   "stats_base": {
-    "hp": 1700,
-    "atk": 221,
-    "rcv": 160
-   },
-   "leader_skill": "全員のHP2倍・回復力2倍",
-   "active_skill": {
-    "name": "基本的人権の光",
-    "turns": 6,
-    "effect": "HPを70%回復"
-   },
    "description": "誰にも侵せない光の翼を持つ天使。生まれながらの権利の守り手。",
    "image": "img/ch/c20.png",
    "appearance_prompt": "A holy angel of human rights. Six luminous wings, a gentle compassionate face, white and pale gold robes, a round shield of light bearing an emblem of many different hands joined in a circle, sheltering a cluster of small glowing orbs in her arms, soft light rays falling."
@@ -509,19 +249,6 @@
    "element": "light",
    "element_ja": "光",
    "rarity": 4,
-   "type": "hp",
-   "type_ja": "体力タイプ",
-   "stats_base": {
-    "hp": 1430,
-    "atk": 145,
-    "rcv": 70
-   },
-   "leader_skill": "光属性の攻撃力2倍",
-   "active_skill": {
-    "name": "三権分立の陣",
-    "turns": 6,
-    "effect": "3ターンの間、受けるダメージ50%減"
-   },
    "description": "立法・行政・司法の三枚の盾で互いを抑える騎士。",
    "image": "img/ch/c21.png",
    "appearance_prompt": "A knight in radiant white-gold armor with three floating shields orbiting him in a triangle: one shield bears a quill, one a crown, one a judge\\'s gavel. The shields are linked by beams of light forming a triangle, noble upright stance with a longsword."
@@ -533,19 +260,6 @@
    "element": "light",
    "element_ja": "光",
    "rarity": 4,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 1100,
-    "atk": 170,
-    "rcv": 70
-   },
-   "leader_skill": "3コンボ以上で全員の攻撃力2倍",
-   "active_skill": {
-    "name": "一票の真実",
-    "turns": 4,
-    "effect": "この問題の間違った選択肢を1つ消す"
-   },
    "description": "一羽一票。投票の光で偽りの選択肢を照らし出す。",
    "image": "img/ch/c22.png",
    "appearance_prompt": "An elegant dove made of light carrying a sealed blank envelope in its beak, an olive-leaf crown, long glowing tail feathers, wings spread in flight, rays of light around it."
@@ -557,19 +271,6 @@
    "element": "light",
    "element_ja": "光",
    "rarity": 3,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 700,
-    "atk": 110,
-    "rcv": 45
-   },
-   "leader_skill": "光属性の攻撃力1.5倍",
-   "active_skill": {
-    "name": "条文チェック",
-    "turns": 5,
-    "effect": "この問題の間違った選択肢を1つ消す"
-   },
    "description": "憲法の条文をぜんぶ暗記しているひよこ。",
    "image": "img/ch/c23.png",
    "appearance_prompt": "A tiny fluffy chick wearing round glasses, standing proudly on a thick closed law book bigger than itself, holding a quill pen, earnest serious expression, glowing yellow fluff."
@@ -581,19 +282,6 @@
    "element": "light",
    "element_ja": "光",
    "rarity": 3,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 595,
-    "atk": 132,
-    "rcv": 36
-   },
-   "leader_skill": "全員の攻撃力1.3倍",
-   "active_skill": {
-    "name": "秘密投票アタック",
-    "turns": 5,
-    "effect": "敵に光属性で攻撃力×5の大ダメージ"
-   },
    "description": "投票箱の鎧を着た小さな騎士。秘密は必ず守る。",
    "image": "img/ch/c24.png",
    "appearance_prompt": "A small knight whose whole armor is a ballot box with a slot on top of the helmet, a tiny sword and round shield, brave cute pose, light gold and white colors."
@@ -605,19 +293,6 @@
    "element": "dark",
    "element_ja": "闇",
    "rarity": 6,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 2125,
-    "atk": 480,
-    "rcv": 120
-   },
-   "leader_skill": "闇属性のHP1.2倍・攻撃力3倍",
-   "active_skill": {
-    "name": "万人の闘争",
-    "turns": 8,
-    "effect": "敵の残りHPを35%削る"
-   },
    "description": "万人の闘争を呑み込み、その上に君臨する深淵の巨獣。",
    "image": "img/ch/c25.png",
    "appearance_prompt": "A colossal abyssal sea beast representing the state. A serpentine leviathan rising in a coil from a pool of shadow, its scales made of countless tiny stylized human silhouettes fused together, a crown of black iron spires on its head, a royal scepter shape forming its spine crest, glowing magenta eyes, dark storm aura and violet lightning, overwhelming majesty."
@@ -629,19 +304,6 @@
    "element": "dark",
    "element_ja": "闇",
    "rarity": 5,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 1445,
-    "atk": 312,
-    "rcv": 80
-   },
-   "leader_skill": "全員の攻撃力2.5倍",
-   "active_skill": {
-    "name": "ブラック・サーズデー",
-    "turns": 6,
-    "effect": "敵に闇属性で攻撃力×15の大ダメージ"
-   },
    "description": "暗黒の木曜日に現れたという黒騎士。株価を一刀両断。",
    "image": "img/ch/c26.png",
    "appearance_prompt": "A black knight of the great depression. Jagged obsidian armor cracked with glowing violet lines that look like falling chart lines, a tattered cape made of shredded ticker-tape ribbons, a huge greatsword shaped like a downward arrow, smoky dark aura, imposing stance."
@@ -653,19 +315,6 @@
    "element": "dark",
    "element_ja": "闇",
    "rarity": 4,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 935,
-    "atk": 204,
-    "rcv": 56
-   },
-   "leader_skill": "3コンボ以上で全員の攻撃力2.5倍",
-   "active_skill": {
-    "name": "泡沫の狂騒",
-    "turns": 4,
-    "effect": "1ターンの間、チームの攻撃力2倍"
-   },
    "description": "泡で何でも膨らませる魔女。弾けるときは一瞬。",
    "image": "img/ch/c27.png",
    "appearance_prompt": "A glamorous witch of the bubble economy. A wide-brimmed hat decorated with iridescent bubbles, a wand blowing giant soap bubbles that contain tiny towers and jewels, purple and hot-pink gown, playful but dangerous smile, sitting on a floating bubble."
@@ -677,19 +326,6 @@
    "element": "dark",
    "element_ja": "闇",
    "rarity": 4,
-   "type": "bal",
-   "type_ja": "バランス",
-   "stats_base": {
-    "hp": 1100,
-    "atk": 170,
-    "rcv": 70
-   },
-   "leader_skill": "闇属性の攻撃力2倍",
-   "active_skill": {
-    "name": "拒否権発動",
-    "turns": 5,
-    "effect": "敵の攻撃を3ターン遅らせる"
-   },
    "description": "たった一言の「否」で、あらゆる決議を止める影の王。",
    "image": "img/ch/c28.png",
    "appearance_prompt": "A shadow king seated on a floating throne of darkness, raising one open palm in a commanding stop gesture, a crown of five dark spikes, a cloak dissolving into smoke, glowing violet eyes, menacing calm."
@@ -701,19 +337,6 @@
    "element": "dark",
    "element_ja": "闇",
    "rarity": 3,
-   "type": "hp",
-   "type_ja": "体力タイプ",
-   "stats_base": {
-    "hp": 910,
-    "atk": 94,
-    "rcv": 45
-   },
-   "leader_skill": "闇属性の攻撃力1.5倍",
-   "active_skill": {
-    "name": "価格下落",
-    "turns": 5,
-    "effect": "敵の残りHPを10%削る"
-   },
    "description": "触れたものの値段を下げてしまうスライム。",
    "image": "img/ch/c29.png",
    "appearance_prompt": "A cute purple slime with a down-pointing arrow mark on its forehead, droopy tired expression, small shrunken coins slowly sinking inside its translucent jelly body."
@@ -725,19 +348,6 @@
    "element": "dark",
    "element_ja": "闇",
    "rarity": 3,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 595,
-    "atk": 132,
-    "rcv": 36
-   },
-   "leader_skill": "全員の攻撃力1.3倍",
-   "active_skill": {
-    "name": "連鎖破綻",
-    "turns": 5,
-    "effect": "敵に闇属性で攻撃力×5の大ダメージ"
-   },
    "description": "返せないローンを証券に包んで飛び回るコウモリ。",
    "image": "img/ch/c30.png",
    "appearance_prompt": "A small bat creature wrapped in a crumpled paper cloak, clutching a bundle of tiny sealed envelopes, mischievous grin, dark purple patchwork wings."
@@ -749,19 +359,6 @@
    "element": "fire",
    "element_ja": "火",
    "rarity": 4,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 935,
-    "atk": 204,
-    "rcv": 56
-   },
-   "leader_skill": "火属性の攻撃力2倍",
-   "active_skill": {
-    "name": "クーリング・オフ！",
-    "turns": 4,
-    "effect": "1ターンの間、チームの攻撃力2倍"
-   },
    "description": "悪徳商法は絶対許さない、元気いっぱいの炎の少女。",
    "image": "img/ch/c31.png",
    "appearance_prompt": "An energetic, sporty young heroine who protects consumers from scams. Short spiky red-orange ponytail, a big confident grin showing a little fang, a sporty jacket with rolled sleeves over a hoodie, shorts with leggings and sneakers, a large shield shaped like a red stop sign in one hand, the other fist raised high, flames bursting behind her like cheering fireworks."
@@ -773,19 +370,6 @@
    "element": "water",
    "element_ja": "水",
    "rarity": 4,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 935,
-    "atk": 204,
-    "rcv": 56
-   },
-   "leader_skill": "水属性の攻撃力2倍",
-   "active_skill": {
-    "name": "200海里スラッシュ",
-    "turns": 6,
-    "effect": "敵に水属性で攻撃力×10の大ダメージ"
-   },
    "description": "200海里の海を守る、ボーイッシュでクールな剣士。",
    "image": "img/ch/c32.png",
    "appearance_prompt": "A cool, boyish young swordswoman who guards the seas. Short layered navy-blue hair, a calm sharp gaze, a long navy coat with a high collar over practical light armor, slim trousers and boots, a curved blade of flowing water drawn in a low ready stance, a compass-shaped emblem on her chest, sea spray and a faint wave ring marking a wide boundary around her."
@@ -797,19 +381,6 @@
    "element": "wood",
    "element_ja": "木",
    "rarity": 5,
-   "type": "hp",
-   "type_ja": "体力タイプ",
-   "stats_base": {
-    "hp": 2210,
-    "atk": 221,
-    "rcv": 100
-   },
-   "leader_skill": "木属性のHP1.5倍・攻撃力2倍",
-   "active_skill": {
-    "name": "ナショナル・トラスト",
-    "turns": 6,
-    "effect": "3ターンの間、受けるダメージ50%減"
-   },
    "description": "みんなで自然を買い取って守る、おっとりしたお嬢様。",
    "image": "img/ch/c33.png",
    "appearance_prompt": "A gentle, graceful young lady of the countryside forest who protects nature. Long soft wavy light-brown hair with a wide sun hat decorated with wildflowers, a modest high-necked long dress in cream and sage green with lace trim, a parasol made of a giant leaf, a calm kind smile with slightly closed eyes, small forest animals and fireflies around her, a woven basket of seedlings."
@@ -821,19 +392,6 @@
    "element": "light",
    "element_ja": "光",
    "rarity": 4,
-   "type": "rcv",
-   "type_ja": "回復タイプ",
-   "stats_base": {
-    "hp": 1100,
-    "atk": 145,
-    "rcv": 112
-   },
-   "leader_skill": "3コンボ以上で全員の攻撃力2倍",
-   "active_skill": {
-    "name": "応援コール",
-    "turns": 5,
-    "effect": "HPを35%回復"
-   },
    "description": "支持率100%を目指して歌って踊る、光のアイドル。",
    "image": "img/ch/c34.png",
    "appearance_prompt": "A bubbly, adorable young idol singer of public support. Twin-tail blonde hair with star clips, sparkling eyes, a cute frilly stage dress in white, gold and pale yellow with a big ribbon, a heart-shaped microphone, a mid-jump pose with one leg kicked back and a peace sign, glowing light sticks and confetti stars around her."
@@ -845,19 +403,6 @@
    "element": "dark",
    "element_ja": "闇",
    "rarity": 5,
-   "type": "atk",
-   "type_ja": "攻撃タイプ",
-   "stats_base": {
-    "hp": 1445,
-    "atk": 312,
-    "rcv": 80
-   },
-   "leader_skill": "闇属性の攻撃力2.5倍",
-   "active_skill": {
-    "name": "黙秘の帳",
-    "turns": 6,
-    "effect": "敵の残りHPを25%削る"
-   },
    "description": "ほとんど喋らない、ミステリアスな夜の姫。でも実は優しい。",
    "image": "img/ch/c35.png",
    "appearance_prompt": "A quiet, mysterious young princess of the night who keeps her silence. Long straight black hair with blunt bangs, calm half-closed violet eyes, one finger raised to her lips in a shush gesture, an elegant modest gothic dress in black and deep purple with a high collar and long sleeves, a small crescent-moon tiara, a sleeping black cat on her shoulder, a veil of night sky with stars flowing behind her like a cape."

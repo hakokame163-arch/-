@@ -66,13 +66,11 @@ function card(x){const e=EL[x.element],c=e?e.color:'#888',bg=tab==='backgrounds'
  if(x.rarity)h+=`<div class="stars">${'★'.repeat(x.rarity)}</div>`;
  if(x.title)h+=`<div class="ttl">${esc(x.title)}</div>`;
  h+=`<div class="nm">${esc(x.name)}</div><div class="desc">${esc(x.description)}</div>`;
- if(x.stats_base)h+=`<div class="meta"><span>${x.type_ja}</span><span>HP ${x.stats_base.hp}</span><span>攻撃 ${x.stats_base.atk}</span><span>回復 ${x.stats_base.rcv}</span></div>
-  <div class="sk"><b>リーダースキル</b>${esc(x.leader_skill)}</div><div class="sk"><b>スキル「${esc(x.active_skill.name)}」${x.active_skill.turns}ターン</b>${esc(x.active_skill.effect)}</div>`;
  if(x.appearance_prompt)h+=`<details><summary>見た目の設定（画像生成プロンプト）</summary><p>${esc(x.appearance_prompt)}</p></details>`;
  h+=`<div class="acts"><a href="#" data-dl="${x.image}" data-fn="${x.id}_${esc(x.name)}.png">PNGを保存</a><button data-cp="${x.id}">テキストをコピー</button></div></div></div>`;return h}
 function list(){const L=DATA[tab],s=q.trim().toLowerCase();return L.filter(x=>(!el||x.element===el)&&(!s||[x.id,x.name,x.title||'',x.description].join(' ').toLowerCase().includes(s)))}
 function grid(){const L=list(),g=document.getElementById('grid');g.innerHTML=L.length?L.map(card).join(''):'<div class="empty">該当なし</div>';
- g.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const x=DATA[tab].find(y=>y.id===b.dataset.cp);const t=[x.title?`${x.name}（${x.title}）`:x.name,x.rarity?`${EL[x.element].name}属性 ★${x.rarity} ${x.type_ja}`:x.element?`${EL[x.element].name}属性`:'',x.description,x.leader_skill?`リーダースキル：${x.leader_skill}`:'',x.active_skill?`スキル「${x.active_skill.name}」(${x.active_skill.turns}ターン)：${x.active_skill.effect}`:''].filter(Boolean).join('\n');
+ g.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const x=DATA[tab].find(y=>y.id===b.dataset.cp);const t=[x.title?`${x.name}（${x.title}）`:x.name,x.rarity?`${EL[x.element].name}属性 ★${x.rarity}`:x.element?`${EL[x.element].name}属性`:'',x.description].filter(Boolean).join('\n');
   navigator.clipboard.writeText(t).then(()=>toast('コピーした')).catch(()=>toast('コピーできなかった'))})}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1400)}
 function draw(){nav();grid()}
