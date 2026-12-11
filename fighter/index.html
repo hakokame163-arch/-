@@ -4,11 +4,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05050c">
 <title>烈拳ファイト</title>
+<meta name="claude:search" content="2D対戦格闘ゲーム。炎の空手家と氷の拳法家が戦い、スティックと攻撃・必殺・ジャンプ・ダッシュのボタンで、方向と組み合わせた技や必殺技を出す。スマホの縦持ち・横持ちとキーボードで遊べ、CPU戦は2本先取。夕焼けの屋上ステージで、キャラ画像を自分で入れ替えることもできる。">
 <style>
 html,body{margin:0;height:100%;background:#05050c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
   font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:#fff}
 #c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000}
-body.port #c{left:0;top:0;transform:none}
+body.port #c{left:0;top:env(safe-area-inset-top);transform:none}
 .panel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   background:rgba(6,6,22,.9);overflow:auto;padding:16px;box-sizing:border-box;touch-action:pan-y}
 .panel.show{display:flex}
@@ -34,7 +35,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:6px}
 /* ===== スマホ操作 ===== */
 #touch{position:absolute;inset:0;pointer-events:none;display:none}
 #touch.show{display:block}
-body.port #touch{top:var(--gh);background:linear-gradient(#141428,#07070f);border-top:2px solid #fff2}
+body.port #touch{top:calc(var(--gh) + env(safe-area-inset-top));background:linear-gradient(#141428,#07070f);border-top:2px solid #fff2}
 #stick{position:absolute;left:0;bottom:0;width:48%;height:75%;pointer-events:auto}
 body.port #stick{width:calc(100% - var(--bs) - 8px);height:100%}
 #knobBase{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff5;background:#ffffff0d;transform:translate(-50%,-50%);pointer-events:none}
@@ -122,6 +123,7 @@ body.touchdev .keyOnly{display:none}
     <button class="small" id="bClear">この枠の画像を全部消す</button>
   </div>
   <div style="font-size:12px;color:#aab">枠をタップするとその動きの画像を選べます。背景（白・緑など単色）は自動で消します。画像は端末に保存されます。</div>
+  <div id="imgMsg" style="color:#ffcf6b;font-size:14px;min-height:1.2em"></div>
   <div id="imgGrid"></div>
   <button id="bBack">もどる</button>
   <input type="file" id="fileOne" accept="image/*" hidden>
@@ -405,6 +407,7 @@ function updatePlayer(p,o,inp){
   case'move':{
     const m=MOVES[p.move],f=p.mf;
     if(m.tick)m.tick(p,f);
+    if(m.sp&&f>=m.st-8&&p.t%2===0)aura(p,isActive(p)?atkBox(p,m):null);
     if(p.grounded&&p.move!=='sp_side')p.vx*=m.fric||.8;
     if(m.trail&&f>=m.st&&p.t%2===0){p.trail.push({x:p.x,y:p.y,a:.45});if(p.trail.length>5)p.trail.shift()}
     p.mf++;if(p.mf>=totalF(m))endMove(p);
@@ -572,6 +575,13 @@ function step(){
 function burst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,v=sp*(.4+rnd());
   parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:16+rnd()*10|0,max:26,c,r:3+rnd()*3,g:.15})}}
 function dust(x,y,d){for(let i=0;i<5;i++)parts.push({x:x+(rnd()-.5)*30,y:y-4,vx:d*(1+rnd()*2)+(rnd()-.5),vy:-rnd()*1.5,life:18,max:18,c:'#cbb89a',r:5+rnd()*4})}
+// 必殺技のオーラ（レン=炎 / カイ=氷）
+function aura(p,box){
+  const x=box?box[0]+box[2]/2:p.x+p.dir*24,y=box?box[1]+box[3]/2:p.y-105;
+  for(let i=0;i<2;i++){const ice=p.side===1;
+    parts.push({x:x+(rnd()-.5)*30,y:y+(rnd()-.5)*30,vx:(rnd()-.5)*1.5,vy:ice?rnd()*1.2:-1-rnd()*2,life:18,max:18,
+      c:ice?(rnd()<.5?'#bfefff':'#ffffff'):(rnd()<.5?'#ffb020':'#ff5a1f'),r:ice?2.5+rnd()*2:4+rnd()*4,ice,glow:1})}
+}
 function ring(x,y,c){parts.push({x,y,vx:0,vy:0,life:20,max:20,c,ring:true})}
 
 /* ======================= 描画：棒人間（画像が無い時） ======================= */
@@ -624,32 +634,126 @@ function ik(ax,ay,bx,by,l1,l2,bend){
   const a=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-a*a));
   const px=ax+dx*a/d,py=ay+dy*a/d;return[px-dy/d*hh*bend,py+dx/d*hh*bend,bx,by];
 }
-const COL=[{main:'#e8463c',dark:'#7a1d18',skin:'#f3c69b',band:'#fff'},{main:'#3c7be8',dark:'#18307a',skin:'#e0b48a',band:'#ffd84a'}];
-function drawStick(p,pose){
-  const c=COL[p.side];const hip=pose.hp,ln=pose.ln;
-  const nk=[hip[0]+Math.sin(ln)*52,hip[1]-Math.cos(ln)*52],hd=[nk[0]+Math.sin(ln)*22,nk[1]-Math.cos(ln)*22];
-  const sh=[nk[0],nk[1]+4];
-  const limb=(o,t,l1,l2,bend,col,w)=>{const j=ik(o[0],o[1],t[0],t[1],l1,l2,bend);
-    ctx.strokeStyle='#111';ctx.lineWidth=w+5;ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(j[0],j[1]);ctx.lineTo(j[2],j[3]);ctx.stroke();
-    ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(j[0],j[1]);ctx.lineTo(j[2],j[3]);ctx.stroke();return j};
-  ctx.lineCap='round';ctx.lineJoin='round';
-  limb(hip,pose.fb,39,39,-1,c.dark,13);
-  const hb=limb(sh,pose.hb,31,31,1,c.dark,10);fist(hb[2],hb[3],c.dark);
-  // 胴体
-  ctx.strokeStyle='#111';ctx.lineWidth=27;ctx.beginPath();ctx.moveTo(hip[0],hip[1]);ctx.lineTo(nk[0],nk[1]);ctx.stroke();
-  ctx.strokeStyle=c.main;ctx.lineWidth=22;ctx.stroke();
-  ctx.strokeStyle='#222';ctx.lineWidth=22;ctx.beginPath();ctx.moveTo(hip[0],hip[1]);ctx.lineTo(hip[0]+Math.sin(ln)*7,hip[1]-Math.cos(ln)*7);ctx.stroke();
-  limb(hip,pose.ff,39,39,-1,c.main,13);
-  // 頭
-  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(hd[0],hd[1],18,0,7);ctx.fill();
-  ctx.fillStyle=c.skin;ctx.beginPath();ctx.arc(hd[0],hd[1],15,0,7);ctx.fill();
-  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(hd[0],hd[1]-3,15.5,Math.PI*1.05,Math.PI*1.95);ctx.fill();
-  ctx.strokeStyle=c.band;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(hd[0]-14,hd[1]-6);ctx.lineTo(hd[0]+14,hd[1]-6);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(hd[0]-14,hd[1]-6);ctx.lineTo(hd[0]-26,hd[1]-2+Math.sin(p.t*.3)*3);ctx.stroke();
-  ctx.fillStyle='#111';ctx.fillRect(hd[0]+6,hd[1]-1,4,4);
-  const hf=limb(sh,pose.hf,31,31,1,c.skin,10);fist(hf[2],hf[3],c.main);
+/* ===== キャラの絵（プログラムで描く） =====
+  体の骨組み(PZのポーズ)に、髪・服・顔をのせて描く。2段階の影＋黒い輪郭のアニメ調。 */
+const PAL=[
+ {name:'ren',skin:'#f2c39a',skinS:'#d69a72',cloth:'#f7f5ef',clothS:'#c9c4b8',pants:'#f7f5ef',pantsS:'#c9c4b8',
+  belt:'#1c1c22',hair:'#1d1d26',hairS:'#3a3a4c',acc:'#e3342f',accS:'#a51f1c',fist:'#e3342f',fistS:'#a51f1c',ankle:'#6b4426',foot:'skin',eye:'#1d1d26'},
+ {name:'kai',skin:'#f0cfb0',skinS:'#cfa585',cloth:'#1f2d5c',clothS:'#141d3d',pants:'#eef1f6',pantsS:'#b9c0cf',
+  belt:'#7fd3ff',hair:'#dfe4ee',hairS:'#9ea8bd',acc:'#7fd3ff',accS:'#3b9ad0',fist:'#f0cfb0',fistS:'#cfa585',ankle:'#7fd3ff',foot:'#18181e',eye:'#3c8cff'}];
+const OL='#14121a';
+function shade(h,f){const n=parseInt(h.slice(1),16);const c=v=>Math.round(v*f).toString(16).padStart(2,'0');return'#'+c(n>>16&255)+c(n>>8&255)+c(n&255)}
+// 太さが変わる棒（輪郭つき）
+function cap(x1,y1,x2,y2,w1,w2,fill,ol=2.6){
+  const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,a=Math.atan2(dy,dx);
+  const path=(e)=>{ctx.beginPath();ctx.arc(x1,y1,w1/2+e,a+Math.PI/2,a-Math.PI/2);ctx.arc(x2,y2,w2/2+e,a-Math.PI/2,a+Math.PI/2);ctx.closePath()};
+  ctx.fillStyle=OL;path(ol);ctx.fill();ctx.fillStyle=fill;path(0);ctx.fill();
 }
-function fist(x,y,col){ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,6.5,0,7);ctx.fill()}
+function circ(x,y,r,fill,ol=2.6){ctx.fillStyle=OL;ctx.beginPath();ctx.arc(x,y,r+ol,0,7);ctx.fill();ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function poly(pts,fill,ol=2.6){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+  if(ol){ctx.lineWidth=ol*2;ctx.strokeStyle=OL;ctx.lineJoin='round';ctx.stroke()}ctx.fillStyle=fill;ctx.fill()}
+function exprOf(p){
+  if(p.state==='ko')return'ko';if(p.state==='hurt')return'hurt';
+  if((game.phase==='ko'||game.phase==='over')&&game.winner===p.side&&p.grounded&&game.phaseT>50)return'win';
+  if(p.state==='move'||p.state==='guard')return'shout';return'normal';
+}
+function drawStick(p,pose){
+  const C=PAL[p.side],ren=p.side===0,ex=exprOf(p);
+  const hip=pose.hp,ln=pose.ln,sx=Math.sin(ln),cy=Math.cos(ln);
+  const nk=[hip[0]+sx*52,hip[1]-cy*52],hd=[nk[0]+sx*21,nk[1]-cy*21];
+  const shF=[nk[0]+3,nk[1]+5],shB=[nk[0]-4,nk[1]+5],hpF=[hip[0]+4,hip[1]],hpB=[hip[0]-4,hip[1]];
+  const t=p.t;
+  // --- 脚 ---
+  const leg=(h,f,back)=>{const j=ik(h[0],h[1],f[0],f[1],39,39,-1),k=back?.78:1;
+    const pc=shade(C.pants,k),sk=shade(C.skin,k);
+    const ax=j[0]+(j[2]-j[0])*(ren?.72:1),ay=j[1]+(j[3]-j[1])*(ren?.72:1);
+    if(ren){cap(j[0],j[1],j[2],j[3],10,9,sk);cap(j[2]-1,j[3]-3,j[2]+(j[2]-j[0])*.05,j[3]-1,11,10,shade(C.ankle,k),2)}
+    cap(h[0],h[1],j[0],j[1],ren?25:21,ren?22:18,pc);
+    cap(j[0],j[1],ax,ay,ren?22:18,ren?21:15,pc);
+    // 足
+    const fd=Math.atan2(j[3]-j[1],j[2]-j[0])-Math.PI/2;const fx=j[2]+Math.cos(fd)*13,fy=j[3]+Math.sin(fd)*13;
+    cap(j[2],j[3]-2,fx,fy,10,8,C.foot==='skin'?sk:shade(C.foot,k));
+    if(ren){ctx.strokeStyle=shade(C.pantsS,k);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(j[0]-4,j[1]);ctx.lineTo(ax-3,ay-2);ctx.stroke()}
+  };
+  // --- 腕 ---
+  const arm=(s,h,back)=>{const j=ik(s[0],s[1],h[0],h[1],31,31,1),k=back?.78:1,sk=shade(C.skin,k);
+    cap(s[0],s[1],j[0],j[1],13,11,sk);cap(j[0],j[1],j[2],j[3],11,10,sk);
+    if(ren){const mx=s[0]+(j[0]-s[0])*.35,my=s[1]+(j[1]-s[1])*.35;cap(s[0],s[1],mx,my,17,16,shade(C.cloth,k))}
+    else{const wx=j[0]+(j[2]-j[0])*.72,wy=j[1]+(j[3]-j[1])*.72;cap(wx,wy,j[0]+(j[2]-j[0])*.86,j[1]+(j[3]-j[1])*.86,12,12,shade(C.acc,k),2)}
+    circ(j[2],j[3],8.5,shade(C.fist,k));
+    ctx.fillStyle=shade(C.fistS,k);ctx.beginPath();ctx.arc(j[2],j[3],8.5,.3,2.6);ctx.fill();
+    if(ren){ctx.strokeStyle=shade(C.fistS,k);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(j[2]-6,j[3]-3);ctx.lineTo(j[2]+6,j[3]-5);ctx.stroke()}
+    return j};
+  arm(shB,pose.hb,true);
+  // ハチマキ・髪のうしろ側（体より奥）
+  const hairBack=()=>{ctx.save();ctx.translate(hd[0],hd[1]);ctx.rotate(ln*.6);
+    if(ren){const w=Math.sin(t*.25),w2=Math.sin(t*.25+1.3),drift=p.state==='dash'||p.state==='move'?10:0;
+      ctx.lineCap='round';
+      for(const[ox,oy,ww,len]of[[0,0,w,30],[2,5,w2,24]]){
+        const pts=[[-14,-6],[-26-drift,-4+ww*5+oy],[-14-len-drift,2+ww*9+oy]];
+        ctx.strokeStyle=OL;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(...pts[0]);ctx.quadraticCurveTo(...pts[1],...pts[2]);ctx.stroke();
+        ctx.strokeStyle=ox?C.accS:C.acc;ctx.lineWidth=5;ctx.stroke()}}
+    else{const w=Math.sin(t*.12)*3;
+      poly([[-6,-15],[-17,-8],[-22,6+w],[-18,22+w],[-12,16],[-9,24+w*.6],[-4,12],[-2,0]],C.hairS)}
+    ctx.restore()};
+  hairBack();
+  leg(hpB,pose.fb,true);
+  // --- 胴体 ---
+  ctx.save();ctx.translate(hip[0],hip[1]);ctx.rotate(ln);
+  cap(-3,2,3,2,22,22,C.pants);
+  const body=[[-13,4],[13,4],[12,-14],[17,-40],[13,-53],[-13,-53],[-16,-40],[-11,-14]];
+  poly(body,C.cloth);
+  ctx.save();ctx.beginPath();body.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.closePath();ctx.clip();
+  ctx.fillStyle=C.clothS;ctx.fillRect(-20,-60,13,70);
+  if(ren){ctx.fillStyle=C.skin;ctx.beginPath();ctx.moveTo(-3,-54);ctx.lineTo(11,-54);ctx.lineTo(5,-30);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=C.clothS;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-3,-54);ctx.lineTo(5,-30);ctx.lineTo(13,-12);ctx.stroke();
+    ctx.strokeStyle=C.skinS;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(3,-46);ctx.lineTo(8,-42);ctx.stroke()}
+  else{ctx.fillStyle=C.clothS;ctx.fillRect(-14,-55,30,7);ctx.fillStyle='#eef1f6';
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(5+i*2.2,-46+i*7,2,0,7);ctx.fill()}
+    ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(3,-48);ctx.lineTo(11,-20);ctx.stroke()}
+  ctx.restore();
+  // 帯
+  poly([[-14,-1],[14,-3],[14,5],[-14,7]],C.belt,2.2);
+  if(ren){const sw=Math.sin(t*.2)*3;cap(9,3,13+sw*.3,22,5,4,C.belt,2);cap(11,3,18+sw,19,5,4,C.belt,2)}
+  else{cap(10,3,14,18+Math.sin(t*.2)*2,6,5,C.belt,2)}
+  ctx.restore();
+  leg(hpF,pose.ff,false);
+  // --- 頭 ---
+  ctx.save();ctx.translate(hd[0],hd[1]);ctx.rotate(ln*.6);
+  cap(-2,10,0,18,11,12,C.skinS,2);
+  circ(0,0,14.5,C.skin);
+  ctx.fillStyle=C.skinS;ctx.beginPath();ctx.arc(0,0,14.5,1.9,3.9);ctx.lineTo(-4,4);ctx.fill();
+  ctx.fillStyle=C.skinS;ctx.beginPath();ctx.ellipse(-6,2,2.2,3,0,0,7);ctx.fill();
+  // 顔
+  ctx.lineCap='round';
+  if(ex==='ko'){ctx.strokeStyle=OL;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(5,-4);ctx.lineTo(10,1);ctx.moveTo(10,-4);ctx.lineTo(5,1);ctx.stroke()}
+  else if(ex==='hurt'||ex==='win'){ctx.strokeStyle=OL;ctx.lineWidth=2.2;ctx.beginPath();
+    if(ex==='hurt'){ctx.moveTo(4,-4);ctx.lineTo(10,-1.5);ctx.lineTo(4,1)}else{ctx.moveTo(4,-1);ctx.quadraticCurveTo(7,-5,10,-1)}ctx.stroke()}
+  else{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(7.5,-1,3.8,4.4,0,0,7);ctx.fill();
+    ctx.fillStyle=C.eye;ctx.beginPath();ctx.ellipse(9,-.6,2.4,3.4,0,0,7);ctx.fill();
+    ctx.fillStyle=OL;ctx.beginPath();ctx.arc(9.4,-.4,1.3,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(8.4,-2.2,.9,0,7);ctx.fill();
+    ctx.strokeStyle=OL;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(3.5,-5.2);ctx.lineTo(11.5,-5);ctx.stroke()}
+  // 眉
+  ctx.strokeStyle=OL;ctx.lineWidth=ren?3.2:1.8;ctx.beginPath();
+  if(ex==='hurt'||ex==='ko'){ctx.moveTo(3,-9);ctx.lineTo(11,-6)}else{ctx.moveTo(3,-10);ctx.lineTo(12,-6.5)}ctx.stroke();
+  // 口
+  ctx.lineWidth=1.8;ctx.beginPath();
+  if(ex==='shout'||ex==='hurt'){ctx.fillStyle='#7a1d22';ctx.ellipse(9,8,2.6,ex==='hurt'?3:2,0,0,7);ctx.fill();ctx.stroke()}
+  else if(ex==='win'){ctx.moveTo(6,7);ctx.quadraticCurveTo(9,11,12,6.5);ctx.stroke()}
+  else if(ex==='ko'){ctx.moveTo(6,9);ctx.quadraticCurveTo(8,7,11,9);ctx.stroke()}
+  else{ctx.moveTo(7,8.5);ctx.lineTo(11,8);ctx.stroke()}
+  // 髪（前側）
+  if(ren){poly([[-15,3],[-23,-5],[-15,-8],[-22,-17],[-10,-15],[-12,-27],[-1,-17],[4,-29],[7,-16],[17,-21],[13,-9],[16,-4],[9,-7],[4,-10],[-6,-9],[-10,-2]],C.hair,2.4);
+    ctx.strokeStyle=C.hairS;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-15);ctx.lineTo(-2,-20);ctx.moveTo(3,-14);ctx.lineTo(9,-17);ctx.stroke();
+    // ハチマキ
+    poly([[-15,-9],[14,-12],[15,-6],[-15,-3]],C.acc,2.2);ctx.fillStyle=C.accS;ctx.fillRect(-14,-6,28,2.2);
+    circ(-15,-6,3.8,C.accS,2)}
+  else{poly([[-15,4],[-17,-8],[-10,-16],[2,-18],[12,-13],[16,-5],[13,-1],[10,-9],[11,0],[5,-6],[2,-12],[-4,-10],[-9,-4],[-10,6]],C.hair,2.4);
+    ctx.strokeStyle=C.hairS;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-6,-13);ctx.quadraticCurveTo(2,-15,8,-10);ctx.moveTo(-12,-8);ctx.lineTo(-13,2);ctx.stroke()}
+  ctx.restore();
+  arm(shF,pose.hf,false);
+}
 
 /* ======================= 描画：キャラ ======================= */
 function poseName(p){
@@ -710,10 +814,16 @@ function drawEnt(e){
     const g=getSpr(e.owner.key,'fireball');
     if(g){const s=g.s,cfg=CFG.fireball,sc=cfg.h/s.h;ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.dir,1);
       if(g.tint&&!s.tint)ctx.filter='hue-rotate(180deg)';ctx.drawImage(g.tint?(s.tint||s.c):s.c,-s.w*sc/2,-s.h*sc/2,s.w*sc,s.h*sc);ctx.restore();return}
-    const col=e.owner.side?['#bfe6ff','#3c9bff']:['#fff3b0','#ff6a1a'];
+    if(e.owner.side===1){ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.dir,1);
+      const g2=ctx.createRadialGradient(0,0,2,0,0,40);g2.addColorStop(0,'rgba(200,240,255,.8)');g2.addColorStop(1,'rgba(120,200,255,0)');
+      ctx.fillStyle=g2;ctx.beginPath();ctx.ellipse(-6,0,46,30,0,0,7);ctx.fill();ctx.rotate(Math.sin(game.frame*.3)*.08);
+      poly([[34,0],[8,-15],[-6,-9],[-22,-17],[-14,-3],[-26,4],[-8,8],[6,15]],'#bfefff',2.4);
+      poly([[34,0],[8,-15],[2,0],[6,15]],'#ffffff',0);ctx.restore();return}
+    const col=['#fff3b0','#ff6a1a'];
     const r=26+Math.sin(game.frame*.6)*3,gr=ctx.createRadialGradient(e.x,e.y,2,e.x,e.y,r);
     gr.addColorStop(0,'#fff');gr.addColorStop(.35,col[0]);gr.addColorStop(.8,col[1]);gr.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(e.x,e.y,r*1.25,r,0,0,7);ctx.fill();
+    if(game.frame%2===0)parts.push({x:e.x+(rnd()-.5)*24,y:e.y+(rnd()-.5)*24,vx:-e.vx*.25,vy:-1-rnd(),life:16,max:16,c:rnd()<.5?'#ffb020':'#ff5a1f',r:5+rnd()*5,glow:1});
   }
 }
 function drawBG(){
@@ -769,7 +879,8 @@ function draw(){
     ents.forEach(drawEnt);
     for(const q of parts){const a=q.life/q.max;ctx.globalAlpha=a;
       if(q.ring){ctx.strokeStyle=q.c;ctx.lineWidth=6*a;ctx.beginPath();ctx.ellipse(q.x,q.y,(1-a)*170+10,(1-a)*30+4,0,0,7);ctx.stroke()}
-      else{ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.r*(.5+a*.5),0,7);ctx.fill()}}
+      else if(q.ice){const r=q.r*(.6+a*.6);ctx.fillStyle=q.c;ctx.beginPath();ctx.moveTo(q.x,q.y-r*1.6);ctx.lineTo(q.x+r,q.y);ctx.lineTo(q.x,q.y+r*1.6);ctx.lineTo(q.x-r,q.y);ctx.fill()}
+      else{if(q.glow)ctx.globalCompositeOperation='lighter';ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.r*(.5+a*.5),0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}}
     ctx.globalAlpha=1;
     if(debug){for(const p of P){const hb=hurtBox(p);if(hb){ctx.strokeStyle='#0f0';ctx.lineWidth=2;ctx.strokeRect(...hb)}
       if(isActive(p)){ctx.fillStyle='rgba(255,0,0,.4)';ctx.fillRect(...atkBox(p,MOVES[p.move]))}
@@ -837,8 +948,9 @@ $('fileBulk').onchange=e=>{const names=new Set([...POSES.map(p=>p[0]),'bg']);let
     if(n==='bg')side='bg';
     if(!names.has(n)){miss.push(f.name);continue}
     if(SPR[side][n])SPR[side][n].pri=0;addBlob(side,n,f,true)}
-  if(miss.length)alert('名前が合わないので入れられなかった画像：\n'+miss.join('\n')+'\n\n枠をタップして1枚ずつ入れることもできます。')};
-$('bClear').onclick=()=>{const side=$('imgSide').value;if(!confirm('この枠の画像を全部消しますか？'))return;
+  $('imgMsg').textContent=miss.length?'名前が合わないので入れられなかった画像：'+miss.join('、')+'（枠をタップして1枚ずつ入れられます）':'読み込みました'};
+let clearArm=0;$('bClear').onclick=()=>{const side=$('imgSide').value;
+  if(Date.now()-clearArm>3000){clearArm=Date.now();$('imgMsg').textContent='もう一度押すと全部消します';return}clearArm=0;$('imgMsg').textContent='消しました';
   for(const n of Object.keys(SPR[side])){DB.del(side+'/'+n);delete SPR[side][n]}refreshGrid()};
 
 /* ======================= タッチ操作 ======================= */
