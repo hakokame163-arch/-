@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五彩のアーク</title>
+<meta name="claude:search" content="五彩のアークは、火・水・木・光・闇の5属性のキャラを集めて戦うソーシャルゲーム風のブラウザゲーム。ガチャで仲間を召喚し、4人のパーティを編成して、章ごとのステージとボスにオートバトルで挑む。暗い夜空のような画面に、透過イラストのキャラと敵が並ぶ。ガチャRPG、ソシャゲ、図鑑つき。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: きらびやかで少し騒がしい、夜のソシャゲ。
+   IDEA: スマホ縦画面のゲーム筐体。下にタブ、上に所持ジェム。
+   PICTURE: 背景画の上に立つキャラの全身。バトルでは敵が上、味方カードが下。
+   COLOUR and TYPE: 夜の藍 #0d1020、金 #ffcb45、属性5色。Dela Gothic One + M PLUS Rounded 1c。
+   LAYOUT: 480px幅の縦長カラムを中央に。広い画面では左右は暗い余白。 */
+:root{color-scheme:dark;--bg:#0d1020;--pn:#181c33;--pn2:#22284a;--ln:rgba(255,255,255,.12);--ink:#f4f1ea;--sub:rgba(244,241,234,.66);--gold:#ffcb45;--hot:#ff4f7b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#06070f radial-gradient(ellipse at 50% 0,#1a2046,#06070f 70%) fixed;color:var(--ink);font:15px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.D{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400}
+.app{position:relative;max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;box-shadow:0 0 80px rgba(0,0,0,.6)}
+.top{position:absolute;inset:0 0 auto;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(rgba(13,16,32,.92),rgba(13,16,32,0))}
+.logo{font-size:19px;color:var(--gold);text-shadow:0 2px 0 #7a4b00}
+.gem{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.5);border:1px solid var(--ln);border-radius:99px;padding:4px 12px 4px 6px;font-weight:800}
+.gem i{width:18px;height:18px;background:linear-gradient(135deg,#9ff,#38a8ff 50%,#a557ff);clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%)}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#090b17;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;color:var(--sub)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tabs .on{color:var(--gold)}
+.pad{padding:58px 14px 20px}
+h2{margin:6px 0 12px;font-size:22px;line-height:1.1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:14px;font-weight:800;background:var(--pn2);border:1px solid var(--ln)}
+.btn.g{background:linear-gradient(#ffd96b,#f5a300);color:#3a2200;border:0;box-shadow:0 4px 0 #a96a00}
+.btn.r{background:linear-gradient(#ff7a9a,#e8285a);border:0;box-shadow:0 4px 0 #8f1536}
+.btn:active{transform:translateY(2px)}.btn[disabled]{opacity:.45;pointer-events:none}
+/* home */
+.home{position:relative;height:100%;min-height:560px;background:center/cover;display:flex;flex-direction:column;justify-content:flex-end}
+.home::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(13,16,32,.2) 30%,rgba(13,16,32,.95) 88%)}
+.home .hero{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);height:min(64%,520px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.6));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-8px)}}
+.bub{position:absolute;left:16px;right:16px;top:64px;z-index:2;background:rgba(255,255,255,.94);color:#1a1630;border-radius:16px;padding:10px 14px;font-weight:800;font-size:14px}
+.bub small{display:block;color:#6a6488;font-size:11px}
+.hbar{position:relative;z-index:2;padding:0 16px 18px;display:grid;gap:10px}
+.hbar .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prog{font-size:12px;color:var(--sub);text-align:center}
+/* cards */
+.cc{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 45%,#181c33),#11142a 78%);border:2px solid var(--rc,#8aa0b8)}
+.cc img{width:100%;height:100%;object-fit:contain;display:block}
+.cc .st{position:absolute;left:0;right:0;bottom:0;padding:10px 4px 3px;font-size:10px;letter-spacing:-1px;color:var(--gold);text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.8));text-shadow:0 1px 0 #000}
+.cc .eb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--c);font:800 10px/18px system-ui;text-align:center;box-shadow:0 0 0 1.5px #fff}
+.cc .lv{position:absolute;top:3px;right:4px;font:800 10px/1 system-ui;background:rgba(0,0,0,.6);padding:3px 5px;border-radius:5px}
+.r4{--rc:#b685ff}.r5{--rc:#ffcb45}.r6{border-color:transparent;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 45%,#181c33),#11142a 78%) padding-box,conic-gradient(#ff5a36,#ffc21a,#2fbf5f,#2d8cff,#a557ff,#ff5a36) border-box}
+.cc.lock img{filter:brightness(0);opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{min-height:34px;padding:0 13px;border-radius:99px;background:var(--pn);border:1px solid var(--ln);font-weight:800;font-size:13px}
+.chip.on{background:var(--c,#fff);color:#111;border-color:transparent}
+.cnt{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}
+/* party */
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:var(--pn);border-radius:16px;margin-bottom:6px}
+.slot{display:grid;gap:4px;text-align:center;font-size:11px;font-weight:800;color:var(--sub)}
+.slot.sel .cc{box-shadow:0 0 0 3px var(--gold)}
+.pw{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:4px 2px 14px}.pw b{color:var(--ink)}
+.inp{position:absolute;bottom:3px;right:3px;background:var(--gold);color:#3a2200;font:800 9px/1 system-ui;padding:3px 4px;border-radius:4px}
+/* quest */
+.chap{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;background:center/cover;border:1px solid var(--ln)}
+.chap .in{position:relative;padding:16px;background:linear-gradient(90deg,rgba(13,16,32,.92),rgba(13,16,32,.35))}
+.chap h3{margin:0;font-size:20px}.chap p{margin:2px 0 12px;font-size:13px;color:var(--sub);max-width:30em}
+.stg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stg button{min-height:48px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid var(--ln);font-weight:800;font-size:15px;display:grid;place-items:center;line-height:1.1}
+.stg button small{font-size:9px;color:var(--gold)}
+.stg button.boss{background:rgba(232,40,90,.55)}
+.stg button[disabled]{opacity:.35}
+.chap.lockd{filter:grayscale(1) brightness(.6)}
+/* gacha */
+.ban{position:relative;height:300px;border-radius:20px;overflow:hidden;background:center/cover;border:1px solid var(--ln)}
+.ban::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(13,16,32,.95))}
+.ban img{position:absolute;bottom:20px;height:62%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.ban .t{position:absolute;z-index:2;left:16px;bottom:14px;right:16px}
+.ban .t b{display:block;font-size:24px;color:var(--gold);line-height:1.1}
+.ban .t span{font-size:13px;color:var(--sub)}
+.gbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.gbtn .btn{flex-direction:column;min-height:62px;gap:0}.gbtn .btn small{font-size:11px;opacity:.8}
+.rates{background:var(--pn);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--sub)}
+.rates b{color:var(--ink)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+/* overlays */
+.ov{position:absolute;inset:0;z-index:30;background:rgba(5,6,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow-y:auto;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.circ{width:240px;height:240px;border-radius:50%;position:relative;display:grid;place-items:center}
+.circ i{position:absolute;inset:0;border-radius:50%;border:3px dashed var(--rc);animation:spin 2.4s linear infinite;box-shadow:0 0 40px var(--rc),inset 0 0 40px var(--rc)}
+.circ i:nth-child(2){inset:30px;border-style:solid;border-width:2px;animation-direction:reverse;animation-duration:1.6s}
+.circ i:nth-child(3){inset:70px;border-style:dotted;animation-duration:1s}
+.circ b{font-size:15px;color:#fff;text-shadow:0 0 12px var(--rc);z-index:2}
+@keyframes spin{to{transform:rotate(1turn)}}
+.res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:440px}
+.res .it{animation:pop .4s backwards}.res .it div:last-child{font-size:10px;text-align:center;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .new{color:var(--hot)}
+@keyframes pop{from{transform:scale(.3) rotateY(90deg);opacity:0}}
+.one{text-align:center;max-width:380px;animation:pop .5s}
+.one .cc{width:min(80vw,300px);margin:0 auto 10px}
+.one .ttl{font-size:13px;color:var(--sub)}.one .nm{font-size:26px;line-height:1.15}
+.one q{display:block;margin:10px 0;font-weight:800;quotes:"「" "」"}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--hot);margin-top:6px}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.det{width:100%;max-width:400px;text-align:left}
+.det .cc{width:min(70vw,260px);margin:0 auto 8px}
+.det h3{margin:0;font-size:24px;line-height:1.15}.det .ttl{color:var(--sub);font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.kv div{background:var(--pn);border-radius:10px;padding:6px 8px;font-size:11px;color:var(--sub)}.kv b{display:block;font-size:16px;color:var(--ink)}
+.skb{background:var(--pn2);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:8px}.skb b{color:var(--gold);display:block}
+.det p{margin:6px 0;font-size:14px}
+/* battle */
+.bt{position:absolute;inset:0;z-index:20;background:center/cover;display:flex;flex-direction:column}
+.bt::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,6,14,.35),rgba(5,6,14,.1) 40%,rgba(5,6,14,.92) 72%)}
+.bt>*{position:relative}
+.bh{display:flex;align-items:center;gap:6px;padding:10px 10px 0}
+.bh .nm{flex:1;font-size:14px;line-height:1.2}.bh .nm small{display:block;font-size:11px;color:var(--sub);font-family:"M PLUS Rounded 1c",sans-serif}
+.tg{min-height:36px;padding:0 11px;border-radius:10px;background:rgba(0,0,0,.55);border:1px solid var(--ln);font-weight:800;font-size:12px}
+.tg.on{background:var(--gold);color:#3a2200}
+.foes{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px}
+.foe{position:relative;flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;transition:opacity .5s,transform .5s}
+.foe.bs{max-width:210px;flex:1.5}
+.foe img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.foe .hp{width:86%;margin-top:2px}.foe .fn{font-size:10px;font-weight:800;text-shadow:0 1px 2px #000;white-space:nowrap}
+.foe.tgt::after{content:"";position:absolute;top:2%;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--hot);clip-path:polygon(0 0,100% 0,50% 100%);animation:bob2 .8s infinite}
+@keyframes bob2{50%{transform:translateY(5px)}}
+.foe.dead{opacity:0;transform:scale(.7);pointer-events:none}
+.foe.hit img{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hp{height:7px;border-radius:9px;background:rgba(0,0,0,.6);overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+.hp i{display:block;height:100%;background:linear-gradient(#7dff9b,#22b54a);transition:width .3s}
+.foe .hp i{background:linear-gradient(#ff8a8a,#e33)}
+.ct{height:5px;border-radius:9px;background:rgba(0,0,0,.6);overflow:hidden;margin-top:3px}.ct i{display:block;height:100%;background:#4fc3ff;transition:width .3s}
+.blog{text-align:center;font-size:13px;font-weight:800;min-height:22px;padding:0 10px;text-shadow:0 1px 3px #000}
+.st2{display:flex;justify-content:center;gap:6px;min-height:22px;font-size:11px;font-weight:800}
+.st2 span{background:rgba(0,0,0,.5);border-radius:6px;padding:2px 7px}
+.als{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 10px 14px}
+.al{position:relative;border-radius:12px;padding:4px;background:rgba(24,28,51,.92);border:2px solid var(--c);text-align:left}
+.al .pic{aspect-ratio:1;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 45%,#181c33),#11142a 78%)}
+.al .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.25);transform-origin:50% 20%}
+.al .an{font-size:10px;font-weight:800;margin:3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al.rdy{box-shadow:0 0 0 2px #fff,0 0 18px var(--c);animation:glow 1s infinite alternate}
+.al.rdy .ct i{background:var(--gold)}
+@keyframes glow{to{box-shadow:0 0 0 2px var(--gold),0 0 26px var(--c)}}
+.al.rdy::after{content:"SKILL";position:absolute;top:6px;left:50%;transform:translateX(-50%);font:800 10px/1 system-ui;background:var(--gold);color:#3a2200;padding:3px 6px;border-radius:5px}
+.al.dead{filter:grayscale(1) brightness(.45)}
+.al.hurt{animation:shk .3s}
+.dmg{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:900 20px/1 "Dela Gothic One",system-ui;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;pointer-events:none;animation:up .9s forwards;white-space:nowrap;z-index:5}
+.dmg.w{color:#ffb020;font-size:25px}.dmg.r{color:#9ab}.dmg.h{color:#7dff9b}.dmg.e{color:#ff6b6b;font-size:16px}
+@keyframes up{to{transform:translate(-50%,-42px);opacity:0}}
+.cut{position:absolute;left:0;right:0;top:34%;z-index:8;height:92px;display:flex;align-items:center;gap:10px;padding:0 16px;background:linear-gradient(90deg,transparent,var(--c) 20%,var(--c) 80%,transparent);animation:cut 1.1s forwards;pointer-events:none;overflow:hidden}
+.cut img{height:150%;align-self:flex-start}
+.cut b{font-size:22px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.5)}.cut small{display:block;font:800 12px/1.3 "M PLUS Rounded 1c",sans-serif}
+@keyframes cut{0%{transform:translateX(100%)}18%,80%{transform:none;opacity:1}100%{transform:translateX(-30%);opacity:0}}
+.rs{text-align:center;width:100%;max-width:400px}
+.rs h2{font-size:40px;color:var(--gold);margin:0 0 8px;text-shadow:0 3px 0 #7a4b00}
+.rs.lose h2{color:#9ab;text-shadow:none}
+.rw{background:var(--pn);border-radius:14px;padding:12px;margin:10px 0;display:grid;gap:8px;font-size:14px}
+.lu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lu div{font-size:11px;font-weight:800}.lu .up{color:var(--gold)}
+.toast{position:absolute;left:50%;top:60px;z-index:40;transform:translateX(-50%);background:#fff;color:#111;padding:9px 16px;border-radius:99px;font-weight:800;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
+.note{font-size:12px;color:var(--sub);margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style></head><body>
+<div class="app" id="app">
+ <div class="top"><div class="logo D">五彩のアーク</div><div class="gem"><i></i><span id="gems">0</span></div></div>
+ <main id="view"><div class="pad">読み込み中…</div></main>
+ <nav class="tabs" id="tabs">
+  <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button data-v="quest"><svg viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-6-6zM6 14l4 4M3 21l3-3"/></svg>クエスト</button>
+  <button data-v="gacha"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7.5L12 17l-6.5 4.5 2-7.5L2 9.5 9 9z"/></svg>召喚</button>
+  <button data-v="party"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.4.6 4 2.6 4 6"/></svg>編成</button>
+  <button data-v="book"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg>図鑑</button>
+ </nav>
+ <div class="toast" id="toast"></div>
+</div>
+<script>
+{
+const EL={fire:{n:'火',c:'#ff5a36'},water:{n:'水',c:'#2d8cff'},wood:{n:'木',c:'#2fbf5f'},light:{n:'光',c:'#ffc21a'},dark:{n:'闇',c:'#a557ff'}};
+const ADV={fire:'wood',wood:'water',water:'fire',light:'dark',dark:'light'};
+const SKN={nuke:'単体攻撃',aoe:'全体攻撃',heal:'全体回復',buff:'攻撃アップ',shield:'ダメージ軽減',stop:'行動停止',weaken:'弱体化'};
+const CT={nuke:4,aoe:5,heal:4,buff:5,shield:5,stop:6,weaken:5};
+const BASE={3:[900,180],4:[1200,240],5:[1500,300],6:[1900,380]};
+const ROLE={shield:[1.25,.85],heal:[1.1,.9],nuke:[1,1.12],aoe:[1,1.05]};
+// id, 名前, 二つ名, 属性, レア, スキル種, スキル名, 説明, セリフ
+const CH=[
+['c01','リベルタ','解放の焔帝','fire',6,'aoe','自由の業火','鎖を焼き切り、燃える旗で仲間を奮い立たせる若き女帝。','鎖なんて、全部焼き尽くしてあげる！'],
+['c02','イグニドラ','昇炎の竜','fire',5,'aoe','灼熱スパイラル','燃えるほど力が跳ね上がる炎竜。黄金すら溶かす息を吐く。','グォォ……もっと熱く、もっと高く！'],
+['c03','ストライカ','鉄拳の闘士','fire',4,'nuke','ギア・ナックル','歯車の籠手で何でも殴り抜く熱血闘士。燃える看板は愛用の武器。','話は拳で聞こう！'],
+['c04','ルージュ','紅の不死鳥','fire',4,'heal','再誕の羽ばたき','何度灰になっても蘇る、紅いインクの羽を持つ不死鳥。','灰の中からでも、また飛べる。'],
+['c05','ゲーティ','関所の火の子','fire',3,'shield','とおせんぼ！','通せんぼが大好きな火の精。ハンコを押すまで誰も通さない。','ここは通さないよっ！'],
+['c06','ランタ','ひのこ書記','fire',3,'buff','そろばん応援','ランタンで帳簿を照らし、なんでもきっちり数える小さな書記。','えーと、勝率は……上がってます！'],
+['c07','マリスティア','渦潮の海神','water',6,'aoe','メイルシュトロム','大渦を自在に操る海の女神。まわりを泳ぐのは海底に眠る古の硬貨。','潮の満ち引きは、わたくしの気分次第。'],
+['c08','アズール','蒼盾の騎士','water',5,'shield','ヴォルト・ガード','金庫の扉のような大盾を構える蒼き騎士。めったに動かないが、決して倒れない。','……守りは任せろ。'],
+['c09','セイレナ','潤いの歌姫','water',4,'heal','アクア・アリア','水滴のマイクで歌い、戦場を潤すセイレーン。','わたしの歌、ちゃんと届いてる？'],
+['c10','ヒョウガメ','氷甲の大亀','water',4,'shield','千年氷壁','氷漬けの古文書を甲羅に背負う大亀。甲羅は年々分厚くなる。','ふわぁ……のんびり行こうかのう。'],
+['c11','シズク','しずくの精','water',3,'heal','ぷるぷるシャワー','額にコインをつけた水滴の精。たくさん集まると大きくなる。','ぷるん！'],
+['c12','ペンペン','金庫番ペンギン','water',3,'shield','がっちり金庫','小さな金庫を抱えたペンギン。中身はひみつ。','これはぼくの宝物なの！'],
+['c13','ヴェルデウス','導きの森神','wood',6,'buff','千手の導き','姿を見せず、背後の大いなる光の手で森のすべてを導く古の神。','目を閉じても、道は見えている。'],
+['c14','ユグナ','世界樹の姫','wood',5,'heal','十七の恵み','十七色の果実を実らせる大樹の姫。未来の芽を守り育てる。','この芽が、いつか森になりますように。'],
+['c15','ミトラ＆ミラ','交差の双子鹿','wood',4,'nuke','クロス・ホーン','下へ伸びる角と上へ伸びる角を持つ双子。角が交わる一点に星が宿る。','ふたりの角が重なる場所、そこが急所！'],
+['c16','シルフィ','若葉の風精','wood',4,'aoe','リーフ・ストーム','木の葉の翅で涼しい風を運ぶ精霊。地球儀の杖がお気に入り。','風向き、変えちゃおっか。'],
+['c17','クルミ','商人リス','wood',3,'buff','どんぐり大売出し','天秤とどんぐりを抱えた商売上手のリス。','いらっしゃい！今日はお安くしとくよ！'],
+['c18','ドングリン','どんぐり農家','wood',3,'heal','おすそわけ','麦わら帽子のどんぐり。採れた木の実をみんなに分けてくれる。','たくさん採れたから、どうぞ〜'],
+['c19','アストレア','天秤の光神','light',6,'nuke','審判の光剣','光の天秤と大剣を携える巨神。王でさえ、その天秤の前では膝をつく。','すべては天秤が決める。'],
+['c20','セラフィナ','慈愛の聖天使','light',5,'heal','ヘヴンズ・サークル','六枚の光の翼を持つ天使。小さな灯を腕に抱いて守る。','誰ひとり、こぼさせはしません。'],
+['c21','トリアス','三盾の騎士','light',4,'shield','トライ・イージス','羽ペン・王冠・小槌の三枚の盾を操る騎士。盾どうしが光で結ばれている。','三つの盾は、互いを支え合う。'],
+['c22','コロン','光の伝書鳩','light',4,'buff','希望の便り','封をした手紙をくわえて飛ぶ光の鳩。届けた先に勇気が灯る。','クルック〜、お届けものです！'],
+['c23','ピヨ博士','物知りひよこ','light',3,'buff','ひよこ講義','自分より大きな本の上に立つ、丸メガネのひよこ。本の中身はぜんぶ暗記済み。','ふむ、それは137ページに書いてあるピヨ。'],
+['c24','ボックス','箱鎧のナイト','light',3,'shield','ハコガード','箱型の鎧を着た小さな騎士。兜のすき間から世界を見ている。','ひみつはこの箱の中！'],
+['c25','リヴァイアサン','深淵の巨獣','dark',6,'aoe','アビス・タイド','無数の影が寄り集まってできた深淵の巨獣。鉄の角の王冠を戴く。','…………我が影に、沈め。'],
+['c26','クラッシュ','崩落の黒騎士','dark',5,'nuke','フォールダウン','下向きの矢のような大剣で、あらゆるものを一刀両断する黒騎士。','崩れ落ちろ。'],
+['c27','バブリーナ','泡沫の魔女','dark',4,'weaken','バブル・バースト','泡で何でも膨らませる魔女。弾けるときは一瞬。','ふくらんで……パァン♪'],
+['c28','ネガロード','否定の影王','dark',4,'stop','絶対否定','掌をかざすだけで、あらゆる動きを止めてしまう影の王。','否。'],
+['c29','プニョン','しょんぼりスライム','dark',3,'weaken','しょんぼりタッチ','触れたものの元気を吸ってしまうスライム。本人もいつも元気がない。','はぁ……がんばる……'],
+['c30','バッティ','封書コウモリ','dark',3,'nuke','いたずらレター','謎の封筒の束を抱えて飛び回る、いたずら好きのコウモリ。','キキッ、中身は見てのお楽しみ！'],
+['c31','ヒナタ','熱血の盾少女','fire',4,'shield','ストップ・シールド','悪いヤツは絶対に許さない、元気いっぱいの炎の少女。','あたしがいる限り、誰も泣かせない！'],
+['c32','ミナモ','水平線の剣士','water',4,'nuke','蒼波一閃','遥か水平線まで海を守る、ボーイッシュでクールな剣士。','境界は越えさせない。'],
+['c33','フローラ','森の令嬢','wood',5,'heal','花園のティータイム','森と動物たちを愛する、おっとりしたお嬢様。','あらあら、お怪我はありませんこと？'],
+['c34','ポルル','光のアイドル','light',4,'buff','スターライト・ライブ','みんなの応援100%を目指して、歌って踊る光のアイドル。','みんなー！応援よろしくねっ☆'],
+['c35','ノクティア','沈黙の夜姫','dark',5,'stop','しずかな夜','ほとんど喋らない、ミステリアスな夜の姫。本当はとても優しい。','……しー。']
+].map(([id,name,title,el,r,sk,skn,desc,line])=>({id,name,title,el,r,sk,skn,desc,line,img:`img/ch/${id}.png`}));
+const CM=Object.fromEntries(CH.map(c=>[c.id,c]));
+const EN=[
+['e01','フンカ・スライム','fire'],['e02','エンジョウ鳥','fire'],['e03','ボウソウ・ゴーレム','fire'],
+['e04','トカシ・クラゲ','water'],['e05','タカラ・シャーク','water'],['e06','サマヨイ・ゴースト','water'],
+['e07','カラミ・ヴァイン','wood'],['e08','アヤシ・マッシュ','wood'],['e09','ヨクバリ・トレント','wood'],
+['e10','ニセ・エンジェル','light'],['e11','ヒトツメ・ランタン','light'],['e12','カタムキ・スケール','light'],
+['e13','コソドロ・ゴブリン','dark'],['e14','コナマミレ・トロール','dark'],['e15','トキシバリ・リッチ','dark'],
+['b1','盲目の巨像 イグノラムス','dark'],['b2','暴君竜 ティラニス','fire'],['b3','大海嘯の多頭蛇 カリュブディア','water'],['b4','機械巨神 アルケオン','light']
+].map(([id,name,el])=>({id,name,el,img:`img/en/${id}.png`}));
+const EM=Object.fromEntries(EN.map(e=>[e.id,e]));
+const CHAP=[
+{bg:'img/bg/p1.png',name:'第1章 叡智の書庫',txt:'本が宙に浮かぶ古の書庫。目と耳をふさいだ巨像が、知恵の光を閉じこめている。',foes:['e10','e11','e13','e07','e14'],boss:'b1'},
+{bg:'img/bg/p2.png',name:'第2章 紅の城塞',txt:'三つの塔がそびえる紅い城。王冠の竜が、古の巻物を焼き払おうとしている。',foes:['e01','e02','e03','e12','e15'],boss:'b2'},
+{bg:'img/bg/p3.png',name:'第3章 黄金の地下都市',txt:'金貨の川が流れる地下都市。その底で、多頭の海蛇が目を覚ました。',foes:['e04','e05','e06','e09','e08'],boss:'b3'},
+{bg:'img/bg/p4.png',name:'第4章 天空闘技場',txt:'星の丸みが見える空の闘技場。黄金の機械巨神が、すべてを照らし尽くそうとしている。',foes:['e03','e05','e09','e12','e15','e08','e14'],boss:'b4'}];
+const KEY='gosai-arc-v1';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const fresh=()=>({gems:3000,owned:{c31:{lv:1,exp:0,lim:0},c32:{lv:1,exp:0,lim:0},c33:{lv:1,exp:0,lim:0},c34:{lv:1,exp:0,lim:0}},party:['c31','c32','c33','c34'],clear:{},pity:0,day:''});
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.owned||!S.party)S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const V=$('view');
+let tab='home',fEl='',selSlot=0,B=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+function gems(){$('gems').textContent=S.gems.toLocaleString()}
+const stars=r=>'★'.repeat(r);
+const need=lv=>20*lv+40;
+function stat(id){const c=CM[id],o=S.owned[id]||{lv:1,lim:0},b=BASE[c.r],m=ROLE[c.sk]||[1,1],k=(1+.06*(o.lv-1))*(1+.08*o.lim);return{hp:Math.round(b[0]*m[0]*k),atk:Math.round(b[1]*m[1]*k)}}
+function skDesc(c){const f=c.r-3;return{nuke:`敵単体に攻撃力の${(3+.5*f).toFixed(1)}倍のダメージ`,aoe:`敵全体に攻撃力の${(1.6+.3*f).toFixed(1)}倍のダメージ`,heal:`味方全員のHPを最大HPの${18+4*f}%回復`,buff:`3ターンの間、味方全員の攻撃力+${30+10*f}%`,shield:'3ターンの間、味方が受けるダメージを半減',stop:'敵全員の行動を2ターン止める（ボスがいると1ターン）',weaken:'3ターンの間、敵の攻撃力-30%＋敵単体に攻撃力の1.5倍のダメージ'}[c.sk]+`（${CT[c.sk]}ターンで溜まる）`}
+function card(c,o={}){const own=S.owned[c.id];return `<div class="cc r${c.r} ${o.lock?'lock':''}" style="--c:${EL[c.el].c}"><img src="${c.img}" alt="${o.lock?'未入手':c.name}" loading="lazy"><span class="eb">${EL[c.el].n}</span>${own&&!o.nolv?`<span class="lv">Lv${own.lv}</span>`:''}<div class="st">${stars(c.r)}</div>${o.inp?'<span class="inp">編成中</span>':''}</div>`}
+function em(a,d){return ADV[a]===d?1.5:ADV[d]===a?.75:1}
+const nextStage=()=>{for(let ci=0;ci<4;ci++)for(let si=0;si<5;si++)if(!S.clear[ci+'-'+si])return[ci,si];return null};
+const unlocked=(ci,si)=>ci+si===0||!!S.clear[si?`${ci}-${si-1}`:`${ci-1}-4`];
+
+function show(v){tab=v;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));gems();V.scrollTop=0;({home,quest,gacha,party,book})[v]()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+
+function home(){const L=CM[S.party[0]],ns=nextStage(),ci=ns?ns[0]:3;
+ V.innerHTML=`<div class="home" style="background-image:url(${CHAP[ci].bg})"><div class="bub"><small>${L.name}（${L.title}）</small>${L.line}</div><img class="hero" src="${L.img}" alt="${L.name}" id="hero">
+ <div class="hbar"><div class="prog">${ns?`次の目的地：${CHAP[ns[0]].name}　ステージ${ns[1]+1}`:'全ステージクリア！ 周回でキャラを育てよう'}</div>
+ <button class="btn g D" id="go" style="min-height:58px;font-size:20px">${ns?'冒険に出る':'クエストへ'}</button>
+ <div class="row"><button class="btn" data-g="gacha">召喚する</button><button class="btn" data-g="party">パーティ編成</button></div></div></div>`;
+ $('go').onclick=()=>ns?startBattle(ns[0],ns[1]):show('quest');
+ V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>show(b.dataset.g));
+ $('hero').onclick=()=>detail(L.id)}
+
+function quest(){V.innerHTML=`<div class="pad"><h2 class="D">クエスト</h2>`+CHAP.map((ch,ci)=>{const open=unlocked(ci,0);return `<div class="chap ${open?'':'lockd'}" style="background-image:url(${ch.bg})"><div class="in"><h3 class="D">${ch.name}</h3><p>${open?ch.txt:'前の章のボスを倒すと解放'}</p><div class="stg">`+[0,1,2,3,4].map(si=>{const ok=unlocked(ci,si),cl=S.clear[ci+'-'+si];return `<button data-s="${ci}-${si}" class="${si===4?'boss':''}" ${ok?'':'disabled'} aria-label="ステージ${si+1}">${si===4?'BOSS':si+1}${cl?'<small>クリア</small>':''}</button>`}).join('')+`</div></div></div>`}).join('')+`<p class="note">属性の相性：火→木→水→火 は1.5倍、逆は0.75倍。光と闇はおたがいに1.5倍。</p></div>`;
+ V.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const[a,s]=b.dataset.s.split('-').map(Number);startBattle(a,s)})}
+
+function gacha(){const owned=Object.keys(S.owned).length;
+ V.innerHTML=`<div class="pad"><h2 class="D">召喚</h2><div class="ban" style="background-image:url(img/bg/p4.png)">${['c25','c13','c19','c07','c01'].map((id,i)=>`<img src="${CM[id].img}" alt="" style="left:${-8+i*21}%;z-index:${i===4?2:1};height:${i===4?72:56}%">`).join('')}<div class="t"><b class="D">五彩の降臨祭</b><span>★6「${CM.c01.name}」「${CM.c07.name}」ほか5体が登場</span></div></div>
+ <div class="gbtn"><button class="btn" id="g1">1回召喚<small>ジェム150</small></button><button class="btn g" id="g10">10連召喚<small>ジェム1500・★4以上1体確定</small></button></div>
+ <div class="rates"><b>天井まで あと${60-S.pity}回</b>（60回目で★6確定）<div class="bar" style="margin:6px 0 10px"><i style="width:${S.pity/60*100}%"></i></div>★6 3%　★5 12%　★4 35%　★3 50%<br>すでに持っているキャラは「限界突破」（最大5回・1回ごとにステータス+8%）。限界突破しきったらジェムに変わる。<br>入手済み <b>${owned}</b> / ${CH.length} 体</div></div>`;
+ $('g1').onclick=()=>pull(1);$('g10').onclick=()=>pull(10)}
+function roll(min){S.pity++;let r;if(S.pity>=60)r=6;else{const x=Math.random();r=x<.03?6:x<.15?5:x<.5?4:3}if(r<min)r=min;if(r===6)S.pity=0;const p=CH.filter(c=>c.r===r);return p[Math.random()*p.length|0]}
+function pull(n){const cost=n===10?1500:150;if(S.gems<cost){toast('ジェムが足りない。クエストで集めよう');return}S.gems-=cost;const res=[];
+ for(let i=0;i<n;i++){const c=roll(n===10&&i===9&&!res.some(x=>x.r>=4)?4:3),o=S.owned[c.id];let st;
+  if(!o){S.owned[c.id]={lv:1,exp:0,lim:0};st='NEW'}else if(o.lim<5){o.lim++;st='限界突破'+o.lim}else{const g={3:10,4:30,5:100,6:300}[c.r];S.gems+=g;st='ジェム+'+g}res.push({c,st})}
+ save();gems();reveal(res)}
+function reveal(res){const top=Math.max(...res.map(x=>x.c.r)),rc={3:'#6fa8ff',4:'#b685ff',5:'#ffcb45',6:'#ff6bd0'}[top];
+ const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="circ" style="--rc:${rc}"><i></i><i></i><i></i><b class="D">${top>=6?'虹色の光が…！':top===5?'金色の光！':'召喚中…'}</b></div><p class="note">タップでスキップ</p>`;$('app').appendChild(ov);
+ let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);
+  if(res.length===1){const{c,st}=res[0];ov.innerHTML=`<div class="one">${card(c,{nolv:1})}<div class="ttl">${c.title}</div><div class="nm D">${c.name}</div><q>${c.line}</q><span class="tag">${st}</span><div class="acts"><button class="btn" data-x>閉じる</button><button class="btn g" data-a>もう1回（150）</button></div></div>`}
+  else ov.innerHTML=`<div class="res">${res.map(({c,st},i)=>`<button class="it" data-d="${c.id}" style="animation-delay:${i*.08}s">${card(c,{nolv:1})}<div class="${st==='NEW'?'new':''}">${st==='NEW'?'NEW '+c.name:c.name}</div></button>`).join('')}</div><div class="acts"><button class="btn" data-x>閉じる</button><button class="btn g" data-a>もう10連（1500）</button></div>`;
+  ov.querySelector('[data-x]').onclick=()=>{ov.remove();show(tab)};
+  ov.querySelector('[data-a]').onclick=()=>{ov.remove();show(tab);pull(res.length)};
+  ov.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detail(b.dataset.d))};
+ const t=setTimeout(go,top>=5?2200:1400);ov.onclick=e=>{if(!done){e.stopPropagation();go()}}}
+
+function party(){const ids=Object.keys(S.owned).sort((a,b)=>CM[b].r-CM[a].r||a.localeCompare(b));let hp=0,atk=0;S.party.forEach(id=>{const s=stat(id);hp+=s.hp;atk+=s.atk});
+ V.innerHTML=`<div class="pad"><h2 class="D">パーティ編成</h2><div class="slots">${S.party.map((id,i)=>`<button class="slot ${i===selSlot?'sel':''}" data-p="${i}">${card(CM[id])}${i?'メンバー'+(i+1):'リーダー'}</button>`).join('')}</div>
+ <div class="pw"><span>総HP <b>${hp.toLocaleString()}</b></span><span>総攻撃力 <b>${atk.toLocaleString()}</b></span></div>
+ <p class="note" style="margin:0 0 10px">枠を選んでから、下のキャラをタップで入れ替え。リーダーはホームに立つよ。</p>
+ <div class="grid">${ids.map(id=>`<button data-c="${id}">${card(CM[id],{inp:S.party.includes(id)})}</button>`).join('')}</div></div>`;
+ V.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{selSlot=+b.dataset.p;party()});
+ V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const id=b.dataset.c,j=S.party.indexOf(id);if(j===selSlot){detail(id);return}if(j>=0)S.party[j]=S.party[selSlot];S.party[selSlot]=id;save();party()})}
+
+function book(){const L=CH.filter(c=>!fEl||c.el===fEl),n=CH.filter(c=>S.owned[c.id]).length;
+ V.innerHTML=`<div class="pad"><h2 class="D">図鑑<span class="cnt">${n} / ${CH.length}</span></h2><div class="chips"><button class="chip ${fEl?'':'on'}" data-e="">すべて</button>${Object.entries(EL).map(([k,v])=>`<button class="chip ${fEl===k?'on':''}" style="--c:${v.c}" data-e="${k}">${v.n}</button>`).join('')}</div>
+ <div class="grid">${L.map(c=>`<button data-d="${c.id}">${card(c,{lock:!S.owned[c.id]})}</button>`).join('')}</div></div>`;
+ V.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{fEl=b.dataset.e;book()});
+ V.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>S.owned[b.dataset.d]?detail(b.dataset.d):toast('まだ出会っていない。召喚で仲間にしよう'))}
+
+function detail(id){const c=CM[id],o=S.owned[id],s=stat(id);const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<div class="det">${card(c,{nolv:1})}<div class="ttl">${stars(c.r)}　${EL[c.el].n}属性　${c.title}</div><h3 class="D">${c.name}</h3>
+ <div class="kv"><div>レベル<b>${o.lv}${o.lv<50?`<small style="font-size:11px;color:var(--sub)"> /50</small>`:''}</b></div><div>HP<b>${s.hp.toLocaleString()}</b></div><div>攻撃力<b>${s.atk.toLocaleString()}</b></div></div>
+ <div class="bar" style="margin-bottom:4px"><i style="width:${o.lv>=50?100:o.exp/need(o.lv)*100}%"></i></div><p class="note" style="margin:0 0 10px">${o.lv>=50?'レベル最大':`次のレベルまで EXP ${need(o.lv)-o.exp}`}　限界突破 ${'◆'.repeat(o.lim)}${'◇'.repeat(5-o.lim)}</p>
+ <div class="skb"><b>スキル「${c.skn}」<span style="color:var(--sub);font-weight:500">　${SKN[c.sk]}</span></b>${skDesc(c)}</div><p>${c.desc}</p><p style="font-weight:800">「${c.line}」</p>
+ <div class="acts"><button class="btn" data-x>閉じる</button></div></div>`;
+ $('app').appendChild(ov);ov.querySelector('[data-x]').onclick=()=>ov.remove()}
+
+/* ---------- battle ---------- */
+function mkFoe(id,hp,atk,boss){const e=EM[id];return{id,name:e.name,el:e.el,img:e.img,hp:Math.round(hp),max:Math.round(hp),atk:Math.round(atk),boss}}
+function startBattle(ci,si){const ch=CHAP[ci],g=ci*5+si,hk=1000*1.17**g,ak=100*1.13**g,pick=()=>ch.foes[Math.random()*ch.foes.length|0];
+ const foes=si===4?[mkFoe(pick(),hk*.8,ak),mkFoe(ch.boss,hk*6,ak*1.5,true),mkFoe(pick(),hk*.8,ak)]:Array.from({length:si>=2?3:2},()=>mkFoe(pick(),hk,ak));
+ const al=S.party.map(id=>{const s=stat(id),c=CM[id];return{id,c,el:c.el,hp:s.hp,max:s.hp,atk:s.atk,ct:0,cm:CT[c.sk],dead:false}});
+ B={ci,si,g,foes,al,tgt:si===4?1:0,turn:0,up:0,upT:0,grT:0,stT:0,wkT:0,auto:!!(B&&B.auto),fast:!!(B&&B.fast),over:false,tm:0};
+ const w=document.createElement('div');w.className='bt';w.id='bt';w.style.backgroundImage=`url(${ch.bg})`;
+ w.innerHTML=`<div class="bh"><div class="nm D">${ch.name.split(' ')[1]} ${si===4?'BOSS':'ステージ'+(si+1)}<small id="bturn">ターン 0</small></div><button class="tg" id="bauto">AUTO</button><button class="tg" id="bfast">×2</button><button class="tg" id="bquit">撤退</button></div>
+ <div class="foes">${foes.map((f,i)=>`<button class="foe ${f.boss?'bs':''}" data-f="${i}"><img src="${f.img}" alt="${f.name}"><div class="fn">${EL[f.el].n}・${f.name}</div><div class="hp"><i></i></div></button>`).join('')}</div>
+ <div class="st2" id="bst"></div><div class="blog" id="blog">敵が現れた！ 敵をタップで狙いを変更</div>
+ <div class="als">${al.map((a,i)=>`<button class="al" data-a="${i}" style="--c:${EL[a.el].c}"><div class="pic"><img src="${a.c.img}" alt=""></div><div class="an">${a.c.name}</div><div class="hp"><i></i></div><div class="ct"><i></i></div></button>`).join('')}</div>`;
+ $('app').appendChild(w);
+ w.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=B.foes[+b.dataset.f];if(f.hp>0){B.tgt=+b.dataset.f;upd()}});
+ w.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>skill(B.al[+b.dataset.a]));
+ $('bauto').onclick=()=>{B.auto=!B.auto;upd()};$('bfast').onclick=()=>{B.fast=!B.fast;upd()};
+ $('bquit').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){endBattle();show('quest')}else{b.dataset.c=1;b.textContent='本当に？';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='撤退'}},2000)}};
+ upd();B.tm=setTimeout(tick,900)}
+const spd=()=>B.fast?500:1000;
+const rnd=()=>.9+Math.random()*.2;
+function tick(){if(!B||B.over)return;round();if(!B.over)B.tm=setTimeout(tick,spd())}
+function tgt(){let f=B.foes[B.tgt];if(!f||f.hp<=0){const i=B.foes.findIndex(x=>x.hp>0);if(i<0)return null;B.tgt=i;f=B.foes[i]}return f}
+function fx(el,txt,cls){if(!el)return;const d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;el.appendChild(d);setTimeout(()=>d.remove(),900)}
+function hit(f,d,el){const m=em(el,f.el);d=Math.max(1,Math.round(d*m));f.hp=Math.max(0,f.hp-d);const n=document.querySelector(`[data-f="${B.foes.indexOf(f)}"]`);if(n){n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}fx(n,d.toLocaleString(),m>1?'w':m<1?'r':'')}
+function heal(a,v){if(a.dead)return;v=Math.round(Math.min(v,a.max-a.hp));a.hp+=v;fx(document.querySelector(`[data-a="${B.al.indexOf(a)}"]`),'+'+v,'h')}
+const atkMul=()=>1+(B.upT>0?B.up:0);
+function round(){B.turn++;
+ for(const a of B.al){if(a.dead)continue;const f=tgt();if(!f)break;hit(f,a.atk*atkMul()*rnd(),a.el);a.ct=Math.min(a.ct+1,a.cm)}
+ if(B.auto)for(const a of B.al)if(!a.dead&&a.ct>=a.cm&&!B.over)skill(a);
+ upd();if(check())return;
+ setTimeout(()=>{if(!B||B.over)return;
+  if(B.stT>0){B.stT--;log('敵は動けない！')}
+  else for(const f of B.foes){if(f.hp<=0)continue;const live=B.al.filter(a=>!a.dead);if(!live.length)break;const a=live[Math.random()*live.length|0];
+   const d=Math.round(f.atk*em(f.el,a.el)*rnd()*(B.wkT>0?.7:1)*(B.grT>0?.5:1)*(f.boss&&B.turn%3===0?1.8:1));a.hp=Math.max(0,a.hp-d);if(!a.hp){a.dead=true;a.ct=0;log(a.c.name+'が倒れた…')}
+   const n=document.querySelector(`[data-a="${B.al.indexOf(a)}"]`);if(n){n.classList.remove('hurt');void n.offsetWidth;n.classList.add('hurt')}fx(n,'-'+d,'e')}
+  if(B.upT)B.upT--;if(B.grT)B.grT--;if(B.wkT)B.wkT--;upd();check()},spd()*.45)}
+function log(m){const l=$('blog');if(l)l.textContent=m}
+function skill(a){if(!B||B.over||a.dead||a.ct<a.cm)return;a.ct=0;const c=a.c,f=c.r-3,t=tgt();
+ const w=$('bt'),cu=document.createElement('div');cu.className='cut';cu.style.setProperty('--c',EL[c.el].c+'cc');cu.innerHTML=`<img src="${c.img}" alt=""><b class="D">${c.skn}<small>${c.name}・${SKN[c.sk]}</small></b>`;w.appendChild(cu);setTimeout(()=>cu.remove(),1100);
+ if(c.sk==='nuke'&&t)hit(t,a.atk*atkMul()*(3+.5*f),a.el);
+ if(c.sk==='aoe')B.foes.filter(x=>x.hp>0).forEach(x=>hit(x,a.atk*atkMul()*(1.6+.3*f),a.el));
+ if(c.sk==='heal')B.al.forEach(x=>heal(x,x.max*(.18+.04*f)));
+ if(c.sk==='buff'){B.up=Math.max(B.upT>0?B.up:0,.3+.1*f);B.upT=3}
+ if(c.sk==='shield')B.grT=3;
+ if(c.sk==='stop')B.stT=B.foes.some(x=>x.boss&&x.hp>0)?1:2;
+ if(c.sk==='weaken'){B.wkT=3;if(t)hit(t,a.atk*atkMul()*1.5,a.el)}
+ log(`${c.name}の「${c.skn}」！`);upd();check()}
+function upd(){if(!B||!$('bt'))return;$('bturn').textContent='ターン '+B.turn;$('bauto').classList.toggle('on',B.auto);$('bfast').classList.toggle('on',B.fast);
+ B.foes.forEach((f,i)=>{const n=document.querySelector(`[data-f="${i}"]`);n.querySelector('.hp i').style.width=f.hp/f.max*100+'%';n.classList.toggle('dead',f.hp<=0);n.classList.toggle('tgt',i===B.tgt&&f.hp>0&&B.foes.filter(x=>x.hp>0).length>1)});
+ B.al.forEach((a,i)=>{const n=document.querySelector(`[data-a="${i}"]`);n.querySelector('.hp i').style.width=a.hp/a.max*100+'%';n.querySelector('.ct i').style.width=a.ct/a.cm*100+'%';n.classList.toggle('dead',a.dead);n.classList.toggle('rdy',!a.dead&&a.ct>=a.cm)});
+ $('bst').innerHTML=[B.upT>0&&`<span style="color:#ff9b7a">攻撃UP ${B.upT}</span>`,B.grT>0&&`<span style="color:#7ac8ff">防御 ${B.grT}</span>`,B.wkT>0&&`<span style="color:#c99bff">敵弱体 ${B.wkT}</span>`,B.stT>0&&`<span>敵停止 ${B.stT}</span>`].filter(Boolean).join('')}
+function check(){if(B.over)return true;if(B.foes.every(f=>f.hp<=0)){finish(true);return true}if(B.al.every(a=>a.dead)){finish(false);return true}return false}
+function endBattle(){if(B){B.over=true;clearTimeout(B.tm)}const w=$('bt');if(w)w.remove()}
+function finish(win){B.over=true;clearTimeout(B.tm);const{ci,si,g}=B;let html;
+ if(win){const k=ci+'-'+si,first=!S.clear[k],gm=first?(si===4?750:300):30,xp=80+60*g;S.clear[k]=1;S.gems+=gm;
+  const ups=S.party.map(id=>{const o=S.owned[id],b=o.lv;if(o.lv<50){o.exp+=xp;while(o.lv<50&&o.exp>=need(o.lv)){o.exp-=need(o.lv);o.lv++}if(o.lv>=50)o.exp=0}return{id,b,a:o.lv}});save();gems();
+  const nx=si<4?[ci,si+1]:ci<3?[ci+1,0]:null;
+  html=`<div class="rs"><h2 class="D">勝利！</h2><div class="rw"><div>ジェム <b>+${gm}</b>${first?'（初回クリア）':''}</div><div>経験値 <b>+${xp}</b></div>
+  <div class="lu">${ups.map(u=>`<div>${card(CM[u.id],{nolv:1})}<span class="${u.a>u.b?'up':''}">Lv${u.a}${u.a>u.b?' UP!':''}</span></div>`).join('')}</div></div>
+  ${si===4&&first?`<p style="font-weight:800">${CHAP[ci].name.split(' ')[1]}を解放した！${ci<3?'次の章が開いた。':'すべての章をクリア！'}</p>`:''}
+  <div class="acts"><button class="btn" data-q>クエストへ</button><button class="btn" data-r>もう一度</button>${nx?`<button class="btn g" data-n>次へ</button>`:''}</div></div>`;
+  B.nx=nx}
+ else html=`<div class="rs lose"><h2 class="D">敗北…</h2><div class="rw" style="text-align:left"><div>強くなるヒント</div><div style="font-size:13px;color:var(--sub)">・敵に有利な属性のキャラを入れる（火→木→水→火、光⇔闇）<br>・前のステージを周回してレベルを上げる<br>・召喚で★5・★6の仲間を増やす<br>・ボスは3ターンごとに強い攻撃をしてくる。防御スキルを合わせよう</div></div><div class="acts"><button class="btn" data-q>クエストへ</button><button class="btn" data-p>編成する</button><button class="btn g" data-r>リトライ</button></div></div>`;
+ setTimeout(()=>{const w=$('bt');if(!w)return;const ov=document.createElement('div');ov.className='ov';ov.innerHTML=html;w.appendChild(ov);
+  const on=(s,f)=>{const b=ov.querySelector(s);if(b)b.onclick=f};
+  on('[data-q]',()=>{endBattle();show('quest')});on('[data-p]',()=>{endBattle();show('party')});
+  on('[data-r]',()=>{endBattle();startBattle(ci,si)});on('[data-n]',()=>{const n=B.nx;endBattle();startBattle(n[0],n[1])})},700)}
+
+if(S.day!==today()){const first=!S.day;S.day=today();if(!first){S.gems+=500;setTimeout(()=>toast('ログインボーナス：ジェム+500'),400)}save()}
+show('home');
+}
+</script></body></html>
