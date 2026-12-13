@@ -610,15 +610,16 @@ function drawLook(){bg();win(2,2,W-4,LH-4);tx('見た目をえらぶ',W/2,14,'#f
 function drawVs(){bg();win(6,20,W-12,LH-60);tx('たいせん',W/2,40,'#ffd36b',12,'center');
  tx('あいて',14,70,'#fff',9);btn(60,58,50,24,'PC',()=>vs.ai=1,true,vs.ai?'#d9453a':'#3a4cd8');btn(114,58,50,24,'対人',()=>vs.ai=0,true,!vs.ai?'#d9453a':'#3a4cd8');
  if(vs.ai){tx('強さ',14,108,'#fff',9);['かんたん','ふつう','つよい'].forEach((s,k)=>btn(50+k*38,96,36,24,s,()=>vs.diff=k,true,vs.diff==k?'#d9453a':'#3a4cd8'));
-  tx('あいてのタイプ',14,142,'#fff',9);REG.forEach((t,i)=>btn(4+(i%5)*35,150+(i/5|0)*18,33,16,t.nm,()=>vs.ot=t.id,true,vs.ot==t.id?'#d9453a':'#3a4cd8'));
+  tx('あいてのタイプ',14,142,'#fff',9);REG.forEach((t,i)=>btn(4+(i%5)*35,150+(i/5|0)*18,33,16,t.nm,()=>vs.ot=t.id,true,vs.ot==t.id?'#d9453a':'#3a4cd8'));{const n=REG.length;btn(4+(n%5)*35,150+(n/5|0)*18,173-(n%5)*35,16,'ランダム',()=>vs.ot='rnd',true,vs.ot=='rnd'?'#d9453a':'#c8870a')}
   [['boss','覇王ゼロ'],['mgk','メガナイト'],['cyb','サイバーサイコ'],['ice','フロスト'],['vol','イグニス']].forEach(([id,l],i)=>btn(4+i*35,226,33,22,l,()=>vs.ot=id,true,vs.ot==id?'#d9453a':'#7a2a5a'));tx('上：通常タイプ　下：ボス',14,256,'#aac',6);tx('PCは あなたの癖を学習して対策してくる',14,268,'#aac',6)}
  else tx('スマホを真ん中に置いて対面で遊ぶ',14,112,'#aac',7);
  btn(14,LH-82,W-28,30,'選手えらびへ',()=>selP1(),true,'#d9453a');btn(40,LH-44,W-80,24,'もどる',()=>scr='menu',true,'#555')}
 function selP1(){openSel(vs.ai?'あなたの選手':'P1 の選手',P1||{type:'spd',look:mkLook(0)},(t,l)=>{P1={type:t,look:l};if(vs.ai)goVs();else selP2()});CS.back='vsmenu'}
 function selP2(){openSel('P2 の選手',P2||{type:'pow',look:mkLook(3)},(t2,l2)=>{P2={type:t2,look:l2};goVs()},null,'hand2');CS.back=selP1;CS.flip=1}
-function goVs(){const a=specP(P1,vs.ai?'あなた':'P1');let b;
+function goVs(){const keep=vs.ot;if(vs.ai&&keep=='rnd')vs.ot=rndReg();const a=specP(P1,vs.ai?'あなた':'P1');let b;
  if(vs.ai){b=vs.ot=='boss'?mkSpec('pow','ゼロ',mkLook(0),scaleStats('pow',46),{boss:{hp:40,arm:.8,enr:1,z:1}}):vs.ot=='mgk'?mkSpec('mgk','メガナイト',mkLook(2),tinfo('mgk').st,{boss:{hp:55,arm:.8,enr:1}}):vs.ot=='cyb'?mkSpec('cyb','サイバーサイコ',mkLook(16),tinfo('cyb').st,{boss:{hp:50,arm:.82}}):vs.ot=='ice'?mkSpec('ice','フロスト',mkLook(9),tinfo('ice').st,{boss:{hp:40,arm:.88,pl:1}}):vs.ot=='vol'?mkSpec('vol','イグニス',mkLook(17),tinfo('vol').st,{boss:{hp:40,arm:.88,enr:1,pl:1}}):mkSpec(vs.ot,tinfo(vs.ot).nm,mkLook(5),tinfo(vs.ot).st)}else b=specP(P2,'P2');
- startFight(a,b,{ai:vs.ai,diff:vs.diff,tag:vs.ai&&vs.ot=='boss'?'覇王ゼロ':vs.ai&&vs.ot=='mgk'?'鉄球の騎士メガナイト':vs.ai&&vs.ot=='cyb'?'改造人間サイバーサイコ':vs.ai&&vs.ot=='ice'?'氷の女王フロスト':vs.ai&&vs.ot=='vol'?'炎の魔人イグニス':'',cb:()=>scr='vsmenu'})}
+ startFight(a,b,{ai:vs.ai,diff:vs.diff,tag:vs.ai&&vs.ot=='boss'?'覇王ゼロ':vs.ai&&vs.ot=='mgk'?'鉄球の騎士メガナイト':vs.ai&&vs.ot=='cyb'?'改造人間サイバーサイコ':vs.ai&&vs.ot=='ice'?'氷の女王フロスト':vs.ai&&vs.ot=='vol'?'炎の魔人イグニス':'',cb:()=>scr='vsmenu'});vs.ot=keep}
+function rndReg(){return REG[Math.floor(Math.random()*REG.length)].id}
 function drawResult(){bg();const r=RS,o=r.o,n=o.cvc?o.names:(o.ai?['あなた','PC']:['P1','P2']);win(6,24,W-12,LH-60);
  const w=r.winner,txt=(o.ai&&!o.cvc)?(w==0?'YOU WIN!':'YOU LOSE'):(w<0?'DRAW':n[w]+' の勝ち！');tx(txt,W/2,50,w==0?'#ffd36b':'#8aa0ff',18,'center');tx('ラウンド '+r.wins[0]+' - '+r.wins[1],W/2,72,'#fff',9,'center');
  const L=[['ヒット数','hits'],['ガード','guards'],['ジャストガード','parry'],['カウンター','ctr'],['最大コンボ','maxc'],['必殺技','sp'],['与ダメージ','dmg']];
@@ -684,8 +685,8 @@ function drawBracket(){bg();win(2,6,W-4,LH-12);tx('トーナメント',W/2,18,'#
 
 /* ---- CPU対戦(強さ比べ) ---- */
 let CV={a:'spd',b:'pow',da:1,db:1,act:0,n:30,res:null,run:null},CVS=1;
-function cvName(id){return id=='boss'?'覇王ゼロ':tinfo(id).nm}
-function cvSpec(id,side){
+function cvName(id){return id=='rnd'?'ランダム':id=='boss'?'覇王ゼロ':tinfo(id).nm}
+function cvSpec(id,side){if(id=='rnd')id=rndReg();
  if(id=='boss')return mkSpec('pow','ゼロ',mkLook(0),scaleStats('pow',46),{boss:{hp:40,arm:.8,enr:1,z:1}});
  if(id=='mgk')return mkSpec('mgk','メガナイト',mkLook(2),tinfo('mgk').st,{boss:{hp:55,arm:.8,enr:1}});
  if(id=='cyb')return mkSpec('cyb','サイバーサイコ',mkLook(16),tinfo('cyb').st,{boss:{hp:50,arm:.82}});
@@ -695,7 +696,7 @@ function cvSpec(id,side){
 function drawCvc(){bg();win(4,6,W-8,LH-12);tx('CPU対戦（強さ比べ）',W/2,18,'#ffd36b',9,'center');
  const ak=CV.act?'b':'a';
  [['a','A'],['b','B']].forEach(([k,l],i)=>btn(8+i*86,26,80,20,l+'：'+cvName(CV[k]),()=>CV.act=i,true,CV.act==i?(i?'#3a74f0':'#e8453a'):'#444'));
- REG.forEach((t,i)=>btn(4+(i%5)*35,52+(i/5|0)*17,33,15,t.nm,()=>{CV[ak]=t.id},true,CV[ak]==t.id?'#d9453a':'#3a4cd8'));
+ REG.forEach((t,i)=>btn(4+(i%5)*35,52+(i/5|0)*17,33,15,t.nm,()=>{CV[ak]=t.id},true,CV[ak]==t.id?'#d9453a':'#3a4cd8'));{const n=REG.length;btn(4+(n%5)*35,52+(n/5|0)*17,173-(n%5)*35,15,'ランダム',()=>{CV[ak]='rnd'},true,CV[ak]=='rnd'?'#d9453a':'#c8870a')}
  [['boss','覇王ゼロ'],['mgk','メガナイト'],['cyb','サイバーサイコ'],['ice','フロスト'],['vol','イグニス']].forEach(([id,l],i)=>btn(4+i*35,124,33,15,l,()=>{CV[ak]=id},true,CV[ak]==id?'#d9453a':'#7a2a5a'));
  const lv=['かんたん','ふつう','つよい'];
  [['da','Aの強さ',146,'#e8453a'],['db','Bの強さ',166,'#3a74f0']].forEach(([k,l,y,c])=>{tx(l,8,y+9,'#fff',7.5);lv.forEach((s,j)=>btn(58+j*40,y,38,17,s,()=>CV[k]=j,true,CV[k]==j?c:'#444'))});
@@ -707,9 +708,9 @@ function drawCvc(){bg();win(4,6,W-8,LH-12);tx('CPU対戦（強さ比べ）',W/2,
   R(8,270,164,9,'#000');R(9,271,Math.round(162*pa),7,'#e8453a');R(9+162-Math.round(162*pb),271,Math.round(162*pb),7,'#3a74f0');
   tx('A '+r.w[0]+'勝 ('+Math.round(pa*100)+'%)',8,288,'#f88',7);tx('B '+r.w[1]+'勝 ('+Math.round(pb*100)+'%)',92,288,'#8af',7);if(r.d)tx('引き分け '+r.d,W/2,300,'#aac',6.5,'center');
   tx('1戦の平均 与ダメ '+Math.round(r.dm[0])+' / '+Math.round(r.dm[1]),8,312,'#cde',6.5);tx('必殺 '+r.sp[0].toFixed(1)+' / '+r.sp[1].toFixed(1)+'  JG '+r.pj[0].toFixed(1)+' / '+r.pj[1].toFixed(1),8,323,'#cde',6.5)}
- else tx('AとBのタイプ・強さを選んで「連続対戦」で勝率を集計',8,254,'#aac',6.5);
+ else tx('AとBのタイプ・強さを選んで「連続対戦」で勝率を集計',8,254,'#aac',6.5);if(CV.a=='rnd'||CV.b=='rnd')tx('ランダムは毎試合ちがう通常タイプになります',8,LH-52,'#fd3',6.5);
  btn(40,LH-40,W-80,24,'もどる',()=>scr='menu',true,'#555')}
-function cvWatch(){CVS=1;startFight(cvSpec(CV.a,0),cvSpec(CV.b,1),{ai:1,cvc:1,diffs:[CV.da,CV.db],names:[cvName(CV.a)+'(A)',cvName(CV.b)+'(B)'],cb:()=>scr='cvc'})}
+function cvWatch(){CVS=1;const sa=cvSpec(CV.a,0),sb=cvSpec(CV.b,1);startFight(sa,sb,{ai:1,cvc:1,diffs:[CV.da,CV.db],names:[(sa.name=='ゼロ'?'覇王ゼロ':sa.name)+'(A)',(sb.name=='ゼロ'?'覇王ゼロ':sb.name)+'(B)'],cb:()=>scr='cvc'})}
 function cvStart(){CV.run={i:0,n:CV.n,w:[0,0],d:0,dm:[0,0],sp:[0,0],pj:[0,0],hit:[0,0],sw:0,last:null,upd:0,started:0};CV.res=null;SND.mute(true);scr='cvrun'}
 function cvNext(){const R=CV.run,sw=R.i%2,sa=cvSpec(CV.a,0),sb=cvSpec(CV.b,1);R.sw=sw;R.last=null;R.upd=0;
  FE.start({a:sw?sb:sa,b:sw?sa:sb,ai:1,cvc:1,fast:1,diffs:sw?[CV.db,CV.da]:[CV.da,CV.db],split:false},r=>{R.last=r})}
