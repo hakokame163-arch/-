@@ -581,6 +581,15 @@
    "description": "世界を一極で支配しようとする機械仕掛けの巨神。",
    "image": "img/en/b4.png",
    "appearance_prompt": "A towering mechanical titan of hegemony, gleaming golden machine body with a globe-shaped glowing core in its chest, radiating harsh blinding light."
+  },
+  {
+   "id": "b5",
+   "name": "八岐大蛇 ヤマタノオロチ",
+   "element": "dark",
+   "element_ja": "闇",
+   "description": "共通テストの全範囲を八つの首で守る大蛇。満点の者にしか倒せない。",
+   "image": "img/en/b5.png",
+   "appearance_prompt": ""
   }
  ],
  "backgrounds": [
