@@ -23,7 +23,7 @@ const rnd=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
 
 /* ===== スキル定義 ===== */
 const SK=[
- {id:'world',name:'ザ・ワールド',sub:'時を止める',cd:16,col:'#ffd23f'},
+ {id:'world',name:'ザ・ワールド',sub:'ボールを0.2秒止める',cd:16,col:'#ffd23f'},
  {id:'clone',name:'分身ボール',sub:'次の一打で3つに',cd:10,col:'#4dff9a'},
  {id:'curve',name:'急カーブ',sub:'次の一打が曲がる',cd:7,col:'#ff7a3d'},
 ];
@@ -46,7 +46,7 @@ function resetRound(loser){
  sides[0].x=sides[0].tx=CX;sides[0].y=sides[0].ty=TB-70;
  sides[1].x=sides[1].tx=CX;sides[1].y=sides[1].ty=TT+70;sides[1].ax=CX;sides[1].ay=TT+70;
  for(const s of sides){s.vx=s.vy=0}
- world.side=-1;world.t=0;cpuTarget=null;
+ world.side=-1;world.t=0;cpuTarget=null;for(const s of sides)s.used=false;
 }
 function startGame(d){vs2=d===3;diff=vs2?1:d;sides[1].human=vs2;score=[0,0];mode='play';winner=-1;
  for(const s of sides){s.cd=[8,4,3];s.armed=-1}
@@ -59,23 +59,22 @@ function poof(p){if(p.dead)return;p.dead=true;burst(p.x,p.y,'#9dffc9',12,200);ad
 
 /* ===== スキル発動 ===== */
 function activate(i,k){
- const s=sides[i];if(mode!=='play'||s.cd[k]>0)return;
- if(world.side===1-i&&world.t>0)return;           // 止まった時の中では動けない
+ const s=sides[i];if(mode!=='play'||s.cd[k]>0||s.used)return;   // スキルは1ラリー1回まで
  if(k===0){
   if(world.t>0)return;
-  world={side:i,t:3,T:3};s.cd[0]=SK[0].cd;
-  addText('ザ・ワールド！',CX,CY-40,'#ffd23f',1.4,30);addText(i?(vs2?'2Pが時を止めた':'CPUが時を止めた'):(vs2?'1Pが時を止めた':'時よ止まれ'),CX,CY,'#fff',1.4,16);
-  snd(120,.9,'sawtooth',.1,.3);snd(1800,.5,'sine',.05,.2);shake=.3;
+  world={side:i,t:.2,T:.2};s.cd[0]=SK[0].cd;s.used=true;
+  addText('ザ・ワールド！',CX,CY-40,'#ffd23f',1.0,30);
+  snd(120,.4,'sawtooth',.1,.3);snd(1800,.3,'sine',.05,.2);shake=.15;
  }else{
   if(s.armed>=0)return;
-  s.armed=k;s.cd[k]=SK[k].cd;
+  s.armed=k;s.cd[k]=SK[k].cd;s.used=true;
   addText(SK[k].name+'！',s.x,s.y+(i?50:-50),SK[k].col,1.0,20);snd(k===1?660:520,.15,'square',.07,1.6);
  }
 }
 function applyCurve(p,i){
  const gx=CX+(rnd()-.5)*70,gy=i===0?TT-30:TB+30;
  const sp=Math.max(hyp(p.vx,p.vy),760),base=Math.atan2(gy-p.y,gx-p.x),want=p.x<CX?1:-1;
- let a=base+0.95;if(Math.sign(Math.cos(a))!==want)a=base-0.95;
+ let a=base+1.3;if(Math.sign(Math.cos(a))!==want)a=base-1.3;
  p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;p.curve={t:1.7,side:i,gx,gy};
  addText('急カーブ!!',p.x,p.y+(i?40:-40),'#ff7a3d',.8,20);snd(300,.3,'sawtooth',.07,3);
 }
@@ -165,7 +164,7 @@ function stepPuck(p,dt){
   const c=p.curve;c.t-=dt;
   const sp=hyp(p.vx,p.vy),cur=Math.atan2(p.vy,p.vx),want=Math.atan2(c.gy-p.y,c.gx-p.x);
   let da=want-cur;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
-  const r=cl(da,-2.4*dt,2.4*dt),a=cur+r,ns=Math.max(sp,620);
+  const r=cl(da,-4.2*dt,4.2*dt),a=cur+r,ns=Math.max(sp,620);
   p.vx=Math.cos(a)*ns;p.vy=Math.sin(a)*ns;
   if(c.t<=0||(c.side===0?p.y<TT+40:p.y>TB-40))p.curve=null;
  }
@@ -232,8 +231,8 @@ function step(dt){
   return}
  if(mode!=='play')return;
  const wa=world.t>0;
- if(wa){world.t-=dt;if(world.t<=0){addText('そして時は動き出す',CX,CY,'#fff',1.2,18);snd(300,.4,'sine',.07,.5)}}
- const frozen=i=>wa&&world.side===1-i;
+ if(wa){world.t-=dt;if(world.t<=0)snd(300,.2,'sine',.06,.5)}
+ const frozen=i=>false; // ザ・ワールドはボールだけを止める
  // プレイヤー
  for(const P of sides){
   if(frozen(P.i)){P.vx=P.vy=0;continue}
@@ -245,7 +244,7 @@ function step(dt){
  for(const p of pucks){
   if(p.dead)continue;
   if(!wa)stepPuck(p,dt);
-  for(const s of sides){if(wa&&s.i!==world.side)continue;collide(p,s,wa)}
+  for(const s of sides)collide(p,s,wa)
   if(!p.real&&!wa){p.life-=dt;if(p.life<=0)poof(p)}
   if(!wa){p.trail.push(p.x,p.y);if(p.trail.length>24)p.trail.splice(0,2)}
  }
@@ -291,13 +290,13 @@ function drawMallet(s){
  g.fillStyle=c;g.beginPath();g.arc(s.x,s.y,10,0,7);g.fill();
  g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(s.x-4,s.y-4,4,0,7);g.fill();
 }
-function drawButton(b,s,k,rot){const ready=s.cd[k]<=0,sk=SK[k];
+function drawButton(b,s,k,rot){const ready=s.cd[k]<=0&&!s.used,sk=SK[k];
  g.save();if(rot){g.translate(b.x+b.w/2,b.y+b.h/2);g.rotate(Math.PI);g.translate(-b.x-b.w/2,-b.y-b.h/2)}
  rr(b.x,b.y,b.w,b.h,14);g.fillStyle=ready?'#1c2448':'#11152a';g.fill();
  const f=1-s.cd[k]/sk.cd;g.save();rr(b.x,b.y,b.w,b.h,14);g.clip();g.fillStyle=sk.col;g.globalAlpha=ready?.28:.18;g.fillRect(b.x,b.y+b.h*(1-f),b.w,b.h*f);g.restore();g.globalAlpha=1;
  g.lineWidth=ready?3:1.5;g.strokeStyle=ready?sk.col:'rgba(255,255,255,.25)';if(ready){g.shadowColor=sk.col;g.shadowBlur=10+Math.sin(time*6)*5}rr(b.x,b.y,b.w,b.h,14);g.stroke();g.shadowBlur=0;
  txt(sk.name,b.x+b.w/2,b.y+28,sk.name.length>5?14:17,ready?sk.col:'#7a809a');
- txt(s.armed===k?'準備OK!':ready?sk.sub:Math.ceil(s.cd[k])+'秒',b.x+b.w/2,b.y+56,s.armed===k?14:11,s.armed===k?'#fff':ready?'#dfe6ff':'#7a809a');
+ txt(s.armed===k?'準備OK!':s.used?'このラリーは使用済':ready?sk.sub:Math.ceil(s.cd[k])+'秒',b.x+b.w/2,b.y+56,s.armed===k?14:11,s.armed===k?'#fff':ready?'#dfe6ff':'#7a809a');
  txt(rot?['Z','X','C'][k]:['1','2','3'][k],b.x+12,b.y+12,10,'rgba(255,255,255,.4)','center',false);
  g.restore()}
 function drawHUD(){
@@ -306,7 +305,7 @@ function drawHUD(){
   txt('CPU',22,50,16,'#ff4fb4','left');txt(['やさしい','ふつう','つよい'][diff],22,76,11,'#aab4d6','left',false);
   for(let k=0;k<3;k++){const x=96+k*34,y=56,s=sides[1],r=13;
    g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(x,y,r,0,7);g.fill();
-   const f=1-s.cd[k]/SK[k].cd;g.fillStyle=SK[k].col;g.globalAlpha=s.cd[k]>0?.5:1;g.beginPath();g.moveTo(x,y);g.arc(x,y,r,-Math.PI/2,-Math.PI/2+f*Math.PI*2);g.fill();g.globalAlpha=1;
+   const f=1-s.cd[k]/SK[k].cd;g.fillStyle=SK[k].col;g.globalAlpha=s.cd[k]>0||s.used?.35:1;g.beginPath();g.moveTo(x,y);g.arc(x,y,r,-Math.PI/2,-Math.PI/2+f*Math.PI*2);g.fill();g.globalAlpha=1;
    if(s.armed===k){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,r+3,0,7);g.stroke()}
    txt(['W','分','C'][k],x,y+1,12,'#000','center',false)}
  }
@@ -323,17 +322,15 @@ function render(){
  if(mode==='title'){drawTitle();return}
  for(const p of pucks)if(!p.dead)drawPuck(p);
  const wa=world.t>0&&mode==='play';
- for(const s of sides)if(!(wa&&s.i===world.side))drawMallet(s);
+ for(const s of sides)drawMallet(s);
  if(wa){
   // 時間停止：画面をモノクロに
   g.save();g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(TL-8,TT-8,TR-TL+16,TB-TT+16);
   g.globalCompositeOperation='multiply';g.fillStyle=world.side===0?'#b8c8ff':'#ffb8d8';g.fillRect(TL-8,TT-8,TR-TL+16,TB-TT+16);g.restore();
   const el=world.T-world.t;
-  if(el<.7){const s=sides[world.side],r=el/.7*900;g.save();rr(TL-6,TT-6,TR-TL+12,TB-TT+12,22);g.clip();g.globalCompositeOperation='difference';g.fillStyle='#fff';g.beginPath();g.arc(s.x,s.y,r,0,7);if(r>120)g.arc(s.x,s.y,r-120,0,7,true);g.fill();g.restore()}
-  drawMallet(sides[world.side]);
-  txt(Math.ceil(world.t)+'',CX,world.side===0?CY-110:CY+110,64,'rgba(255,210,63,.35)','center',false);
-  // 時計の針
-  const s=sides[world.side];g.strokeStyle='rgba(255,210,63,.8)';g.lineWidth=2;g.beginPath();g.arc(s.x,s.y,MR+10,-Math.PI/2,-Math.PI/2+(world.t/world.T)*Math.PI*2);g.stroke();
+  {const s=sides[world.side],r=el/world.T*900;g.save();rr(TL-6,TT-6,TR-TL+12,TB-TT+12,22);g.clip();g.globalCompositeOperation='difference';g.fillStyle='#fff';g.beginPath();g.arc(s.x,s.y,r,0,7);if(r>120)g.arc(s.x,s.y,r-120,0,7,true);g.fill();g.restore()}
+  for(const s of sides)drawMallet(s);
+  for(const p of pucks)if(!p.dead){g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.arc(p.x,p.y,PR+6,0,7);g.stroke()}
  }
  for(const q of parts){g.globalAlpha=Math.min(1,q.life*2);g.fillStyle=q.c;g.fillRect(q.x-2,q.y-2,4,4)}g.globalAlpha=1;
  for(const t of texts){g.globalAlpha=Math.min(1,t.life/t.L*3);txt(t.s,t.x,t.y,t.size,t.c)}g.globalAlpha=1;
@@ -352,9 +349,9 @@ function render(){
 function drawTitle(){
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,W,H);
  txt('スキル',CX,120,40,'#ffd23f');txt('ホッケー',CX,170,52,'#33e0ff');
- const lines=[['ザ・ワールド','時を止める。止まった間に打つと…','#ffd23f'],['分身ボール','次の一打でボールが3つに分裂','#4dff9a'],['急カーブ','次の一打がゴールへ鋭く曲がる','#ff7a3d']];
+ const lines=[['ザ・ワールド','ボールだけを0.2秒止める','#ffd23f'],['分身ボール','次の一打でボールが3つに分裂','#4dff9a'],['急カーブ','次の一打がゴールへ鋭く曲がる','#ff7a3d']];
  lines.forEach((l,k)=>{txt(l[0],CX,232+k*42,17,l[2]);txt(l[1],CX,251+k*42,11,'#dfe6ff','center',false)});
- txt('先に'+WIN+'点で勝ち / ドラッグでマレット操作',CX,370,12,'#aab4d6','center',false);
+ txt('スキルは1ラリーに1回まで / 先に'+WIN+'点で勝ち',CX,370,12,'#aab4d6','center',false);
  txt('CPUと対戦',CX,420,14,'#dfe6ff');
  ['やさしい','ふつう','つよい','2人で対戦'].forEach((n,k)=>{const b=diffBtn(k);const by=b.y;rr(b.x,by,b.w,b.h,14);g.fillStyle=k===3?'#3a2a10':'#1c2448';g.fill();g.strokeStyle=['#4dff9a','#33e0ff','#ff4fb4','#ffd23f'][k];g.lineWidth=3;g.stroke();txt(n,CX,by+b.h/2,22,'#fff')});
  txt('2人対戦：1台を向かい合って持ち、上下で操作',CX,710,11,'#aab4d6','center',false);
