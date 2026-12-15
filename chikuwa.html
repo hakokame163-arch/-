@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ちくわタワー</title>
-<meta name="claude:search" content="長さも重さもバラバラな練り物を、重心を見ながら一本ずつ積み上げるワンボタンのバランスゲーム。真ん中にぴったり落とすと竹串が刺さって固定され、重心が外れるとそこから上がまとめて崩れる。ちくわぶやチーズちくわが混ざる、ゆるいクソゲー。">
+<meta name="claude:search" content="長さも重さもバラバラな練り物を、重心を見ながら一本ずつ積み上げるワンボタンのバランスゲーム。真ん中にぴったり落とすと竹串が刺さって固定され、重心が外れるとそこから上がまとめて崩れる。左端の穴を3本揃えるときゅうりが降ってきて縦に貫通し、列ごと固定される。ちくわぶやチーズちくわが混ざる、ゆるいクソゲー。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,8 @@ small{opacity:.75;font-size:13px}
       <li>タップで練り物を<b>落とす</b>。切れたりはしない</li>
       <li>重心がはみ出すと、<b>そこから上が全部崩れる</b></li>
       <li>真ん中にぴったり落とすと<b>竹串</b>が刺さって固定</li>
+      <li>左端の<b>穴</b>を下と揃えると、穴から誰かがのぞく</li>
+      <li>穴が3本揃うと<b>きゅうり</b>が降ってきて貫通。まとめて固定＆🍥+1</li>
       <li>海に落とすか崩すと🍥が減る。3回でおしまい</li>
     </ul>
     <button id="go">積みはじめる</button>
@@ -88,6 +90,7 @@ const SAY={
   ok:['よし','のった','まあまあ','ちくわだね','いい穴','セーフ'],
   edge:['ギリギリ','端っこ好きだね','傾いてない？','おでん屋がざわつく'],
   pin:['竹串ぶっ刺し！','串でとめた','職人の串','微動だにしない'],
+  hole:['穴がそろった','誰かのぞいてる','穴と穴が見つめ合う','のぞかないで'],
   miss:['海に落ちた','カモメが持っていった','魚のエサになった','ちくわが旅立った'],
   fall:['崩れた！','雪崩ちくわ','練り物大崩壊','ああ…'],
   wobble:['グラグラしてる','やばい揺れ','息を止めて'],
@@ -97,7 +100,7 @@ const RANK=[[0,'ちくわの穴'],[5,'見習い積み師'],[10,'屋台の手伝�
 const SKY=[[0,'#7fd3ff','#c9f0ff'],[10,'#ff9a5a','#ffd58a'],[20,'#3b2a6b','#9b5aa8'],[32,'#0b0b2a','#24245a'],[50,'#2b0f30','#ff4fa0']];
 const pick=a=>a[Math.random()*a.length|0];
 
-let stack,cur,bits,cam,camT,lives,peak,risk,state='title',shake=0,mode=0,msgTimer=0,flash=0,warned=false,stars=[];
+let cuke=null,stack,cur,bits,cam,camT,lives,peak,risk,state='title',shake=0,mode=0,msgTimer=0,flash=0,warned=false,stars=[];
 for(let i=0;i<60;i++)stars.push([Math.random()*W,Math.random()*H*3,Math.random()*1.5+.5]);
 
 function say(s,col){const m=$('msg');m.textContent=s;m.style.color=col||'#fff';m.style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.style.opacity=0,1000)}
@@ -105,7 +108,7 @@ function hud(){$('score').innerHTML=(stack.length-1)+'<small>段</small>';$('lif
 
 function reset(){
   stack=[{x:W/2-90,w:180,y:BASE_Y,t:'plate'}];
-  bits=[];cam=0;camT=0;lives=3;peak=0;risk=0;warned=false;
+  bits=[];cuke=null;cam=0;camT=0;lives=3;peak=0;risk=0;warned=false;
   hud();spawn();
 }
 function topY(){return stack[stack.length-1].y}
@@ -147,12 +150,20 @@ function land(){
     say(pick(SAY.miss),'#9fe0ff');beep(200,.25,'triangle');lose();return;
   }
   const piece={x:c.x,w:c.w,y:c.y,t:c.t,seed:c.seed,sq:1};
-  const off=Math.abs((c.x+c.w/2)-(top.x+top.w/2));
-  if(off<6&&top.t!=='plate'){piece.x=top.x+top.w/2-c.w/2;piece.pin=1;flash=1;beep(880,.15,'triangle',.08);say(pick(SAY.pin),'#ffe14d')}
+  const real=top.t!=='plate';
+  if(real&&Math.abs(c.x-top.x)<8){piece.x=top.x;piece.hole=1}
+  const off=Math.abs((piece.x+c.w/2)-(top.x+top.w/2));
+  if(off<6&&real){if(!piece.hole)piece.x=top.x+top.w/2-c.w/2;piece.pin=1;flash=1;beep(880,.15,'triangle',.08);say(pick(SAY.pin),'#ffe14d')}
+  else if(piece.hole){beep(990,.1,'sine',.07);say(pick(SAY.hole),'#b9ff8a')}
   stack.push(piece);shake=3;
+  if(piece.hole&&!cuke){
+    // 穴の列：上から、まだきゅうりが入っていない穴揃いを数える
+    let b=stack.length-1;while(stack[b].hole&&!stack[b].cuke&&stack[b-1].t!=='plate')b--;
+    if(stack.length-1-b>=2){cuke={x:piece.x+6,y:piece.y-H,from:b,to:stack.length-1};setTimeout(()=>state==='play'&&say('きゅうりが降ってくる！','#b9ff8a'),300)}
+  }
   const f=check();
   if(f){collapse(f.i,f.dir);return}
-  if(!piece.pin){beep(330+stack.length*8,.06);say(risk>.7?pick(SAY.edge):pick(SAY.ok))}
+  if(!piece.pin&&!piece.hole){beep(330+stack.length*8,.06);say(risk>.7?pick(SAY.edge):pick(SAY.ok))}
   if(risk>.8&&!warned){warned=true;setTimeout(()=>state==='play'&&say(pick(SAY.wobble),'#ff8a7a'),700)}
   if(risk<.5)warned=false;
   peak=Math.max(peak,stack.length-1);hud();
@@ -255,7 +266,31 @@ function loop(t){
     s.ox=wob*i*1.4;
     neri(s.x+s.ox,s.y,s.w,s.t,s.seed,s.sq);
   });
-  stack.forEach((s,i)=>{if(s.pin){const d=stack[i-1];skewer(s.x+s.w/2+(s.ox+d.ox)/2,s.y)}});
+  stack.forEach((s,i)=>{if(s.pin&&!s.cuke){const d=stack[i-1];skewer(s.x+s.w/2+(s.ox+d.ox)/2,s.y)}});
+  // 穴揃いのガイド線と、のぞく目
+  const tp=stack[stack.length-1];
+  if(state==='play'&&tp.t!=='plate'&&cur&&!cur.fall){cx.strokeStyle='#ffffffaa';cx.setLineDash([4,5]);cx.lineWidth=2;cx.beginPath();cx.moveTo(tp.x+6+tp.ox,tp.y);cx.lineTo(tp.x+6+tp.ox,cur.y+TH);cx.stroke();cx.setLineDash([])}
+  stack.forEach(s=>{
+    if(s.cuke){cx.fillStyle='#3f9a2f';cx.fillRect(s.x+s.ox+2,s.y-2,8,TH+4);cx.fillStyle='#bff08a';cx.beginPath();cx.ellipse(s.x+s.ox+6,s.y+TH/2+1,3,6,0,0,7);cx.fill()}
+    else if(s.hole){const bl=(t/1000+s.seed)%3<.15;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(s.x+s.ox+6,s.y+TH/2+1,2.8,bl?.6:5,0,0,7);cx.fill();if(!bl){cx.fillStyle='#000';cx.beginPath();cx.arc(s.x+s.ox+6+Math.sin(t/700+s.seed),s.y+TH/2+2,1.6,0,7);cx.fill()}}
+  });
+  // 降ってくるきゅうり
+  if(cuke){
+    if(!stack[cuke.to]){cuke=null}
+    else{
+      const dst=stack[cuke.from].y+TH,len=dst-stack[cuke.to].y+20;
+      cuke.y+=16*dt;const yy=Math.min(cuke.y,dst-len);
+      cx.fillStyle='#3f9a2f';cx.beginPath();cx.roundRect(cuke.x-6,yy,12,len,6);cx.fill();
+      cx.fillStyle='#2b6b20';for(let k=6;k<len;k+=12){cx.fillRect(cuke.x-3,yy+k,2,4);cx.fillRect(cuke.x+2,yy+k+6,2,4)}
+      cx.fillStyle='#f2d23a';cx.beginPath();cx.arc(cuke.x,yy+2,4,0,7);cx.fill();
+      if(cuke.y>=dst-len){
+        for(let j=cuke.from;j<=cuke.to;j++){stack[j].cuke=1;if(j>cuke.from)stack[j].pin=1}
+        lives=Math.min(3,lives+1);hud();check();
+        say('きゅうりが縦に貫通した！ 🍥+1','#b9ff8a');flash=1;shake=6;beep(523,.1,'triangle',.08);setTimeout(()=>beep(784,.2,'triangle',.08),110);
+        cuke=null;
+      }
+    }
+  }
   // 落とす前の練り物
   if(state==='play'&&cur){
     const c=cur;
