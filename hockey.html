@@ -14,7 +14,7 @@ const TL=14,TR=346,TT=102,TB=658;         // テーブル範囲
 const CX=(TL+TR)/2,CY=(TT+TB)/2;
 const GW=116,G0=CX-GW/2,G1=CX+GW/2;      // ゴール幅
 const PR=13,MR=24;                       // パック・マレット半径
-const MAXV=1700,WIN=7;
+const MAXV=1000,WIN=7;
 let scale=1,ox=0,oy=0,dpr=1;
 function resize(){dpr=Math.min(devicePixelRatio||1,3);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;
  scale=Math.min(innerWidth/W,innerHeight/H);ox=(innerWidth-W*scale)/2;oy=(innerHeight-H*scale)/2}
@@ -74,13 +74,13 @@ function activate(i,k){
 }
 function applyCurve(p,i){
  const gx=CX+(rnd()-.5)*70,gy=i===0?TT-30:TB+30;
- const sp=Math.max(hyp(p.vx,p.vy),1150),base=Math.atan2(gy-p.y,gx-p.x),want=p.x<CX?1:-1;
+ const sp=Math.max(hyp(p.vx,p.vy),760),base=Math.atan2(gy-p.y,gx-p.x),want=p.x<CX?1:-1;
  let a=base+0.95;if(Math.sign(Math.cos(a))!==want)a=base-0.95;
- p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;p.curve={t:1.2,side:i,gx,gy};
+ p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;p.curve={t:1.7,side:i,gx,gy};
  addText('急カーブ!!',p.x,p.y+(i?40:-40),'#ff7a3d',.8,20);snd(300,.3,'sawtooth',.07,3);
 }
 function applyClone(p,i){
- let sp=Math.max(hyp(p.vx,p.vy),750),base=Math.atan2(p.vy,p.vx);
+ let sp=Math.max(hyp(p.vx,p.vy),520),base=Math.atan2(p.vy,p.vx);
  if(hyp(p.vx,p.vy)<50)base=i===0?-Math.PI/2:Math.PI/2;
  const list=[p];p.vx=Math.cos(base)*sp;p.vy=Math.sin(base)*sp;
  for(const d of[-0.38,0.38]){const q=mkPuck(p.x,p.y,Math.cos(base+d)*sp,Math.sin(base+d)*sp);pucks.push(q);list.push(q)}
@@ -146,7 +146,7 @@ function collide(p,s,frozenPuck){
  else{p.x=s.x+nx*min;p.y=s.y+ny*min}
  const rvx=p.vx-s.vx,rvy=p.vy-s.vy,vn=rvx*nx+rvy*ny;
  if(vn<0){
-  p.vx-=1.88*vn*nx;p.vy-=1.88*vn*ny;
+  p.vx-=1.75*vn*nx;p.vy-=1.75*vn*ny;
   const sp=hyp(p.vx,p.vy);if(sp>MAXV){p.vx*=MAXV/sp;p.vy*=MAXV/sp}
   const power=Math.min(1,-vn/1200);
   snd(180+power*500,.05,'square',.05+power*.05);
@@ -165,14 +165,14 @@ function stepPuck(p,dt){
   const c=p.curve;c.t-=dt;
   const sp=hyp(p.vx,p.vy),cur=Math.atan2(p.vy,p.vx),want=Math.atan2(c.gy-p.y,c.gx-p.x);
   let da=want-cur;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
-  const r=cl(da,-3.4*dt,3.4*dt),a=cur+r,ns=Math.max(sp,900);
+  const r=cl(da,-2.4*dt,2.4*dt),a=cur+r,ns=Math.max(sp,620);
   p.vx=Math.cos(a)*ns;p.vy=Math.sin(a)*ns;
   if(c.t<=0||(c.side===0?p.y<TT+40:p.y>TB-40))p.curve=null;
  }
  p.x+=p.vx*dt;p.y+=p.vy*dt;
- const f=Math.pow(0.82,dt);p.vx*=f;p.vy*=f;
- if(p.x<TL+PR){p.x=TL+PR;p.vx=Math.abs(p.vx)*.92;wallHit(p)}
- if(p.x>TR-PR){p.x=TR-PR;p.vx=-Math.abs(p.vx)*.92;wallHit(p)}
+ const f=Math.pow(0.7,dt);p.vx*=f;p.vy*=f;
+ if(p.x<TL+PR){p.x=TL+PR;p.vx=Math.abs(p.vx)*.88;wallHit(p)}
+ if(p.x>TR-PR){p.x=TR-PR;p.vx=-Math.abs(p.vx)*.88;wallHit(p)}
  const inGoal=p.x>G0&&p.x<G1;
  if(p.y<TT+PR){
   if(!inGoal&&p.y>TT-PR){p.y=TT+PR;p.vy=Math.abs(p.vy)*.92;wallHit(p)}
@@ -197,7 +197,7 @@ let lastScorer=0,overAt=0;
 
 /* ===== CPU ===== */
 function cpu(dt){
- const s=sides[1],d=[{sp:780,re:5,sk:.35},{sp:1150,re:9,sk:.7},{sp:1600,re:16,sk:1.3}][diff];
+ const s=sides[1],d=[{sp:560,re:4,sk:.35},{sp:820,re:7,sk:.7},{sp:1120,re:12,sk:1.3}][diff];
  const live=pucks.filter(p=>!p.dead);if(!live.length)return;
  if(!cpuTarget||cpuTarget.dead||!live.includes(cpuTarget))cpuTarget=live[Math.floor(rnd()*live.length)];
  const p=cpuTarget,real=live.find(q=>q.real)||p;
@@ -210,13 +210,13 @@ function cpu(dt){
    if(rel<-(PR+MR)*0.6&&hyp(s.x-(p.x-dgx*(PR+MR)),s.y-(p.y-dgy*(PR+MR)))<26){tx=p.x+dgx*40;ty=p.y+dgy*40;sp*=1.25}
    else{tx=p.x-dgx*(PR+MR+6);ty=p.y-dgy*(PR+MR+6)}
   }else{tx=p.x+(s.x<p.x?-1:1)*(PR+MR+12);ty=p.y-34}
-  if(p.vy<-400&&p.y>s.y+10){tx=p.x+p.vx*0.08;ty=Math.min(p.y-20,TT+60)}
+  if(p.vy<-400&&p.y>s.y+10){tx=p.x+p.vx*0.12;ty=Math.min(p.y-20,TT+60)}
  }else{tx=CX+(p.x-CX)*0.45;ty=TT+58}
  const k=Math.min(1,dt*d.re);s.ax+=(tx-s.ax)*k;s.ay+=(ty-s.ay)*k;
  const o=moveToward(s,s.ax,s.ay,sp,dt);clampSide(s);s.vx=(s.x-o[0])/dt;s.vy=(s.y-o[1])/dt;
  // スキル使用
  if(mode!=='play')return;
- if(s.cd[0]<=0&&world.t<=0&&real.y<CY-40&&real.vy<-450&&rnd()<dt*d.sk*1.5)activate(1,0);
+ if(s.cd[0]<=0&&world.t<=0&&real.y<CY-40&&real.vy<-300&&rnd()<dt*d.sk*1.5)activate(1,0);
  else if(s.cd[0]<=0&&world.t<=0&&real.y<CY-30&&hyp(real.vx,real.vy)<200&&rnd()<dt*d.sk*.4)activate(1,0);
  if(s.armed<0&&real.y<CY&&rnd()<dt*d.sk){const k=rnd()<.5?1:2;if(s.cd[k]<=0)activate(1,k)}
 }
