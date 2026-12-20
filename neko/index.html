@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ねこ勉</title>
-<meta name="claude:search" content="スマホを置いて勉強するほど猫が部屋に集まってくる集中タイマーアプリ。時間を決めてスタートし、その間アプリを離れずにいると5分ごとに猫がやってきて、長く続けるほどレアな猫が来やすくなる。途中でスマホを触って他のアプリを開くと猫は逃げてしまう。ノーマルからウルトラレアまで23種類の猫図鑑と勉強記録つき。ポモドーロタイマー、集中アプリ、スマホ断ちアプリ。">
+<meta name="claude:search" content="スマホを置いて勉強するほど猫が部屋に集まってくる集中タイマーアプリ。時間を決めてスタートし、画面を消すか置いたままにして触らずにいると5分ごとに猫がやってきて、長く続けるほどレアな猫が来やすくなる。途中でスマホを触ると猫は逃げてしまう。ノーマルからウルトラレアまで23種類の猫図鑑と勉強記録つき。ポモドーロタイマー、集中アプリ、スマホ断ちアプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -173,6 +173,12 @@ input[type=number],input[type=text]{font-size:16px;min-height:44px;border:2px so
         <div class="chips" id="presets"></div>
         <div class="lbl">自分で決める</div>
         <div class="row"><input type="number" id="mins" min="1" max="240" value="25" inputmode="numeric" aria-label="分"><span>分</span></div>
+        <div class="lbl">勉強中の画面</div>
+        <div class="chips" id="modes">
+          <button class="chip" id="mode-off" data-mode="off">画面を消す</button>
+          <button class="chip" id="mode-on" data-mode="on">つけたまま置く</button>
+        </div>
+        <p class="note" id="modeNote" style="margin-top:6px"></p>
         <div class="lbl">何を勉強する？（なくてもOK）</div>
         <input type="text" id="subj" maxlength="30" placeholder="例：数学の問題集">
         <button class="go" id="start">スマホを置いてスタート</button>
@@ -184,10 +190,11 @@ input[type=number],input[type=text]{font-size:16px;min-height:44px;border:2px so
         <div class="odds" id="odds"></div>
         <div class="lbl">ルール</div>
         <ul class="rules">
-          <li>スタートしたら画面を上にしてスマホを置いておく</li>
+          <li>「画面を消す」なら、スタートしたら電源ボタンで画面を消す。終わる時間まで画面をつけない</li>
+          <li>「つけたまま置く」なら、画面を上にして置いておく。猫が集まる様子が見られる</li>
           <li>5分ごとに猫が1匹やってくる。最後までやると、ごほうび猫がもう1匹</li>
           <li>続けるほどレアな猫が来やすい。SSRは20分、URは45分続けてから</li>
-          <li>他のアプリを開いたり画面を消したりして10秒たつと、猫はみんな逃げてしまう</li>
+          <li>途中でスマホを触ると猫はみんな逃げてしまう（画面を消すモードは途中で画面をつけたら、つけたまま置くモードはアプリを10秒離れたら）</li>
         </ul>
       </div>
     </div>
@@ -375,6 +382,19 @@ function drawRoom() {
 
 /* ---------- ホーム ---------- */
 const PRESETS = [15, 25, 45, 60, 90, 120];
+let mode = load('nekoben.mode', 'off') === 'on' ? 'on' : 'off';
+const MODENOTE = {
+  off: '電源ボタンで画面を消してOK。終わる時間を過ぎてから画面をつけると猫がもらえます。途中でつけると猫は逃げます。終わりに気づけるよう、時計アプリのタイマーも一緒にかけておくと便利です。',
+  on: '画面をつけたまま置いておき、猫が集まるのを眺めるモード。画面が消えたり他のアプリを開いたりして10秒たつと失敗です。'
+};
+function renderMode() {
+  ['off', 'on'].forEach(m => $('mode-' + m).setAttribute('aria-pressed', m === mode));
+  $('modeNote').textContent = MODENOTE[mode];
+}
+$('modes').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  mode = b.dataset.mode; save('nekoben.mode', mode); renderMode();
+});
 let mins = 25;
 function renderPresets() {
   $('presets').innerHTML = PRESETS.map(m => `<button class="chip" data-m="${m}" aria-pressed="${m === mins}">${m}分</button>`).join('');
@@ -407,8 +427,8 @@ function elapsed() { return (Date.now() - A.start) * A.speed; }
 function start() {
   const v = Math.round(+$('mins').value);
   if (v >= 1 && v <= 240) mins = v;
-  A = {start: Date.now(), dur: mins * 60000, speed: $('fast').checked ? 60 : 1, cats: [], beat: Date.now(), hidAt: 0, subj: $('subj').value.trim().slice(0, 30)};
-  saveA(); lockOn(); enterRun();
+  A = {start: Date.now(), dur: mins * 60000, speed: $('fast').checked ? 60 : 1, cats: [], beat: Date.now(), hidAt: 0, mode, subj: $('subj').value.trim().slice(0, 30)};
+  saveA(); if (A.mode !== 'off') lockOn(); enterRun();
 }
 function enterRun() {
   $('setup').hidden = true; $('running').hidden = false; $('clock').hidden = false;
@@ -423,6 +443,7 @@ function fmt(ms) {
 }
 function update() {
   if (!A) return;
+  if (document.hidden && A.mode !== 'off') return;
   A.beat = Date.now(); saveA();
   const el = elapsed();
   // 5分ごとに猫
@@ -442,6 +463,10 @@ function update() {
   if (em < GATE.SSR) sub += ` ・ SSR解放まで${Math.ceil(GATE.SSR - em)}分`;
   else if (em < GATE.UR) sub += ` ・ UR解放まで${Math.ceil(GATE.UR - em)}分`;
   else sub += ' ・ URの猫も来るかも！';
+  if (A.mode === 'off') {
+    const end = new Date(A.start + A.dur / A.speed);
+    sub = `画面を消してOK。終わるのは ${end.getHours()}:${String(end.getMinutes()).padStart(2, '0')}${end.getSeconds() && A.speed > 1 ? ':' + String(end.getSeconds()).padStart(2, '0') : ''}。それまで画面をつけないでね ・ ` + sub;
+  }
   $('rsub').textContent = sub;
   if (el >= A.dur) complete();
 }
@@ -508,6 +533,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { A.hidAt = Date.now(); saveA(); return; }
   const gone = A.hidAt ? Date.now() - A.hidAt : 0;
   A.hidAt = 0; saveA();
+  if (A.mode === 'off') {
+    if (elapsed() >= A.dur) { update(); return; }
+    if (gone > GRACE) { fail(`終わる前に画面をつけました（あと${fmt(A.dur - elapsed())}）。`); return; }
+    if (gone > 0) toast('画面を消して、終わる時間まで待とう');
+    return;
+  }
   if (gone > GRACE) fail(`アプリを${Math.round(gone / 1000)}秒はなれていました。`);
   else if (gone > 0) { toast('あぶない！猫が逃げそうでした。スマホは置いておこう'); lockOn(); }
 });
@@ -579,12 +610,13 @@ let tt;
 function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 4000); }
 
 /* ---------- 起動 ---------- */
-renderPresets(); renderOdds();
+renderPresets(); renderOdds(); renderMode();
 if (A) {
-  const gap = Date.now() - (A.beat || 0);
-  if (gap > GRACE) {
-    drawRoom(); fail(`アプリを閉じていました（${Math.round(gap / 1000)}秒）。`);
-  } else { lockOn(); enterRun(); }
+  const gap = Date.now() - (A.hidAt || A.beat || 0);
+  if (A.mode === 'off' && elapsed() >= A.dur) enterRun();
+  else if (gap > GRACE) {
+    drawRoom(); fail(A.mode === 'off' ? `終わる前に画面をつけました（あと${fmt(A.dur - elapsed())}）。` : `アプリを閉じていました（${Math.round(gap / 1000)}秒）。`);
+  } else { if (A.mode !== 'off') lockOn(); A.hidAt = 0; enterRun(); }
 } else drawRoom();
 }
 </script>
