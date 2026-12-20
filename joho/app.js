@@ -196,7 +196,8 @@ Views.home = () => {
   <h2>🏅 バッジ（${Object.keys(S.badges).length} / ${BADGES.length}）</h2>
   <div class="badges">${BADGES.map(([id,e,n,d])=>`<div class="badge ${S.badges[id]?'':'off'}" title="${esc(d)}"><span class="e">${e}</span><b>${esc(n)}</b><div class="muted" style="font-size:11px">${esc(d)}</div></div>`).join('')}</div>
   <h2>⚙️ 設定</h2><div class="card"><div class="muted">学習記録はこのブラウザに保存されています。</div>
-  <button class="btn ghost sm" onclick="App.exportData()">記録をファイルに保存</button><label class="btn ghost sm" style="display:inline-block">記録を読み込む<input type="file" accept=".json" style="display:none" onchange="App.importData(this)"></label>
+  <button class="btn ghost sm" onclick="App.exportData()">記録をコピー（バックアップ）</button><label class="btn ghost sm" style="display:inline-block">ファイルから読み込む<input type="file" accept=".json,.txt" style="display:none" onchange="App.importData(this)"></label>
+  <details style="margin-top:8px"><summary class="muted">コピーした記録を貼り付けて復元する</summary><textarea id="imptext" style="width:100%;height:80px;margin-top:6px"></textarea><button class="btn sub sm" onclick="App.importPrompt()">復元する</button></details>
   <button class="btn ng sm" onclick="App.reset()">記録をすべて消す</button></div>`;
 };
 function weakChart(){
@@ -326,7 +327,7 @@ const Mock = {
   pick(i,j){ MOCK.secs[MOCK.sec].ans[i]=j; const y=window.scrollY; App.render(); window.scrollTo(0,y); },
   goSec(i){ MOCK.sec=i; App.render(); window.scrollTo(0,0); },
   submit(auto){
-    if(!auto){ const un=MOCK.secs.reduce((a,s)=>a+s.items.length-Object.keys(s.ans).length,0); if(!confirm(un?`未解答が${un}問あります。提出しますか？`:'提出して採点しますか？')) return; }
+    if(!auto){ const un=MOCK.secs.reduce((a,s)=>a+s.items.length-Object.keys(s.ans).length,0); return ask(un?`未解答が${un}問あります。提出しますか？`:'提出して採点しますか？', ()=>Mock.submit(true), '提出する'); }
     clearInterval(mockTimer);
     let score=0; const secScores=[], byUnit={};
     MOCK.secs.forEach(s=>{ const per=s.pts/s.items.length; let ss=0;
@@ -505,11 +506,18 @@ function dictListHTML(){
 
 // ================= ルーター・操作 =================
 const NAV = [['home','🏠 ホーム'],['textbook','📘 教科書'],['practice','✏️ 演習'],['kyote','📝 共テ型'],['mock','⏱️ 模試'],['dncl','💻 DNCL'],['drill','🧮 計算'],['data','📊 データ'],['net','📡 ネット'],['review','🔁 復習'],['dict','📚 辞典']];
+function ask(msg, yes, label='OK'){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(20,30,60,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML=`<div class="card" style="max-width:420px;width:100%"><p style="margin-top:0;font-weight:700">${esc(msg)}</p><div class="row"><span class="spacer"></span><button class="btn ghost">キャンセル</button><button class="btn ng">${esc(label)}</button></div></div>`;
+  const [no,ok]=d.querySelectorAll('button'); no.onclick=()=>d.remove(); ok.onclick=()=>{ d.remove(); yes(); };
+  document.body.appendChild(d); ok.focus();
+}
 const App = {
   view:'home', param:null,
-  go(v, param){ const h='#'+v+(param?'/'+param:''); if(location.hash===h) this.render(); else location.hash=h; },
+  go(v, param){ const h='#'+v+(param?'-'+param:''); if(location.hash===h) this.render(); else location.hash=h; },
   render(){
-    const [v,p]=(location.hash.slice(1)||'home').split('/'); this.view=Views[v]?v:'home'; this.param=p;
+    const hs=location.hash.slice(1)||'home', k=hs.indexOf('-'), v=k<0?hs:hs.slice(0,k), p=k<0?undefined:hs.slice(k+1); this.view=Views[v]?v:'home'; this.param=p;
     Dn.stopAuto && D.auto && Dn.stopAuto();
     $('#nav').innerHTML=NAV.map(([k,n])=>`<button class="${k===this.view?'on':''}" onclick="App.go('${k}')">${n}</button>`).join('');
     $('#app').innerHTML=Views[this.view](p);
@@ -552,9 +560,13 @@ const App = {
     out.innerHTML=`<div class="row" style="align-items:flex-start;margin-top:8px"><svg viewBox="0 0 ${W} ${W}" width="${W}" style="border:1px solid #ccc;background:#fff"><path d="M0,${W} L0,0 A${W},${W} 0 0,1 ${W},${W} Z" fill="#e7ecff"/>${dots}</svg>
       <div>円の中：${inside.toLocaleString()} / ${N.toLocaleString()}個<br>π の近似値 ＝ 4 × ${inside} ÷ ${N} ＝ <b style="font-size:20px">${(4*inside/N).toFixed(4)}</b><br><span class="muted">（本当の値 3.1416…　もう一度押すと結果が変わります）</span></div></div>`;
   },
-  exportData(){ const b=new Blob([JSON.stringify(S)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`joho1-record-${today()}.json`; a.click(); },
-  importData(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const o=JSON.parse(t); if(typeof o!=='object'||o===null||!('xp' in o)) throw 0; S=Object.assign(blank(),o); S.counts=Object.assign(blank().counts,S.counts); save(); toast('記録を読み込みました'); this.render(); }catch(e){ alert('読み込めないファイルです'); } }); },
-  reset(){ if(confirm('学習記録・バッジ・レベルをすべて消去します。よろしいですか？')){ S=blank(); save(); MOCK=null; toast('記録を消去しました'); this.render(); } }
+  exportData(){ const t=JSON.stringify(S);
+    const fallback=()=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML='<p class="muted" style="margin-top:0">次の文字列をすべてコピーして、メモなどに保存してください。</p><textarea readonly style="width:100%;height:120px"></textarea>'; d.querySelector('textarea').value=t; $('#app').appendChild(d); d.scrollIntoView(); };
+    try { navigator.clipboard.writeText(t).then(()=>toast('記録をクリップボードにコピーしました'), fallback); } catch(e){ fallback(); } },
+  importData(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>this.importText(t)); },
+  importText(t){ { try{ const o=JSON.parse(t); if(typeof o!=='object'||o===null||!('xp' in o)) throw 0; S=Object.assign(blank(),o); S.counts=Object.assign(blank().counts,S.counts); save(); toast('記録を読み込みました'); this.render(); }catch(e){ toast('⚠ 読み込めないデータです'); } } },
+  importPrompt(){ const t=$('#imptext').value.trim(); if(t) this.importText(t); },
+  reset(){ ask('学習記録・バッジ・レベルをすべて消去します。よろしいですか？', ()=>{ S=blank(); save(); MOCK=null; toast('記録を消去しました'); this.render(); }, '消去する'); }
 };
 window.addEventListener('hashchange', () => { App.render(); window.scrollTo(0,0); });
 App.render();
