@@ -12,10 +12,13 @@ const nl2br = s => esc(s).replace(/\n/g,'<br>');
 // ================= 保存データ =================
 const KEY = 'joho1_app_v1';
 const blank = () => ({xp:0, streak:0, lastDay:null, days:{}, read:{}, q:{}, unit:{}, ch:{}, badges:{},
-  counts:{answered:0, correct:0, drill:0, data:0, dncl:0, review:0}, combo:0, bestCombo:0, kyote:{}, mocks:[], dnclCode:null});
+  counts:{answered:0, correct:0, drill:0, data:0, dncl:0, review:0, prog:0}, combo:0, bestCombo:0, kyote:{}, mocks:[], dnclCode:null,
+  daily:{}, lessons:{}, parts:{}, examDate:'2027-01-17'});
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){ S = blank(); }
 S.counts = Object.assign(blank().counts, S.counts);
+const fixS = () => { for(const k of ['daily','lessons','parts']) if(!S[k]||typeof S[k]!=='object') S[k]={}; if(!S.examDate) S.examDate='2027-01-17'; };
+fixS();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 
 // ================= ゲーミフィケーション =================
@@ -53,6 +56,10 @@ const BADGES = [
   ['mock1','⏱️','模試デビュー','模試を受ける',s=>s.mocks.length>=1],
   ['mock80','🏆','80点の壁','模試で80点以上',s=>s.mocks.some(m=>m.score>=80)],
   ['rev50','🔁','復習の鬼','復習で50問解く',s=>s.counts.review>=50],
+  ['lesson5','🧩','入門コース修了','DNCL入門コース5レッスンを修了',s=>COURSE.every(l=>s.lessons[l.id])],
+  ['parts','🔧','部品コレクター',`部品図鑑${PARTS.length}個をすべて読む`,s=>PARTS.every(p=>s.parts[p.id])],
+  ['prog50','🔍','トレースの鬼','トレース・穴埋めドリルで50問正解',s=>s.counts.prog>=50],
+  ['prog200','🧠','第3問マスター','トレース・穴埋めドリルで200問正解',s=>s.counts.prog>=200],
   ['lv10','👑','Lv.10','レベル10に到達',s=>levelInfo(s.xp).lv>=10],
   ['all80','🌈','オールラウンダー','4分野すべて正答率80%以上（各20問以上）',s=>TEXTBOOK.every(u=>{const x=s.unit[u.id];return x&&x.a>=20&&x.c/x.a>=0.8;})],
 ];
@@ -68,8 +75,11 @@ function hud(){
   $('#hud').innerHTML=`<span>Lv.${L.lv}</span><span class="hide-sm">XP ${S.xp}</span><span>🔥 ${S.streak}日</span><span>今日 ${t}/${GOAL}問</span>`;
 }
 
+// 今日の取り組み回数（今日のメニュー用）
+function tick(tag, n=1){ if(!tag) return; const t=today(), d=S.daily[t]||(S.daily[t]={}); d[tag]=(d[tag]||0)+n; }
+const doneToday = tag => (S.daily[today()]||{})[tag]||0;
 // 解答を記録する
-// opt: {srs:true（復習対象）, kind:'drill'|'data'|'review', xp}
+// opt: {srs:true（復習対象）, kind:'drill'|'data'|'prog', review, xp, tag（今日のメニュー用）}
 function record(id, u, ch, ok, opt = {}){
   touchDay();
   S.days[today()] = (S.days[today()]||0) + 1;
@@ -78,7 +88,9 @@ function record(id, u, ch, ok, opt = {}){
   if(ch){ const x=S.ch[ch]||(S.ch[ch]={a:0,c:0}); x.a++; if(ok) x.c++; }
   if(opt.kind==='drill' && ok) S.counts.drill++;
   if(opt.kind==='data' && ok) S.counts.data++;
-  if(opt.review) S.counts.review++;
+  if(opt.kind==='prog' && ok) S.counts.prog++;
+  if(opt.review){ S.counts.review++; tick('review'); }
+  tick(opt.tag);
   if(ok){ S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo); if(S.combo>0 && S.combo%10===0) toast(`⚡ ${S.combo}問連続正解！`); } else S.combo=0;
   if(opt.srs){
     const q=S.q[id]||(S.q[id]={a:0,c:0,box:0,due:0,last:null});
@@ -106,7 +118,18 @@ function shuf(q){
   const order=R.shuffle(q.c.map((_,i)=>i));
   return {...q, c:order.map(i=>q.c[i]), a:order.indexOf(q.a)};
 }
-const getItem = id => id.startsWith('d:') ? termQuestion(id.slice(2)) : QMAP[id];
+// ペアクイズ：まぎらわしい2語のどちらかを説明から選ぶ
+function pairQuestion(i){
+  const P=PAIRS[i]; if(!P) return null; const [A,B,dA,dB,tip]=P, side=R.int(0,1), t=DICT.find(d=>d.w===A)||DICT.find(d=>d.w===B);
+  return {id:'p:'+i, u:t?t.u:'u1', ch:t?t.ch:null, q:`次の説明にあてはまるのはどちらか。\n「${side?dB:dA}」`, c:[A,B], a:side,
+    e:`<b>${esc(A)}</b>：${esc(dA)}<br><b>${esc(B)}</b>：${esc(dB)}<div class="point" style="margin-bottom:0">見分け方：${esc(tip)}</div>`};
+}
+// 入門コースの確認問題（問題文の後ろのプログラムはコード枠で表示）
+const LQMAP = {};
+COURSE.forEach(L => L.qs.forEach((q,i) => { const k=q.q.indexOf('\n\n');
+  LQMAP[`c:${L.id}-${i}`] = {...q, id:`c:${L.id}-${i}`, u:'u3', ch:null, q:k<0?q.q:q.q.slice(0,k), html:k<0?'':ProgUtil.code(q.q.slice(k+2)), lesson:L.id}; }));
+const getItem = id => id.startsWith('d:') ? termQuestion(id.slice(2)) : id.startsWith('p:') ? pairQuestion(+id.slice(2)) : id.startsWith('c:') ? LQMAP[id] : QMAP[id];
+const tagOf = q => q.id.startsWith('p:') ? 'pair' : q.id.startsWith('d:') ? 'term' : q.id.startsWith('c:') ? 'lessonq' : q.s1 ? 's1' : 'q';
 function weightedPick(list, n, wfn){
   const items=list.map(x=>({x,w:wfn(x)})), out=[];
   while(out.length<n && items.length){
@@ -130,7 +153,7 @@ const Quiz = {
     $('#app').innerHTML=`<div class="row"><h1 style="margin:0">${esc(this.opt.title||'問題演習')}</h1><span class="spacer"></span><button class="btn ghost sm" onclick="Quiz.quit()">やめる</button></div>
       <div class="bar" style="margin:10px 0 14px"><i style="width:${this.i/n*100}%"></i></div>
       <div class="card qbox"><div class="qhead"><span class="pill ${q.u}">${esc(u.title)}</span><span>${CH[q.ch]?esc(CH[q.ch].title):''}</span><span class="spacer"></span><span>${this.i+1} / ${n}　正解 ${this.ok}</span></div>
-      <div class="qtext">${nl2br(q.q)}</div>
+      <div class="qtext">${nl2br(q.q)}</div>${q.html||''}
       <div class="choices">${q.c.map((c,k)=>`<button class="choice" data-k="${k}" onclick="Quiz.answer(${k})"><span class="no">${LABEL[k]}</span><span>${esc(c)}</span></button>`).join('')}</div>
       <div id="qfb"></div></div>`;
     this.answered=false;
@@ -140,7 +163,7 @@ const Quiz = {
     const q=this.items[this.i], ok=k===q.a;
     document.querySelectorAll('.choice').forEach((b,j)=>{ b.disabled=true; if(j===q.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong'); });
     if(ok) this.ok++; else this.wrong.push(q);
-    record(q.id, q.u, q.ch, ok, {srs:true, review:this.opt.review});
+    record(q.id, q.u, q.ch, ok, {srs:true, review:this.opt.review, tag:tagOf(q)});
     const last=this.i===this.items.length-1;
     $('#qfb').innerHTML=`<div class="exp ${ok?'ok':'ng'}"><div class="verdict ${ok?'ok':'ng'}">${ok?'⭕ 正解！':'❌ 不正解… 正解は '+LABEL[q.a]}</div>${q.e}
       ${CH[q.ch]?`<div style="margin-top:6px"><a href="javascript:void 0" onclick="App.openChapter('${q.ch}')">📘 教科書「${esc(CH[q.ch].title)}」を読む</a></div>`:''}</div>
@@ -150,16 +173,17 @@ const Quiz = {
   next(){ if(this.i<this.items.length-1){ this.i++; this.render(); window.scrollTo(0,0); } else this.finish(); },
   finish(){
     const n=this.items.length, p=Math.round(this.ok/n*100);
+    const extra=this.opt.onFinish ? this.opt.onFinish(this.ok, n) || '' : '';
     $('#app').innerHTML=`<h1>${esc(this.opt.title||'問題演習')}：結果</h1>
       <div class="card" style="text-align:center"><div style="font-size:48px;font-weight:800;color:${p>=80?'var(--ok)':p>=50?'var(--warn)':'var(--ng)'}">${this.ok} / ${n}</div>
-      <div class="muted">正答率 ${p}%　${p===100?'パーフェクト！🎉':p>=80?'よくできました！':p>=50?'あと少し！':'教科書で復習しよう'}</div>
+      <div class="muted">正答率 ${p}%　${p===100?'パーフェクト！🎉':p>=80?'よくできました！':p>=50?'あと少し！':'教科書で復習しよう'}</div>${extra}
       <div class="row" style="justify-content:center;margin-top:12px">
       ${this.wrong.length?`<button class="btn ng" onclick="Quiz.retryWrong()">間違えた${this.wrong.length}問を解き直す</button>`:''}
       <button class="btn" onclick="Quiz.again()">もう一度</button><button class="btn ghost" onclick="App.go('${this.opt.back||'practice'}')">戻る</button></div></div>
-      ${this.wrong.length?`<h2>間違えた問題</h2>`+this.wrong.map(q=>`<div class="card"><div class="qtext" style="font-size:15px">${nl2br(q.q)}</div><div><b>正解：${LABEL[q.a]} ${esc(q.c[q.a])}</b></div><div class="exp">${q.e}</div></div>`).join(''):''}`;
+      ${this.wrong.length?`<h2>間違えた問題</h2>`+this.wrong.map(q=>`<div class="card"><div class="qtext" style="font-size:15px">${nl2br(q.q)}</div>${q.html||''}<div><b>正解：${LABEL[q.a]} ${esc(q.c[q.a])}</b></div><div class="exp">${q.e}</div></div>`).join(''):''}`;
     window.scrollTo(0,0);
   },
-  retryWrong(){ this.start(this.wrong.map(q=>q.id.startsWith('d:')?termQuestion(q.id.slice(2)):q), {...this.opt, title:'間違えた問題の解き直し'}); },
+  retryWrong(){ this.start(this.wrong.map(q=>/^[dp]:/.test(q.id)?getItem(q.id):q), {...this.opt, title:'間違えた問題の解き直し', onFinish:null}); },
   again(){ this.start(this.opt.regen ? this.opt.regen() : R.shuffle(this.items), this.opt); },
   quit(){ App.go(this.opt.back||'practice'); }
 };
@@ -176,11 +200,11 @@ const Views = {};
 Views.home = () => {
   const L=levelInfo(S.xp), t=S.days[today()]||0, due=dueIds().length;
   const weakest = TEXTBOOK.map(u=>({u,r:unitRate(u.id)})).filter(x=>x.r!==null).sort((a,b)=>a.r-b.r)[0];
-  const tiles=[['textbook','📘','教科書','4分野22章を図解で'],['practice','✏️','問題演習','単元別・苦手優先・用語'],['kyote','📝','共テ型問題','長文・会話文・プログラム'],
+  const tiles=[['prog','🧩','第3問対策','入門コース・部品図鑑・トレース'],['textbook','📘','教科書','4分野22章を図解で'],['practice','✏️','問題演習','単元別・苦手優先・用語'],['kyote','📝','共テ型問題','長文・会話文・プログラム'],
     ['mock','⏱️','模試モード','60分・100点満点'],['dncl','💻','DNCLシミュレーター','1行ずつ実行・トレース'],['drill','🧮','計算ドリル','2進数・論理回路・データ量'],
     ['data','📊','データ分析','散布図・箱ひげ図を無限演習'],['net','📡','ネットワーク図解','パケット・暗号をアニメで'],['review','🔁','復習',`今日の復習 ${due}問`],['dict','📚','用語辞典',`${DICT.length}語を検索`]];
   const mocks=S.mocks.slice(-8);
-  return `<div class="card" style="background:linear-gradient(135deg,#1f2a4d,#3b5bdb);color:#fff">
+  return `${planCard()}<div class="card" style="background:linear-gradient(135deg,#1f2a4d,#3b5bdb);color:#fff">
     <div class="row"><div><div style="font-size:13px;opacity:.85">共通テスト「情報I」対策</div><div style="font-size:26px;font-weight:800">Lv.${L.lv}　🔥 ${S.streak}日連続</div></div><span class="spacer"></span>
     <div style="text-align:right"><div style="font-size:13px;opacity:.85">今日の目標</div><div style="font-size:22px;font-weight:800">${t} / ${GOAL} 問</div></div></div>
     <div style="margin-top:10px;font-size:12px;opacity:.9">次のレベルまで ${L.need-L.cur} XP</div>
@@ -195,7 +219,8 @@ Views.home = () => {
   <h2>⏱️ 模試の成績</h2><div class="card">${mocks.length?`<div style="display:flex;gap:8px;align-items:flex-end;height:140px">${mocks.map(m=>`<div style="flex:1;text-align:center;font-size:12px"><div style="font-weight:800">${m.score}</div><div style="height:${m.score}px;background:${m.score>=80?'var(--ok)':'var(--pri)'};border-radius:6px 6px 0 0"></div><div class="muted">${m.date.slice(5)}</div></div>`).join('')}</div>`:'<span class="muted">まだ模試を受けていません。</span> <button class="btn sm" onclick="App.go(\'mock\')">模試を受ける</button>'}</div>
   <h2>🏅 バッジ（${Object.keys(S.badges).length} / ${BADGES.length}）</h2>
   <div class="badges">${BADGES.map(([id,e,n,d])=>`<div class="badge ${S.badges[id]?'':'off'}" title="${esc(d)}"><span class="e">${e}</span><b>${esc(n)}</b><div class="muted" style="font-size:11px">${esc(d)}</div></div>`).join('')}</div>
-  <h2>⚙️ 設定</h2><div class="card"><div class="muted">学習記録はこのブラウザに保存されています。</div>
+  <h2>⚙️ 設定</h2><div class="card"><div class="row" style="margin-bottom:8px"><span>共通テスト「情報」の日：</span><input type="date" value="${esc(S.examDate)}" onchange="App.setExam(this.value)" style="padding:4px 8px;border-radius:8px;border:1px solid var(--line)"><small class="muted">受験票で確認して、違っていたら直してください</small></div>
+  <div class="muted">学習記録はこのブラウザに保存されています。</div>
   <button class="btn ghost sm" onclick="App.exportData()">記録をコピー（バックアップ）</button><label class="btn ghost sm" style="display:inline-block">ファイルから読み込む<input type="file" accept=".json,.txt" style="display:none" onchange="App.importData(this)"></label>
   <details style="margin-top:8px"><summary class="muted">コピーした記録を貼り付けて復元する</summary><textarea id="imptext" style="width:100%;height:80px;margin-top:6px"></textarea><button class="btn sub sm" onclick="App.importPrompt()">復元する</button></details>
   <button class="btn ng sm" onclick="App.reset()">記録をすべて消す</button></div>`;
@@ -243,6 +268,12 @@ Views.practice = () => {
    <button class="tile" onclick="App.practice('all')"><span class="ic">📋</span><b>全問を章の順に</b><small>${qs.length}問を通しで</small></button>
    <button class="tile" onclick="App.practice('term')"><span class="ic">📚</span><b>用語クイズ10問</b><small>説明から用語を当てる</small></button>
   </div>
+  <h2>第1問（小問集合）対策</h2>
+  <div class="grid">
+   <button class="tile" onclick="App.practice('s1')" style="border-color:var(--pri)"><span class="ic">🎯</span><b>第1問型10問</b><small>本番の第1問と同じ形式（${QUESTIONS.filter(q=>q.s1&&(pUnit==='all'||q.u===pUnit)).length}問）</small></button>
+   <button class="tile" onclick="App.practice('term3')"><span class="ic">⭐</span><b>★3用語クイズ10問</b><small>共テ頻出の${DICT.filter(d=>d.r===3&&(pUnit==='all'||d.u===pUnit)).length}語から</small></button>
+   <button class="tile" onclick="App.practice('pair')"><span class="ic">⚖️</span><b>ペアクイズ10問</b><small>まぎらわしい2語の見分け（${PAIRS.length}組）</small></button>
+  </div>
   <h2>章ごとに解く</h2>
   ${TEXTBOOK.filter(u=>pUnit==='all'||u.id===pUnit).map(u=>`<div class="card"><h3 style="margin-top:0"><span class="pill ${u.id}">${u.icon}</span> ${esc(u.title)}</h3>
    ${u.chapters.map(c=>{ const x=S.ch[c.id], n=QUESTIONS.filter(q=>q.ch===c.id).length; return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(c.title)}</span><span class="spacer"></span><small class="muted">${x?`正答率 ${Math.round(x.c/x.a*100)}%`:'未挑戦'}</small><button class="btn sub sm" onclick="App.chapterQuiz('${c.id}')" ${n?'':'disabled'}>${n}問</button></div>`; }).join('')}</div>`).join('')}`;
@@ -275,7 +306,7 @@ const Kyote = {
     record(`${k.id}-${i}`, k.u, null, ok, {xp: ok?15:3});
     if(Object.keys(this.ans).length===k.qs.length){
       const sc=k.qs.filter((q,x)=>this.ans[x]===q.a).length, prev=S.kyote[k.id];
-      S.kyote[k.id]={best:Math.max(sc,prev?prev.best:0), last:sc, date:today()}; addXP(30); checkBadges(); save(); hud();
+      S.kyote[k.id]={best:Math.max(sc,prev?prev.best:0), last:sc, date:today()}; tick(k.type==='prog'?'kyote3':'kyote'); addXP(30); checkBadges(); save(); hud();
       $('#kdone').innerHTML=`<div class="exp" style="margin-top:18px"><div class="verdict">結果：${sc} / ${k.qs.length} 問正解（+30XP）</div>
         <div class="row" style="margin-top:8px">${k.full?`<button class="btn" onclick="App.openInDncl('${k.id}')">💻 完成したプログラムをDNCLで動かす</button>`:''}
         <button class="btn sub" onclick="App.go('kyote','${k.id}')">もう一度</button><button class="btn ghost" onclick="App.go('kyote')">一覧へ</button></div></div>`;
@@ -297,7 +328,7 @@ Views.mock = () => {
 };
 const Mock = {
   start(){
-    const sec1=TEXTBOOK.flatMap(u=>R.shuffle(QUESTIONS.filter(q=>q.u===u.id)).slice(0,2)).map(shuf);
+    const sec1=TEXTBOOK.flatMap(u=>{ const a=R.shuffle(QUESTIONS.filter(q=>q.u===u.id&&q.s1)), b=R.shuffle(QUESTIONS.filter(q=>q.u===u.id&&!q.s1)); return [...a,...b].slice(0,2); }).map(shuf);
     const pickK=t=>R.pick(KYOTE.filter(k=>k.type===t));
     const k2=pickK('gen'), k3=pickK('prog'), k4=pickK('data');
     const mk=(title,pts,items,k)=>({title,pts,k,items:items.map(q=>({q,u:k?k.u:q.u,ch:k?null:q.ch,id:k?null:q.id})),ans:{}});
@@ -336,7 +367,7 @@ const Mock = {
         if(s.ans[i]!==undefined) record(it.id||('mock-'+Math.random()), it.u, it.ch, ok, {srs:!!it.id, xp: ok?8:1}); });
       secScores.push(Math.round(ss)); score+=ss; });
     MOCK.score=Math.round(score); MOCK.secScores=secScores; MOCK.byUnit=byUnit; MOCK.done=true; MOCK.time=Math.min(MOCK.limit,Date.now()-MOCK.start);
-    S.mocks.push({date:today(), score:MOCK.score, sec:secScores}); addXP(MOCK.score); checkBadges(); save(); hud();
+    S.mocks.push({date:today(), score:MOCK.score, sec:secScores}); tick('mock'); addXP(MOCK.score); checkBadges(); save(); hud();
     App.go('mock'); App.render(); window.scrollTo(0,0);
   },
   resultView(){
@@ -432,9 +463,9 @@ const Drill = {
   },
   next(){
     const pid=R.pick(this.ids), d=DRILLS.find(x=>x.id===pid); this.d=d; this.g=d.gen(); this.done=false;
-    const g=this.g, back=this.cat==='calc'?'drill':'data';
+    const g=this.g, back={calc:'drill',data:'data',prog:'prog'}[this.cat];
     $('#app').innerHTML=`<div class="row"><button class="btn ghost sm" onclick="App.go('${back}')">◀ 一覧</button><h1 style="margin:0">${d.icon} ${esc(this.ids.length>1?'ミックス':d.name)}</h1><span class="spacer"></span><b id="dscore">${this.ok} / ${this.n} 正解</b></div>
-    <div class="card qbox" style="margin-top:12px"><div class="qhead"><span class="pill ${d.u}">${esc(d.name)}</span><span class="muted">無限に出題されます</span></div>
+    <div class="card qbox" style="margin-top:12px"><div class="qhead"><span class="pill ${d.u}">${esc(d.name)}</span>${g.sub?`<span class="muted">${esc(g.sub)}</span>`:''}<span class="spacer"></span><span class="muted">無限に出題されます</span></div>
     <div class="qtext">${nl2br(g.q)}</div>${g.html?`<div style="text-align:center;margin-bottom:12px">${g.html}</div>`:''}
     ${g.c?`<div class="choices">${g.c.map((c,k)=>`<button class="choice" data-k="${k}" onclick="Drill.check(${k})"><span class="no">${LABEL[k]}</span><span>${esc(c)}</span></button>`).join('')}</div>`
       :`<div class="row"><input class="ansin" id="dans" autocomplete="off" placeholder="答えを入力" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();Drill.done?Drill.next():Drill.check()}"><button class="btn" onclick="Drill.check()">答え合わせ</button></div>`}
@@ -455,9 +486,10 @@ const Drill = {
       $('#dans').disabled=true; shown=g.ans;
     }
     this.done=true; this.n++; if(ok) this.ok++; $('#dscore').textContent=`${this.ok} / ${this.n} 正解`;
-    record('drill:'+this.d.id, this.d.u, null, ok, {kind:this.cat==='calc'?'drill':'data', xp: ok?6:1});
+    const kind=this.cat==='calc'?'drill':this.cat;
+    record('drill:'+this.d.id, this.d.u, null, ok, {kind, xp: ok?(kind==='prog'?8:6):1, tag:kind==='prog'?this.d.id:kind});
     $('#dfb').innerHTML=`<div class="exp ${ok?'ok':'ng'}"><div class="verdict ${ok?'ok':'ng'}">${ok?'⭕ 正解！':'❌ 不正解… 正解は '+esc(shown)}</div>${g.e}</div>
-      <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn" id="qnext" onclick="Drill.next()">次の問題 ▶（Enter）</button></div>`;
+      <div class="row" style="margin-top:12px">${g.code?`<button class="btn ghost sm" onclick="App.openCode(Drill.g.code)">💻 シミュレーターで1行ずつ動かす</button>`:''}<span class="spacer"></span><button class="btn" id="qnext" onclick="Drill.next()">次の問題 ▶（Enter）</button></div>`;
     setTimeout(()=>$('#qnext')&&$('#qnext').focus(),0);
   }
 };
@@ -470,7 +502,85 @@ const drillList = (cat, title, desc) => `<h1>${title}</h1><p class="muted">${des
   <div class="grid"><button class="tile" onclick="Drill.start('${cat}','mix')" style="border-color:var(--pri)"><span class="ic">🎲</span><b>ミックス</b><small>全種類からランダムに出題</small></button>
   ${DRILLS.filter(d=>d.cat===cat).map(d=>`<button class="tile" onclick="Drill.start('${cat}','${d.id}')"><span class="ic">${d.icon}</span><b>${esc(d.name)}</b><small><span class="pill ${d.u}">${UNITS[d.u].icon} ${esc(UNITS[d.u].title)}</span></small></button>`).join('')}</div>`;
 Views.drill = () => drillList('calc','🧮 計算ドリル','2進数・16進数・2の補数・論理演算・データ量などを、毎回ちがう数値で無限に練習できます。答えを入力してEnterで答え合わせ、もう一度Enterで次の問題へ進みます。');
-Views.data = () => drillList('data','📊 データ分析ドリル','散布図・箱ひげ図・ヒストグラムを毎回ランダムに作って出題します。共テ第4問の読み取り対策に。');
+Views.data = () => drillList('data','📊 データ分析ドリル','散布図・箱ひげ図・ヒストグラム・クロス集計・時系列グラフを毎回ランダムに作って出題します。共テ第4問の読み取り対策に。「正誤判定」は共テで一番よく出る「正しいものを選べ」の形式です。');
+
+// ---------- 第3問対策（入門コース・部品図鑑・ドリル） ----------
+let SNIPS = [];
+function snip(code){ const i=SNIPS.push(code)-1;
+  return `<div class="card" style="background:#f8f9fc;padding:10px">${ProgUtil.code(code)}<div class="row" style="margin-top:6px"><button class="btn ok sm" onclick="App.runSnip(${i})">▶ 実行してみる</button><button class="btn ghost sm" onclick="App.openCode(SNIPS[${i}])">💻 1行ずつ動かす</button></div><div id="snip${i}" style="margin-top:6px"></div></div>`; }
+Views.prog = (param) => {
+  SNIPS=[];
+  const L=COURSE.find(x=>x.id===param); if(L) return lessonView(L);
+  const P=PARTS.find(x=>x.id===param); if(P) return partView(P);
+  const ld=COURSE.filter(l=>S.lessons[l.id]).length, pd=PARTS.filter(p=>S.parts[p.id]).length, progK=KYOTE.filter(k=>k.type==='prog');
+  return `<h1>🧩 第3問（プログラミング）対策</h1>
+  <div class="card"><p style="margin-top:0">第3問は<b>「プログラムが読めたか」で点が大きく変わる</b>大問です。この順番で進めると、経験ゼロからでも読めるようになります。</p>
+  <ol style="margin:0;padding-left:20px;line-height:1.9"><li><b>入門コース</b>で書き方を知る（1レッスン10〜15分）</li><li><b>部品図鑑</b>で「よく出る形」を覚える（問題文の言葉 → 部品が分かるように）</li><li><b>トレースドリル</b>で、変数の値を1行ずつ追う練習</li><li><b>穴埋めドリル</b>と<b>第3問型の大問</b>で本番形式に慣れる</li></ol></div>
+  <h2>① DNCL入門コース <small class="muted">${ld} / ${COURSE.length} 修了</small></h2>
+  <div class="chlist card">${COURSE.map(l=>`<button onclick="App.go('prog','${l.id}')"><span class="${S.lessons[l.id]?'done':'muted'}">${S.lessons[l.id]?'✔':'○'}</span><span><b>${l.id}</b>　${esc(l.title)}</span><span class="spacer"></span><small class="muted">${esc(l.goal.slice(0,26))}…</small></button>`).join('')}</div>
+  <h2>② 部品図鑑 <small class="muted">${pd} / ${PARTS.length} 読了</small></h2>
+  <div class="grid">${PARTS.map(p=>`<button class="tile" onclick="App.go('prog','${p.id}')"><span class="ic">${S.parts[p.id]?'✅':'🔧'}</span><b>${esc(p.name)}</b><small>${esc(p.phrase.slice(0,2).join('・'))}</small></button>`).join('')}</div>
+  <h2>③④ ドリル（無限に出題）</h2>
+  <div class="grid"><button class="tile" onclick="Drill.start('prog','trace')" style="border-color:var(--pri)"><span class="ic">🔍</span><b>トレースドリル</b><small>実行後の変数の値を答える　今日 ${doneToday('trace')}問</small></button>
+  <button class="tile" onclick="Drill.start('prog','fill')"><span class="ic">🧩</span><b>穴埋めドリル</b><small>空欄【ア】に入るものを選ぶ　今日 ${doneToday('fill')}問</small></button>
+  <button class="tile" onclick="Drill.start('prog','mix')"><span class="ic">🎲</span><b>ミックス</b><small>トレースと穴埋めを交互に</small></button></div>
+  <h2>⑤ 第3問型の大問（${progK.length}題）</h2>
+  <div class="grid">${progK.map(k=>{ const r=S.kyote[k.id]; return `<button class="tile" onclick="App.go('kyote','${k.id}')"><b>${esc(k.title)}</b><small>小問${k.qs.length}問　${r?`<span class="done">最高 ${r.best}/${k.qs.length}</span>`:'未挑戦'}</small></button>`; }).join('')}</div>
+  <div class="card row" style="margin-top:14px"><span>自分でプログラムを書いて試したいとき：</span><button class="btn sub sm" onclick="App.go('dncl')">💻 DNCLシミュレーター</button></div>`;
+};
+function lessonView(L){
+  const i=COURSE.indexOf(L), prev=COURSE[i-1], next=COURSE[i+1];
+  const body=L.body.replace(/\{\{run:(\d+)\}\}/g,(_,n)=>snip(L.codes[+n]));
+  return `<div class="row"><button class="btn ghost sm" onclick="App.go('prog')">◀ 第3問対策</button><span class="pill u3">入門コース ${i+1} / ${COURSE.length}</span>${S.lessons[L.id]?'<span class="done">✔ 修了</span>':''}</div>
+  <div class="card tb"><h2 style="margin-top:4px">${L.id}　${esc(L.title)}</h2><div class="muted">🎯 ゴール：${esc(L.goal)}</div>${body}</div>
+  <div class="card row"><button class="btn" onclick="App.lessonQuiz('${L.id}')">✏️ 確認問題（${L.qs.length}問）</button><small class="muted">${L.qs.length-1}問以上正解で修了</small></div>
+  <div class="row">${prev?`<button class="btn ghost" onclick="App.go('prog','${prev.id}')">◀ ${esc(prev.title)}</button>`:''}<span class="spacer"></span>${next?`<button class="btn ghost" onclick="App.go('prog','${next.id}')">${esc(next.title)} ▶</button>`:`<button class="btn ghost" onclick="App.go('prog','P1')">部品図鑑へ ▶</button>`}</div>`;
+}
+function partView(P){
+  const i=PARTS.indexOf(P), prev=PARTS[i-1], next=PARTS[i+1];
+  return `<div class="row"><button class="btn ghost sm" onclick="App.go('prog')">◀ 第3問対策</button><span class="pill u3">部品図鑑 ${i+1} / ${PARTS.length}</span>${S.parts[P.id]?'<span class="done">✔ 読了</span>':''}</div>
+  <div class="card tb"><h2 style="margin-top:4px">🔧 ${esc(P.name)}</h2>
+  <h3>こう書く</h3>${snip(P.code)}
+  <h3>しくみ</h3><p>${P.how}</p>
+  <h3>問題文にこう書いてあったら、この部品</h3><div class="row" style="flex-wrap:wrap;gap:6px">${P.phrase.map(t=>`<span class="pill u3">「${esc(t)}」</span>`).join('')}</div>
+  <div class="point">ひっかけ：${P.trap}</div></div>
+  <div class="card row">${S.parts[P.id]?'<span class="done">✔ 読了済み</span>':`<button class="btn ok" onclick="App.partRead('${P.id}')">✔ 覚えた（+15XP）</button>`}<button class="btn sub" onclick="Drill.start('prog','fill')">🧩 穴埋めドリルで試す</button></div>
+  <div class="row">${prev?`<button class="btn ghost" onclick="App.go('prog','${prev.id}')">◀ ${esc(prev.name)}</button>`:''}<span class="spacer"></span>${next?`<button class="btn ghost" onclick="App.go('prog','${next.id}')">${esc(next.name)} ▶</button>`:''}</div>`;
+}
+
+// ---------- ホーム：カウントダウンと今日のメニュー ----------
+function daysLeft(){ const [y,m,d]=S.examDate.split('-').map(Number), t=new Date(); return Math.round((new Date(y,m-1,d) - new Date(t.getFullYear(),t.getMonth(),t.getDate()))/DAY); }
+// [タグ, 名前, 目標, 押したときの動作, 目安]
+function todayMenu(left){
+  const due=dueIds().length, odd=left%2===1;
+  const review=['review',`復習（今日の分 ${due}問）`,Math.min(20,Math.max(due+doneToday('review'),0)),"App.go('review')",'5分'];
+  const lessonOrPart = COURSE.some(l=>!S.lessons[l.id]) ? ['lesson','DNCL入門コースを1レッスン',1,'App.nextLesson()','15分'] : ['part','部品図鑑を2つ読む',2,'App.nextPart()','10分'];
+  let phase, items;
+  if(left>21){ phase=['1週目：土台づくり','プログラムの書き方と、★3用語を固める週'];
+    items=[COURSE.some(l=>!S.lessons[l.id])?lessonOrPart:null, ['part','部品図鑑を読む',COURSE.some(l=>!S.lessons[l.id])?1:2,'App.nextPart()','5分'], ['trace','トレースドリル',10,"Drill.start('prog','trace')",'15分'], ['term','★3用語クイズ',20,"App.practice('term3')",'10分'], ['s1','第1問型',10,"App.practice('s1')",'10分'], review].filter(Boolean); }
+  else if(left>14){ phase=['2週目：量をこなす','穴埋めと第3問型の大問で「読める」を増やす週'];
+    items=[PARTS.some(p=>!S.parts[p.id])?['part','部品図鑑の残りを読む',2,'App.nextPart()','5分']:null, ['trace','トレースドリル',10,"Drill.start('prog','trace')",'10分'], ['fill','穴埋めドリル',10,"Drill.start('prog','fill')",'10分'], ['kyote3','第3問型の大問',1,"App.go('prog')",'15分'], ['s1','第1問型',10,"App.practice('s1')",'10分'], ['pair','ペアクイズ',10,"App.practice('pair')",'5分'], review].filter(Boolean); }
+  else if(left>7){ phase=['3週目：本番形式','時間を計って解く。模試は1日おき'];
+    items= odd ? [['mock','模試（60分）',1,"App.go('mock')",'60分'], ['review','模試の間違いを復習',Math.min(20,due+doneToday('review')),"App.go('review')",'—']]
+      : [['kyote3','第3問型の大問',1,"App.go('prog')",'15分'], ['fill','穴埋めドリル',10,"Drill.start('prog','fill')",'10分'], ['data','データ分析ドリル（正誤判定など）',10,"App.go('data')",'10分'], ['s1','第1問型',10,"App.practice('s1')",'10分'], ['pair','ペアクイズ',10,"App.practice('pair')",'5分'], review]; }
+  else if(left>1){ phase=['最終週：仕上げ','新しいことより、間違えた所をつぶす'];
+    items= (left===7||left===5||left===3) ? [['mock','模試（60分）',1,"App.go('mock')",'60分'], ['review','間違いの復習',Math.min(20,due+doneToday('review')),"App.go('review')",'—']]
+      : [review, ['term','★3用語クイズ',20,"App.practice('term3')",'10分'], ['pair','ペアクイズ',10,"App.practice('pair')",'5分'], ['trace','トレースドリル',10,"Drill.start('prog','trace')",'10分'], ['s1','第1問型',10,"App.practice('s1')",'10分']]; }
+  else { phase=['前日・当日','軽めに。★3用語と部品図鑑を眺めて、早く寝る'];
+    items=[['term','★3用語クイズ',10,"App.practice('term3')",'5分'], ['part','部品図鑑を見直す',1,"App.go('prog')",'5分']]; }
+  return {phase, items:items.map(([tag,name,goal,act,time])=>({tag,name,goal,act,time,done:doneToday(tag)>=goal}))};
+}
+function planCard(){
+  const left=daysLeft();
+  if(left<0) return `<div class="card"><b>共通テストお疲れさまでした！</b> <small class="muted">（試験日は下の設定で変えられます）</small></div>`;
+  const {phase, items}=todayMenu(left), nd=items.filter(x=>x.done).length;
+  return `<div class="card" style="border:2px solid var(--pri)">
+  <div class="row"><div><div class="muted" style="font-size:13px">共通テスト「情報」まで</div><div style="font-size:30px;font-weight:800;color:var(--pri)">${left===0?'今日が本番！':`あと ${left} 日`}</div></div><span class="spacer"></span>
+  <div style="text-align:right"><div style="font-weight:800">${esc(phase[0])}</div><div class="muted" style="font-size:13px">${esc(phase[1])}</div></div></div>
+  <h3 style="margin:10px 0 6px">📋 今日のメニュー <small class="muted">${nd} / ${items.length} 完了（1日60分の目安）</small></h3>
+  ${items.map(x=>`<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><span style="font-size:18px">${x.done?'✅':'⬜'}</span><span style="${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.name)}</span><small class="muted">${x.time}</small><span class="spacer"></span><small class="muted">${Math.min(doneToday(x.tag),x.goal)} / ${x.goal}</small>${x.done?'':`<button class="btn sm" onclick="${x.act}">やる</button>`}</div>`).join('')}
+  ${nd===items.length?'<p class="done" style="font-weight:800;margin-bottom:0">🎉 今日のメニュー完了！ 余裕があればおまかせ10問や苦手克服へ。</p>':''}</div>`;
+}
 
 // ---------- ネットワーク ----------
 Views.net = () => Net.render();
@@ -487,25 +597,28 @@ Views.review = () => {
   <div class="card row"><button class="btn" onclick="App.reviewStart()" ${due.length?'':'disabled'}>▶ 今日の復習を始める（${Math.min(due.length,20)}問）</button>
   <button class="btn ng" onclick="App.wrongStart()" ${wrong.length?'':'disabled'}>間違いノートを解き直す</button></div>
   <h2>📕 間違いノート</h2>${wrong.length?wrong.map(id=>{ const q=getItem(id); return `<details class="card"><summary><span class="pill ${q.u}">${UNITS[q.u].icon}</span> ${esc(q.q.split('\n').slice(0,2).join(' ').slice(0,80))}</summary>
-    <div class="qtext" style="font-size:15px;margin-top:10px">${nl2br(q.q)}</div><div><b>正解：${LABEL[q.a]} ${esc(q.c[q.a])}</b></div><div class="exp">${q.e}</div></details>`; }).join(''):'<div class="card muted">間違えた問題はありません。問題を解くと、間違えた問題がここに集まります。</div>'}`;
+    <div class="qtext" style="font-size:15px;margin-top:10px">${nl2br(q.q)}</div>${q.html||''}<div><b>正解：${LABEL[q.a]} ${esc(q.c[q.a])}</b></div><div class="exp">${q.e}</div></details>`; }).join(''):'<div class="card muted">間違えた問題はありません。問題を解くと、間違えた問題がここに集まります。</div>'}`;
 };
 
 // ---------- 用語辞典 ----------
-let dictQ='', dictU='all';
+let dictQ='', dictU='all', dictR=0;
+const stars = r => `<span title="重要度" style="color:#f59f00;font-size:12px;white-space:nowrap">${'★'.repeat(r||2)}<span style="color:#ddd">${'★'.repeat(3-(r||2))}</span></span>`;
 Views.dict = () => `<h1>📚 用語辞典</h1>
   <input class="search" id="dq" placeholder="用語や説明で検索（例：暗号、ビット、尺度）" value="${esc(dictQ)}" oninput="App.dictSearch(this.value)">
   <div class="row" style="margin:10px 0"><div class="seg"><button class="${dictU==='all'?'on':''}" onclick="App.dictUnit('all')">すべて</button>${TEXTBOOK.map(u=>`<button class="${dictU===u.id?'on':''}" onclick="App.dictUnit('${u.id}')">${u.icon} ${esc(u.title)}</button>`).join('')}</div>
-  <span class="spacer"></span><button class="btn sub sm" onclick="App.practice('term')">📚 用語クイズ</button></div>
+  <div class="seg">${[[0,'重要度：全部'],[3,'★★★'],[2,'★★'],[1,'★']].map(([r,n])=>`<button class="${dictR===r?'on':''}" onclick="App.dictRank(${r})">${n}</button>`).join('')}</div>
+  <span class="spacer"></span><button class="btn sub sm" onclick="App.practice('term3')">★3 用語クイズ</button><button class="btn sub sm" onclick="App.practice('term')">📚 用語クイズ</button></div>
+  <p class="muted" style="margin-top:0">★★★＝共テ頻出・必ず覚える　★★＝覚えておくと安心　★＝余裕があれば</p>
   <div class="card" id="dlist">${dictListHTML()}</div>`;
 function dictListHTML(){
   const q=dictQ.trim().toLowerCase();
-  const list=DICT.filter(d=>(dictU==='all'||d.u===dictU) && (!q || d.w.toLowerCase().includes(q) || d.d.toLowerCase().includes(q)));
+  const list=DICT.filter(d=>(dictU==='all'||d.u===dictU) && (!dictR||d.r===dictR) && (!q || d.w.toLowerCase().includes(q) || d.d.toLowerCase().includes(q)));
   if(!list.length) return '<span class="muted">見つかりませんでした。</span>';
-  return `<div class="muted">${list.length}語</div>`+list.map(d=>`<div class="term"><div class="row"><span class="pill ${d.u}">${UNITS[d.u].icon}</span><b>${esc(d.w)}</b><span class="spacer"></span><a href="javascript:void 0" onclick="App.openChapter('${d.ch}')" style="font-size:13px">📘 ${esc(CH[d.ch].title)}</a></div><div>${esc(d.d)}</div></div>`).join('');
+  return `<div class="muted">${list.length}語</div>`+list.map(d=>`<div class="term"><div class="row"><span class="pill ${d.u}">${UNITS[d.u].icon}</span><b>${esc(d.w)}</b>${stars(d.r)}<span class="spacer"></span>${CH[d.ch]?`<a href="javascript:void 0" onclick="App.openChapter('${d.ch}')" style="font-size:13px">📘 ${esc(CH[d.ch].title)}</a>`:''}</div><div>${esc(d.d)}</div></div>`).join('');
 }
 
 // ================= ルーター・操作 =================
-const NAV = [['home','🏠 ホーム'],['textbook','📘 教科書'],['practice','✏️ 演習'],['kyote','📝 共テ型'],['mock','⏱️ 模試'],['dncl','💻 DNCL'],['drill','🧮 計算'],['data','📊 データ'],['net','📡 ネット'],['review','🔁 復習'],['dict','📚 辞典']];
+const NAV = [['home','🏠 ホーム'],['prog','🧩 第3問'],['textbook','📘 教科書'],['practice','✏️ 演習'],['kyote','📝 共テ型'],['mock','⏱️ 模試'],['dncl','💻 DNCL'],['drill','🧮 計算'],['data','📊 データ'],['net','📡 ネット'],['review','🔁 復習'],['dict','📚 辞典']];
 function ask(msg, yes, label='OK'){
   const d=document.createElement('div');
   d.style.cssText='position:fixed;inset:0;background:rgba(20,30,60,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
@@ -540,8 +653,12 @@ const App = {
     else if(mode==='weak') gen=()=>weightedPick(pool,10,q=>{ const s=S.q[q.id], ur=unitRate(q.u); return 1 + (ur===null?0:(1-ur)*4) + (s&&s.last===false?6:0) + (s?(1-s.c/s.a)*3:1.5); });
     else if(mode==='new'){ gen=()=>{ const n=pool.filter(q=>!S.q[q.id]); return R.shuffle(n.length?n:pool).slice(0,10); }; if(!pool.some(q=>!S.q[q.id])) toast('未回答の問題はありません。ランダムに出題します'); }
     else if(mode==='all') gen=()=>[...pool].sort((a,b)=>CHAPTERS.findIndex(c=>c.id===a.ch)-CHAPTERS.findIndex(c=>c.id===b.ch));
+    else if(mode==='s1'){ const sp=QUESTIONS.filter(q=>q.s1&&(pUnit==='all'||q.u===pUnit));
+      gen=()=>weightedPick(sp,10,q=>{ const s=S.q[q.id]; return 1+(!s?2:0)+(s&&s.last===false?5:0)+(s&&s.due<=Date.now()?2:0); }); }
+    else if(mode==='pair') gen=()=>weightedPick(PAIRS.map((_,i)=>i),10,i=>{ const s=S.q['p:'+i]; return 1+(!s?2:0)+(s&&s.last===false?5:0); }).map(pairQuestion);
+    else if(mode==='term3') gen=()=>weightedPick(DICT.filter(d=>d.r===3&&(pUnit==='all'||d.u===pUnit)),10,d=>{ const s=S.q['d:'+d.w]; return 1+(!s?2:0)+(s&&s.last===false?5:0)+(s&&s.due<=Date.now()?2:0); }).map(d=>termQuestion(d.w));
     else gen=()=>R.shuffle(DICT.filter(d=>pUnit==='all'||d.u===pUnit)).slice(0,10).map(d=>termQuestion(d.w));
-    this.startQuiz(gen(), {title, back:'practice', regen:gen});
+    this.startQuiz(gen(), {title:title||{s1:'第1問型10問',pair:'ペアクイズ',term3:'★3用語クイズ'}[mode], back:this.view==='quiz'?'practice':(this.view||'practice'), regen:gen});
   },
   weakStart(u){ pUnit=u; this.practice('weak'); },
   quickStart(){
@@ -554,6 +671,25 @@ const App = {
   loadSample(i){ if(i==='') return; $('#dcode').value=DNCL_SAMPLES[+i].code; Dn.edited(); Dn.reset(); },
   dictSearch(v){ dictQ=v; $('#dlist').innerHTML=dictListHTML(); },
   dictUnit(u){ dictU=u; this.render(); },
+  dictRank(r){ dictR=r; this.render(); },
+  setExam(v){ if(/^\d{4}-\d{2}-\d{2}$/.test(v)){ S.examDate=v; save(); this.render(); } },
+  openCode(code){ S.dnclCode=code; save(); this.go('dncl'); },
+  runSnip(i){
+    const box=document.getElementById('snip'+i); if(!box) return; let html;
+    try { const r=ProgUtil.run(SNIPS[i]); S.counts.dncl++; touchDay(); save();
+      html=`<div class="output">${r.out.length?r.out.map(esc).join('\n'):'（表示なし）'}</div><details style="margin-top:6px"><summary class="muted">トレース表を見る（各行を実行した直後の変数）</summary>${ProgUtil.traceHTML(r.trace,60)}</details>`; }
+    catch(e){ html=`<div class="output"><span class="err">⚠ ${e.line?e.line+'行目：':''}${esc(e.message)}</span></div>`; }
+    box.innerHTML=html;
+  },
+  lessonQuiz(id){
+    const L=COURSE.find(x=>x.id===id), items=L.qs.map((_,i)=>LQMAP[`c:${id}-${i}`]);
+    this.startQuiz(items, {title:`${L.id} ${L.title}：確認問題`, back:'prog-'+id, onFinish:(ok,n)=>{
+      if(ok>=n-1 && !S.lessons[id]){ S.lessons[id]=today(); tick('lesson'); addXP(40); checkBadges(); save(); hud(); return `<p class="done" style="font-weight:800">🎉 ${L.id} 修了！（+40XP）</p>`; }
+      return ok>=n-1 ? '<p class="done">修了済みです</p>' : `<p class="muted">${n-1}問以上正解で修了です。本文を読み直してもう一度。</p>`; }});
+  },
+  partRead(id){ if(!S.parts[id]){ S.parts[id]=today(); tick('part'); touchDay(); addXP(15); checkBadges(); save(); } this.render(); },
+  nextLesson(){ const L=COURSE.find(l=>!S.lessons[l.id]); this.go('prog', L?L.id:R.pick(COURSE).id); },
+  nextPart(){ const P=PARTS.find(p=>!S.parts[p.id]); this.go('prog', P?P.id:R.pick(PARTS).id); },
   monteCarlo(btn){
     const out=btn.parentElement.querySelector('.mc-out'); const N=10000, W=220; let inside=0, dots='';
     for(let i=0;i<N;i++){ const x=Math.random(), y=Math.random(), ok=x*x+y*y<=1; if(ok) inside++; if(i<1500) dots+=`<circle cx="${x*W}" cy="${W-y*W}" r="1.6" fill="${ok?'#3b5bdb':'#e8590c'}"/>`; }
@@ -564,7 +700,7 @@ const App = {
     const fallback=()=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML='<p class="muted" style="margin-top:0">次の文字列をすべてコピーして、メモなどに保存してください。</p><textarea readonly style="width:100%;height:120px"></textarea>'; d.querySelector('textarea').value=t; $('#app').appendChild(d); d.scrollIntoView(); };
     try { navigator.clipboard.writeText(t).then(()=>toast('記録をクリップボードにコピーしました'), fallback); } catch(e){ fallback(); } },
   importData(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>this.importText(t)); },
-  importText(t){ { try{ const o=JSON.parse(t); if(typeof o!=='object'||o===null||!('xp' in o)) throw 0; S=Object.assign(blank(),o); S.counts=Object.assign(blank().counts,S.counts); save(); toast('記録を読み込みました'); this.render(); }catch(e){ toast('⚠ 読み込めないデータです'); } } },
+  importText(t){ { try{ const o=JSON.parse(t); if(typeof o!=='object'||o===null||!('xp' in o)) throw 0; S=Object.assign(blank(),o); S.counts=Object.assign(blank().counts,S.counts); fixS(); save(); toast('記録を読み込みました'); this.render(); }catch(e){ toast('⚠ 読み込めないデータです'); } } },
   importPrompt(){ const t=$('#imptext').value.trim(); if(t) this.importText(t); },
   reset(){ ask('学習記録・バッジ・レベルをすべて消去します。よろしいですか？', ()=>{ S=blank(); save(); MOCK=null; toast('記録を消去しました'); this.render(); }, '消去する'); }
 };
