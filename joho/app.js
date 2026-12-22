@@ -200,9 +200,8 @@ const Views = {};
 Views.home = () => {
   const L=levelInfo(S.xp), t=S.days[today()]||0, due=dueIds().length;
   const weakest = TEXTBOOK.map(u=>({u,r:unitRate(u.id)})).filter(x=>x.r!==null).sort((a,b)=>a.r-b.r)[0];
-  const tiles=[['prog','🧩','第3問対策','入門コース・部品図鑑・トレース'],['textbook','📘','教科書','4分野22章を図解で'],['practice','✏️','問題演習','単元別・苦手優先・用語'],['kyote','📝','共テ型問題','長文・会話文・プログラム'],
-    ['mock','⏱️','模試モード','60分・100点満点'],['dncl','💻','DNCLシミュレーター','1行ずつ実行・トレース'],['drill','🧮','計算ドリル','2進数・論理回路・データ量'],
-    ['data','📊','データ分析','散布図・箱ひげ図を無限演習'],['net','📡','ネットワーク図解','パケット・暗号をアニメで'],['review','🔁','復習',`今日の復習 ${due}問`],['dict','📚','用語辞典',`${DICT.length}語を検索`]];
+  const tiles=[['q1','①','第1問　小問集合（20点）','用語・ペアクイズ・計算'],['q2','②','第2問　総合問題（30点）','会話文・資料の読み取り'],['prog','③','第3問　プログラム（25点）','入門コース・部品図鑑・トレース'],['q4','④','第4問　データの活用（25点）','箱ひげ図・散布図・正誤判定'],
+    ['mock','⏱️','模試','60分・100点満点'],['review','🔁','復習',`今日の復習 ${due}問`],['lib','📚','調べる','教科書・用語辞典・シミュレーター']];
   const mocks=S.mocks.slice(-8);
   return `${planCard()}<div class="card" style="background:linear-gradient(135deg,#1f2a4d,#3b5bdb);color:#fff">
     <div class="row"><div><div style="font-size:13px;opacity:.85">共通テスト「情報I」対策</div><div style="font-size:26px;font-weight:800">Lv.${L.lv}　🔥 ${S.streak}日連続</div></div><span class="spacer"></span>
@@ -281,6 +280,9 @@ Views.practice = () => {
 
 // ---------- 共テ型 ----------
 const TYPE_NAME = {gen:'第2問型（総合問題）', prog:'第3問型（プログラミング）', data:'第4問型（データの活用）'};
+const kyoteGrid = t => `<div class="grid">${KYOTE.filter(k=>k.type===t).map(k=>{ const r=S.kyote[k.id];
+  return `<button class="tile" onclick="App.go('kyote','${k.id}')"><span class="pill ${k.u}">${UNITS[k.u].icon} ${esc(UNITS[k.u].title)}</span><b>${esc(k.title)}</b><small>小問${k.qs.length}問　${r?`<span class="done">最高 ${r.best}/${k.qs.length}</span>`:'未挑戦'}</small></button>`; }).join('')}</div>`;
+const TYPE_HOME = {gen:'q2', prog:'prog', data:'q4'};
 Views.kyote = (param) => {
   if(param){ const k=KYOTE.find(x=>x.id===param); if(k) return Kyote.view(k); }
   return `<h1>📝 共テ型問題</h1><p class="muted">本番と同じ形式の大問（オリジナル問題）です。問題文・会話文・資料を読んで、小問に答えます。プログラムは「共通テスト用プログラム表記」で書かれています。</p>
@@ -292,7 +294,7 @@ const Kyote = {
   cur:null, ans:{},
   view(k){
     this.cur=k; this.ans={};
-    return `<div class="row"><button class="btn ghost sm" onclick="App.go('kyote')">◀ 一覧</button><span class="pill ${k.u}">${TYPE_NAME[k.type]}</span></div>
+    return `<div class="row"><button class="btn ghost sm" onclick="App.go('${TYPE_HOME[k.type]}')">◀ 戻る</button><span class="pill ${k.u}">${TYPE_NAME[k.type]}</span></div>
     <h1>${esc(k.title)}</h1><div class="card"><div class="passage">${k.text}${k.code?codeBlock(k.code):''}</div>
     ${k.qs.map((q,i)=>`<div class="subq" id="ks${i}"><div class="qtext" style="font-size:16px">問${i+1}　${q.q}</div>
       <div class="choices">${q.c.map((c,j)=>`<button class="choice" onclick="Kyote.pick(${i},${j})"><span class="no">${LABEL[j]}</span><span>${esc(c)}</span></button>`).join('')}</div><div class="kfb"></div></div>`).join('')}
@@ -309,7 +311,7 @@ const Kyote = {
       S.kyote[k.id]={best:Math.max(sc,prev?prev.best:0), last:sc, date:today()}; tick(k.type==='prog'?'kyote3':'kyote'); addXP(30); checkBadges(); save(); hud();
       $('#kdone').innerHTML=`<div class="exp" style="margin-top:18px"><div class="verdict">結果：${sc} / ${k.qs.length} 問正解（+30XP）</div>
         <div class="row" style="margin-top:8px">${k.full?`<button class="btn" onclick="App.openInDncl('${k.id}')">💻 完成したプログラムをDNCLで動かす</button>`:''}
-        <button class="btn sub" onclick="App.go('kyote','${k.id}')">もう一度</button><button class="btn ghost" onclick="App.go('kyote')">一覧へ</button></div></div>`;
+        <button class="btn sub" onclick="App.go('kyote','${k.id}')">もう一度</button><button class="btn ghost" onclick="App.go('${TYPE_HOME[k.type]}')">戻る</button></div></div>`;
     }
   }
 };
@@ -463,7 +465,7 @@ const Drill = {
   },
   next(){
     const pid=R.pick(this.ids), d=DRILLS.find(x=>x.id===pid); this.d=d; this.g=d.gen(); this.done=false;
-    const g=this.g, back={calc:'drill',data:'data',prog:'prog'}[this.cat];
+    const g=this.g, back={calc:'drill',data:'q4',prog:'prog'}[this.cat];
     $('#app').innerHTML=`<div class="row"><button class="btn ghost sm" onclick="App.go('${back}')">◀ 一覧</button><h1 style="margin:0">${d.icon} ${esc(this.ids.length>1?'ミックス':d.name)}</h1><span class="spacer"></span><b id="dscore">${this.ok} / ${this.n} 正解</b></div>
     <div class="card qbox" style="margin-top:12px"><div class="qhead"><span class="pill ${d.u}">${esc(d.name)}</span>${g.sub?`<span class="muted">${esc(g.sub)}</span>`:''}<span class="spacer"></span><span class="muted">無限に出題されます</span></div>
     <div class="qtext">${nl2br(g.q)}</div>${g.html?`<div style="text-align:center;margin-bottom:12px">${g.html}</div>`:''}
@@ -498,8 +500,8 @@ document.addEventListener('keydown', e => {
   if(Drill.done && e.key==='Enter'){ e.preventDefault(); Drill.next(); }
   else if(!Drill.done && Drill.g && Drill.g.c && /^[0-7]$/.test(e.key)){ const b=document.querySelector(`.choice[data-k="${e.key}"]`); if(b) b.click(); }
 });
-const drillList = (cat, title, desc) => `<h1>${title}</h1><p class="muted">${desc}</p>
-  <div class="grid"><button class="tile" onclick="Drill.start('${cat}','mix')" style="border-color:var(--pri)"><span class="ic">🎲</span><b>ミックス</b><small>全種類からランダムに出題</small></button>
+const drillList = (cat, title, desc) => `<h1>${title}</h1><p class="muted">${desc}</p>${drillGrid(cat)}`;
+const drillGrid = cat => `<div class="grid"><button class="tile" onclick="Drill.start('${cat}','mix')" style="border-color:var(--pri)"><span class="ic">🎲</span><b>ミックス</b><small>全種類からランダムに出題</small></button>
   ${DRILLS.filter(d=>d.cat===cat).map(d=>`<button class="tile" onclick="Drill.start('${cat}','${d.id}')"><span class="ic">${d.icon}</span><b>${esc(d.name)}</b><small><span class="pill ${d.u}">${UNITS[d.u].icon} ${esc(UNITS[d.u].title)}</span></small></button>`).join('')}</div>`;
 Views.drill = () => drillList('calc','🧮 計算ドリル','2進数・16進数・2の補数・論理演算・データ量などを、毎回ちがう数値で無限に練習できます。答えを入力してEnterで答え合わせ、もう一度Enterで次の問題へ進みます。');
 Views.data = () => drillList('data','📊 データ分析ドリル','散布図・箱ひげ図・ヒストグラム・クロス集計・時系列グラフを毎回ランダムに作って出題します。共テ第4問の読み取り対策に。「正誤判定」は共テで一番よく出る「正しいものを選べ」の形式です。');
@@ -548,6 +550,41 @@ function partView(P){
   <div class="row">${prev?`<button class="btn ghost" onclick="App.go('prog','${prev.id}')">◀ ${esc(prev.name)}</button>`:''}<span class="spacer"></span>${next?`<button class="btn ghost" onclick="App.go('prog','${next.id}')">${esc(next.name)} ▶</button>`:''}</div>`;
 }
 
+// ---------- 大問ごとのページ ----------
+const tile = (act, ic, name, sub, hi) => `<button class="tile" onclick="${act}"${hi?' style="border-color:var(--pri)"':''}><span class="ic">${ic}</span><b>${name}</b><small>${sub}</small></button>`;
+const lastMock = i => { const m=S.mocks[S.mocks.length-1]; return m&&m.sec ? `<span class="pill u3">このアプリの模試（前回）：${m.sec[i]}点</span>` : ''; };
+Views.q1 = () => `<h1>① 第1問 対策 <small class="muted">小問集合・20点</small></h1>
+  <div class="card"><p style="margin:0">4分野から知識を問う小問が並ぶ大問。<b>読解力ではなく「知っているか」で決まる</b>ので、用語を覚えるほど点が伸びる。まずは「第1問型」と「★3用語」を毎日。</p>${lastMock(0)}</div>
+  <h2>毎日やる</h2><div class="grid">
+  ${tile("App.practice('s1')",'🎯','第1問型10問',`本番の第1問と同じ形式（${QUESTIONS.filter(q=>q.s1).length}問）　今日 ${doneToday('s1')}問`,1)}
+  ${tile("App.practice('term3')",'⭐','★3用語クイズ10問',`共テ頻出の${DICT.filter(d=>d.r===3).length}語から　今日 ${doneToday('term')}問`)}
+  ${tile("App.practice('pair')",'⚖️','ペアクイズ10問',`まぎらわしい2語の見分け（${PAIRS.length}組）　今日 ${doneToday('pair')}問`)}</div>
+  <h2>計算問題（2進数・論理回路・データ量など）</h2><div class="grid">
+  ${tile("Drill.start('calc','mix')",'🎲','計算ドリル　ミックス','全種類からランダムに')}
+  ${tile("App.go('drill')",'🧮','計算ドリル　種類を選ぶ','2進数・補数・論理回路・サブネットなど17種')}</div>
+  <h2>分野別にじっくり</h2><div class="grid">
+  ${tile("App.go('practice')",'✏️','分野別の問題演習','分野・章ごと／苦手優先／未回答')}
+  ${tile("App.practice('term')",'📚','用語クイズ（全部）',`${DICT.length}語から`)}
+  ${tile("App.go('dict')",'🔎','用語辞典','★の重要度で絞り込める')}</div>`;
+Views.q2 = () => `<h1>② 第2問 対策 <small class="muted">総合問題・30点</small></h1>
+  <div class="card"><p style="margin:0">会話文や資料を読んで答える大問。<b>文章を読む力が一番活きる</b>ので、ここは得点源にしやすい。知識は第1問の勉強がそのまま使えるから、ここでは大問を解いて形式に慣れるだけで十分。</p>${lastMock(1)}</div>
+  <h2>第2問型の大問</h2>${kyoteGrid('gen')}
+  <h2>関連する知識</h2><div class="grid">
+  ${tile("App.go('net')",'📡','ネットワーク図解','パケット・DNS・暗号をアニメで')}
+  ${tile("App.practice('s1')",'🎯','第1問型10問','知識の確認に')}</div>`;
+Views.q4 = () => `<h1>④ 第4問 対策 <small class="muted">データの活用・25点</small></h1>
+  <div class="card"><p style="margin:0">グラフや表を読み取る大問。<b>「正しいものを選べ」が多いので、選択肢を1つずつ図と照らし合わせる</b>のがコツ。箱ひげ図の正誤判定から始めるのがおすすめ。</p>${lastMock(3)}</div>
+  <h2>データ分析ドリル（無限に出題）</h2>${drillGrid('data')}
+  <h2>第4問型の大問</h2>${kyoteGrid('data')}
+  <div class="card row" style="margin-top:14px"><span>用語（中央値・四分位範囲・相関係数など）を確認：</span><button class="btn sub sm" onclick="App.openChapter('${(TEXTBOOK.find(u=>u.id==='u4')||TEXTBOOK[3]).chapters[0].id}')">📘 教科書「データの活用」</button></div>`;
+Views.lib = () => `<h1>📚 調べる・ツール</h1><p class="muted">分からない言葉を調べたり、自分でプログラムを動かしたりする場所。</p><div class="grid">
+  ${tile("App.go('textbook')",'📘','教科書','4分野22章を図解で')}
+  ${tile("App.go('dict')",'🔎','用語辞典',`${DICT.length}語を検索・★で絞り込み`)}
+  ${tile("App.go('dncl')",'💻','DNCLシミュレーター','プログラムを1行ずつ実行')}
+  ${tile("App.go('net')",'📡','ネットワーク図解','パケット・暗号をアニメで')}
+  ${tile("App.go('kyote')",'📝','共テ型の大問（全部）',`${KYOTE.length}題の一覧`)}
+  ${tile("App.go('practice')",'✏️','問題演習（全部）',`${QUESTIONS.length}問を分野・章ごとに`)}</div>`;
+
 // ---------- ホーム：カウントダウンと今日のメニュー ----------
 function daysLeft(){ const [y,m,d]=S.examDate.split('-').map(Number), t=new Date(); return Math.round((new Date(y,m-1,d) - new Date(t.getFullYear(),t.getMonth(),t.getDate()))/DAY); }
 // [タグ, 名前, 目標, 押したときの動作, 目安]
@@ -562,7 +599,7 @@ function todayMenu(left){
     items=[PARTS.some(p=>!S.parts[p.id])?['part','部品図鑑の残りを読む',2,'App.nextPart()','5分']:null, ['trace','トレースドリル',10,"Drill.start('prog','trace')",'10分'], ['fill','穴埋めドリル',10,"Drill.start('prog','fill')",'10分'], ['kyote3','第3問型の大問',1,"App.go('prog')",'15分'], ['s1','第1問型',10,"App.practice('s1')",'10分'], ['pair','ペアクイズ',10,"App.practice('pair')",'5分'], review].filter(Boolean); }
   else if(left>7){ phase=['3週目：本番形式','時間を計って解く。模試は1日おき'];
     items= odd ? [['mock','模試（60分）',1,"App.go('mock')",'60分'], ['review','模試の間違いを復習',Math.min(20,due+doneToday('review')),"App.go('review')",'—']]
-      : [['kyote3','第3問型の大問',1,"App.go('prog')",'15分'], ['fill','穴埋めドリル',10,"Drill.start('prog','fill')",'10分'], ['data','データ分析ドリル（正誤判定など）',10,"App.go('data')",'10分'], ['s1','第1問型',10,"App.practice('s1')",'10分'], ['pair','ペアクイズ',10,"App.practice('pair')",'5分'], review]; }
+      : [['kyote3','第3問型の大問',1,"App.go('prog')",'15分'], ['fill','穴埋めドリル',10,"Drill.start('prog','fill')",'10分'], ['data','データ分析ドリル（正誤判定など）',10,"App.go('q4')",'10分'], ['s1','第1問型',10,"App.practice('s1')",'10分'], ['pair','ペアクイズ',10,"App.practice('pair')",'5分'], review]; }
   else if(left>1){ phase=['最終週：仕上げ','新しいことより、間違えた所をつぶす'];
     items= (left===7||left===5||left===3) ? [['mock','模試（60分）',1,"App.go('mock')",'60分'], ['review','間違いの復習',Math.min(20,due+doneToday('review')),"App.go('review')",'—']]
       : [review, ['term','★3用語クイズ',20,"App.practice('term3')",'10分'], ['pair','ペアクイズ',10,"App.practice('pair')",'5分'], ['trace','トレースドリル',10,"Drill.start('prog','trace')",'10分'], ['s1','第1問型',10,"App.practice('s1')",'10分']]; }
@@ -618,7 +655,10 @@ function dictListHTML(){
 }
 
 // ================= ルーター・操作 =================
-const NAV = [['home','🏠 ホーム'],['prog','🧩 第3問'],['textbook','📘 教科書'],['practice','✏️ 演習'],['kyote','📝 共テ型'],['mock','⏱️ 模試'],['dncl','💻 DNCL'],['drill','🧮 計算'],['data','📊 データ'],['net','📡 ネット'],['review','🔁 復習'],['dict','📚 辞典']];
+const NAV = [['home','🏠 ホーム'],['q1','① 第1問'],['q2','② 第2問'],['prog','③ 第3問'],['q4','④ 第4問'],['mock','⏱️ 模試'],['review','🔁 復習'],['lib','📚 調べる']];
+// 各画面がどのタブに属するか
+const NAV_OF = {practice:'q1', drill:'q1', data:'q4', textbook:'lib', dict:'lib', dncl:'lib', net:'lib', kyote:'lib'};
+const navOf = (v, p) => { if(v==='kyote'&&p){ const k=KYOTE.find(x=>x.id===p); if(k) return TYPE_HOME[k.type]; } return NAV_OF[v]||v; };
 function ask(msg, yes, label='OK'){
   const d=document.createElement('div');
   d.style.cssText='position:fixed;inset:0;background:rgba(20,30,60,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
@@ -632,8 +672,9 @@ const App = {
   render(){
     const hs=location.hash.slice(1)||'home', k=hs.indexOf('-'), v=k<0?hs:hs.slice(0,k), p=k<0?undefined:hs.slice(k+1); this.view=Views[v]?v:'home'; this.param=p;
     Dn.stopAuto && D.auto && Dn.stopAuto();
-    $('#nav').innerHTML=NAV.map(([k,n])=>`<button class="${k===this.view?'on':''}" onclick="App.go('${k}')">${n}</button>`).join('');
-    $('#app').innerHTML=Views[this.view](p);
+    $('#nav').innerHTML=NAV.map(([k,n])=>`<button class="${k===navOf(this.view,p)?'on':''}" onclick="App.go('${k}')">${n}</button>`).join('');
+    const grp=NAV_OF[this.view], crumb = grp && !p && grp!==this.view ? `<div style="margin-bottom:6px"><button class="btn ghost sm" onclick="App.go('${grp}')">◀ ${NAV.find(n=>n[0]===grp)[1]}へ</button></div>` : '';
+    $('#app').innerHTML=crumb+Views[this.view](p);
     if(this.view==='dncl') Dn.after();
     if(this.view==='net') Net.after();
     document.documentElement.style.setProperty('--hh', $('.sticky').offsetHeight+'px');
