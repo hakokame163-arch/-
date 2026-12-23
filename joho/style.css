@@ -149,3 +149,6 @@ svg text{font-family:inherit}
   .hud span{padding:2px 8px}
   .weak{grid-template-columns:100px 1fr 48px}
 }
+/* 問題に戻るバー */
+.retbar{position:sticky;top:calc(var(--hh,92px) + 6px);z-index:6;display:flex;gap:8px;align-items:center;background:#fff8e1;border:2px solid #ffd43b;border-radius:12px;padding:8px 10px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.retbar .btn:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

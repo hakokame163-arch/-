@@ -144,7 +144,7 @@ const unitRate = u => { const x=S.unit[u]; return x&&x.a ? x.c/x.a : null; };
 // ================= クイズ実行 =================
 const Quiz = {
   start(items, opt={}){
-    this.items=items.filter(Boolean).map(shuf); this.i=0; this.ok=0; this.wrong=[]; this.opt=opt; this.answered=false;
+    RET=null; this.items=items.filter(Boolean).map(shuf); this.i=0; this.ok=0; this.wrong=[]; this.opt=opt; this.answered=false;
     if(!this.items.length){ $('#app').innerHTML=`<div class="card">出題できる問題がありません。<br><button class="btn" onclick="App.go('${opt.back||'practice'}')">戻る</button></div>`; return; }
     this.render();
   },
@@ -156,19 +156,29 @@ const Quiz = {
       <div class="qtext">${nl2br(q.q)}</div>${q.html||''}
       <div class="choices">${q.c.map((c,k)=>`<button class="choice" data-k="${k}" onclick="Quiz.answer(${k})"><span class="no">${LABEL[k]}</span><span>${esc(c)}</span></button>`).join('')}</div>
       <div id="qfb"></div></div>`;
-    this.answered=false;
+    this.answered=false; this.lastK=null;
   },
   answer(k){
-    if(this.answered) return; this.answered=true;
+    if(this.answered) return; this.answered=true; this.lastK=k;
     const q=this.items[this.i], ok=k===q.a;
-    document.querySelectorAll('.choice').forEach((b,j)=>{ b.disabled=true; if(j===q.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong'); });
     if(ok) this.ok++; else this.wrong.push(q);
     record(q.id, q.u, q.ch, ok, {srs:true, review:this.opt.review, tag:tagOf(q)});
+    this.showFb(k);
+    $('#qnext').focus();
+  },
+  // 他の画面から戻ってきたとき：同じ問題を、答えた状態のまま表示し直す（記録はしない）
+  restore(){
+    App.view='quiz'; $('#nav').querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+    const k=this.lastK; this.render();
+    if(k!==null && k!==undefined){ this.answered=true; this.lastK=k; this.showFb(k); }
+  },
+  showFb(k){
+    const q=this.items[this.i], ok=k===q.a;
+    document.querySelectorAll('.choice').forEach((b,j)=>{ b.disabled=true; if(j===q.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong'); });
     const last=this.i===this.items.length-1;
     $('#qfb').innerHTML=`<div class="exp ${ok?'ok':'ng'}"><div class="verdict ${ok?'ok':'ng'}">${ok?'⭕ 正解！':'❌ 不正解… 正解は '+LABEL[q.a]}</div>${q.e}
-      ${CH[q.ch]?`<div style="margin-top:6px"><a href="javascript:void 0" onclick="App.openChapter('${q.ch}')">📘 教科書「${esc(CH[q.ch].title)}」を読む</a></div>`:''}</div>
+      ${CH[q.ch]?`<div style="margin-top:6px"><a href="javascript:void 0" onclick="App.leave();App.openChapter('${q.ch}')">📘 教科書「${esc(CH[q.ch].title)}」を読む</a></div>`:''}</div>
       <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn" id="qnext" onclick="Quiz.next()">${last?'結果を見る':'次の問題 ▶'}</button></div>`;
-    $('#qnext').focus();
   },
   next(){ if(this.i<this.items.length-1){ this.i++; this.render(); window.scrollTo(0,0); } else this.finish(); },
   finish(){
@@ -292,26 +302,33 @@ Views.kyote = (param) => {
 function codeBlock(code){ return `<pre class="dncl">${code.split('\n').map((l,i)=>`<span class="ln">(${String(i+1).padStart(2,'0')})</span>${esc(l).replace(/【(.+?)】/g,'<span style="border:1.5px solid #ffd43b;padding:0 6px;color:#ffd43b;font-weight:800">$1</span>')}`).join('\n')}</pre>`; }
 const Kyote = {
   cur:null, ans:{},
+  keep:false,
   view(k){
-    this.cur=k; this.ans={};
+    if(!(this.keep && this.cur===k)){ this.ans={}; RET=null; }
+    this.keep=false; this.cur=k;
+    const A=this.ans, done=Object.keys(A).length===k.qs.length;
     return `<div class="row"><button class="btn ghost sm" onclick="App.go('${TYPE_HOME[k.type]}')">◀ 戻る</button><span class="pill ${k.u}">${TYPE_NAME[k.type]}</span></div>
     <h1>${esc(k.title)}</h1><div class="card"><div class="passage">${k.text}${k.code?codeBlock(k.code):''}</div>
     ${k.qs.map((q,i)=>`<div class="subq" id="ks${i}"><div class="qtext" style="font-size:16px">問${i+1}　${q.q}</div>
-      <div class="choices">${q.c.map((c,j)=>`<button class="choice" onclick="Kyote.pick(${i},${j})"><span class="no">${LABEL[j]}</span><span>${esc(c)}</span></button>`).join('')}</div><div class="kfb"></div></div>`).join('')}
-    <div id="kdone"></div></div>`;
+      <div class="choices">${q.c.map((c,j)=>`<button class="choice ${A[i]===undefined?'':j===q.a?'right':j===A[i]?'wrong':''}" ${A[i]===undefined?'':'disabled'} onclick="Kyote.pick(${i},${j})"><span class="no">${LABEL[j]}</span><span>${esc(c)}</span></button>`).join('')}</div><div class="kfb">${A[i]===undefined?'':this.fbHTML(i)}</div></div>`).join('')}
+    <div id="kdone">${done?this.doneHTML():''}</div></div>`;
   },
+  fbHTML(i){ const q=this.cur.qs[i], ok=this.ans[i]===q.a;
+    return `<div class="exp ${ok?'ok':'ng'}"><span class="verdict ${ok?'ok':'ng'}">${ok?'⭕ 正解':'❌ 不正解（正解 '+LABEL[q.a]+'）'}</span><br>${q.e}</div>`; },
+  doneHTML(){ const k=this.cur, sc=k.qs.filter((q,x)=>this.ans[x]===q.a).length;
+    return `<div class="exp" style="margin-top:18px"><div class="verdict">結果：${sc} / ${k.qs.length} 問正解（+30XP）</div>
+        <div class="row" style="margin-top:8px">${k.full?`<button class="btn" onclick="App.leave();App.openInDncl('${k.id}')">💻 完成したプログラムをDNCLで動かす</button>`:''}
+        <button class="btn sub" onclick="App.go('kyote','${k.id}')">もう一度</button><button class="btn ghost" onclick="App.go('${TYPE_HOME[k.type]}')">戻る</button></div></div>`; },
   pick(i,j){
     if(this.ans[i]!==undefined) return; this.ans[i]=j;
     const k=this.cur, q=k.qs[i], ok=j===q.a, box=$('#ks'+i);
     box.querySelectorAll('.choice').forEach((b,x)=>{ b.disabled=true; if(x===q.a) b.classList.add('right'); else if(x===j) b.classList.add('wrong'); });
-    box.querySelector('.kfb').innerHTML=`<div class="exp ${ok?'ok':'ng'}"><span class="verdict ${ok?'ok':'ng'}">${ok?'⭕ 正解':'❌ 不正解（正解 '+LABEL[q.a]+'）'}</span><br>${q.e}</div>`;
+    box.querySelector('.kfb').innerHTML=this.fbHTML(i);
     record(`${k.id}-${i}`, k.u, null, ok, {xp: ok?15:3});
     if(Object.keys(this.ans).length===k.qs.length){
       const sc=k.qs.filter((q,x)=>this.ans[x]===q.a).length, prev=S.kyote[k.id];
       S.kyote[k.id]={best:Math.max(sc,prev?prev.best:0), last:sc, date:today()}; tick(k.type==='prog'?'kyote3':'kyote'); addXP(30); checkBadges(); save(); hud();
-      $('#kdone').innerHTML=`<div class="exp" style="margin-top:18px"><div class="verdict">結果：${sc} / ${k.qs.length} 問正解（+30XP）</div>
-        <div class="row" style="margin-top:8px">${k.full?`<button class="btn" onclick="App.openInDncl('${k.id}')">💻 完成したプログラムをDNCLで動かす</button>`:''}
-        <button class="btn sub" onclick="App.go('kyote','${k.id}')">もう一度</button><button class="btn ghost" onclick="App.go('${TYPE_HOME[k.type]}')">戻る</button></div></div>`;
+      $('#kdone').innerHTML=this.doneHTML();
     }
   }
 };
@@ -461,11 +478,15 @@ const Dn = {
 const Drill = {
   start(cat, id){
     this.cat=cat; this.ids = id==='mix' ? DRILLS.filter(d=>d.cat===cat).map(d=>d.id) : [id];
-    this.n=0; this.ok=0; this.next();
+    RET=null; this.n=0; this.ok=0; this.next();
   },
   next(){
-    const pid=R.pick(this.ids), d=DRILLS.find(x=>x.id===pid); this.d=d; this.g=d.gen(); this.done=false;
-    const g=this.g, back={calc:'drill',data:'q4',prog:'prog'}[this.cat];
+    const pid=R.pick(this.ids), d=DRILLS.find(x=>x.id===pid); this.d=d; this.g=d.gen(); this.done=false; this.res=null;
+    this.show();
+  },
+  restore(){ $('#nav').querySelectorAll('button').forEach(b=>b.classList.remove('on')); this.show(); if(this.done && this.res) this.showFb(); },
+  show(){
+    const d=this.d, g=this.g, back={calc:'drill',data:'q4',prog:'prog'}[this.cat];
     $('#app').innerHTML=`<div class="row"><button class="btn ghost sm" onclick="App.go('${back}')">◀ 一覧</button><h1 style="margin:0">${d.icon} ${esc(this.ids.length>1?'ミックス':d.name)}</h1><span class="spacer"></span><b id="dscore">${this.ok} / ${this.n} 正解</b></div>
     <div class="card qbox" style="margin-top:12px"><div class="qhead"><span class="pill ${d.u}">${esc(d.name)}</span>${g.sub?`<span class="muted">${esc(g.sub)}</span>`:''}<span class="spacer"></span><span class="muted">無限に出題されます</span></div>
     <div class="qtext">${nl2br(g.q)}</div>${g.html?`<div style="text-align:center;margin-bottom:12px">${g.html}</div>`:''}
@@ -478,20 +499,28 @@ const Drill = {
   normalize(s){ return String(s).replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[−ー－]/g,'-').replace(/[\s,，、]/g,'').toUpperCase(); },
   check(k){
     if(this.done) return; const g=this.g; let ok, shown;
-    if(g.c){ ok=k===g.a; document.querySelectorAll('.choice').forEach((b,j)=>{ b.disabled=true; if(j===g.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong'); }); shown=g.c[g.a]; }
+    if(g.c){ ok=k===g.a; shown=g.c[g.a]; }
     else {
       let v=this.normalize($('#dans').value); if(!v){ $('#dans').focus(); return; }
       let a=this.normalize(g.ans);
       if(g.bin||g.hex){ v=v.replace(/^0+(?=.)/,''); a=a.replace(/^0+(?=.)/,''); }
       if(g.bits){ v=v.padStart(g.bits,'0'); }
       ok = g.tol!==undefined && !isNaN(+v) ? Math.abs(+v - +a) <= g.tol : v===a;
-      $('#dans').disabled=true; shown=g.ans;
+      shown=g.ans;
     }
-    this.done=true; this.n++; if(ok) this.ok++; $('#dscore').textContent=`${this.ok} / ${this.n} 正解`;
+    this.done=true; this.n++; if(ok) this.ok++;
+    this.res={ok, shown, k, val:g.c?null:$('#dans').value};
     const kind=this.cat==='calc'?'drill':this.cat;
     record('drill:'+this.d.id, this.d.u, null, ok, {kind, xp: ok?(kind==='prog'?8:6):1, tag:kind==='prog'?this.d.id:kind});
+    this.showFb();
+  },
+  showFb(){
+    const g=this.g, {ok, shown, k, val}=this.res;
+    $('#dscore').textContent=`${this.ok} / ${this.n} 正解`;
+    if(g.c) document.querySelectorAll('.choice').forEach((b,j)=>{ b.disabled=true; if(j===g.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong'); });
+    else { $('#dans').value=val; $('#dans').disabled=true; }
     $('#dfb').innerHTML=`<div class="exp ${ok?'ok':'ng'}"><div class="verdict ${ok?'ok':'ng'}">${ok?'⭕ 正解！':'❌ 不正解… 正解は '+esc(shown)}</div>${g.e}</div>
-      <div class="row" style="margin-top:12px">${g.code?`<button class="btn ghost sm" onclick="App.openCode(Drill.g.code)">💻 シミュレーターで1行ずつ動かす</button>`:''}<span class="spacer"></span><button class="btn" id="qnext" onclick="Drill.next()">次の問題 ▶（Enter）</button></div>`;
+      <div class="row" style="margin-top:12px">${g.code?`<button class="btn ghost sm" onclick="App.leave();App.openCode(Drill.g.code)">💻 シミュレーターで1行ずつ動かす</button>`:''}<span class="spacer"></span><button class="btn" id="qnext" onclick="Drill.next()">次の問題 ▶（Enter）</button></div>`;
     setTimeout(()=>$('#qnext')&&$('#qnext').focus(),0);
   }
 };
@@ -509,7 +538,7 @@ Views.data = () => drillList('data','📊 データ分析ドリル','散布図�
 // ---------- 第3問対策（入門コース・部品図鑑・ドリル） ----------
 let SNIPS = [];
 function snip(code){ const i=SNIPS.push(code)-1;
-  return `<div class="card" style="background:#f8f9fc;padding:10px">${ProgUtil.code(code)}<div class="row" style="margin-top:6px"><button class="btn ok sm" onclick="App.runSnip(${i})">▶ 実行してみる</button><button class="btn ghost sm" onclick="App.openCode(SNIPS[${i}])">💻 1行ずつ動かす</button></div><div id="snip${i}" style="margin-top:6px"></div></div>`; }
+  return `<div class="card" style="background:#f8f9fc;padding:10px">${ProgUtil.code(code)}<div class="row" style="margin-top:6px"><button class="btn ok sm" onclick="App.runSnip(${i})">▶ 実行してみる</button><button class="btn ghost sm" onclick="App.leave();App.openCode(SNIPS[${i}])">💻 1行ずつ動かす</button></div><div id="snip${i}" style="margin-top:6px"></div></div>`; }
 Views.prog = (param) => {
   SNIPS=[];
   const L=COURSE.find(x=>x.id===param); if(L) return lessonView(L);
@@ -666,7 +695,18 @@ function ask(msg, yes, label='OK'){
   const [no,ok]=d.querySelectorAll('button'); no.onclick=()=>d.remove(); ok.onclick=()=>{ d.remove(); yes(); };
   document.body.appendChild(d); ok.focus();
 }
+// 問題の途中で教科書やシミュレーターへ移動したとき、元の場所に戻るための記録
+let RET = null;
 const App = {
+  // 今いる問題を覚えておく（問題・ドリル・大問・レッスンのときだけ）
+  leave(){
+    const y=window.scrollY, v=this.view, p=this.param;
+    if(v==='quiz') RET={label:`問題に戻る（${Quiz.opt.title||'問題演習'} ${Quiz.i+1}問目）`, fn:()=>Quiz.restore(), y};
+    else if(v==='drillrun') RET={label:`ドリルに戻る（${Drill.d.name}）`, fn:()=>Drill.restore(), y};
+    else if(v==='kyote' && p && Kyote.cur){ const k=Kyote.cur; RET={label:`大問に戻る（${k.title}）`, fn:()=>{ Kyote.keep=true; App.go('kyote',k.id); }, y}; }
+    else if(v==='prog' && p){ const h=location.hash, t=(COURSE.find(x=>x.id===p)||PARTS.find(x=>x.id===p)||{}); RET={label:`戻る（${t.title||t.name||'第3問対策'}）`, fn:()=>{ if(location.hash===h) App.render(); else location.hash=h; }, y}; }
+  },
+  back(){ const r=RET; if(!r) return; RET=null; r.fn(); setTimeout(()=>window.scrollTo(0,r.y),60); },
   view:'home', param:null,
   go(v, param){ const h='#'+v+(param?'-'+param:''); if(location.hash===h) this.render(); else location.hash=h; },
   render(){
@@ -674,7 +714,9 @@ const App = {
     Dn.stopAuto && D.auto && Dn.stopAuto();
     $('#nav').innerHTML=NAV.map(([k,n])=>`<button class="${k===navOf(this.view,p)?'on':''}" onclick="App.go('${k}')">${n}</button>`).join('');
     const grp=NAV_OF[this.view], crumb = grp && !p && grp!==this.view ? `<div style="margin-bottom:6px"><button class="btn ghost sm" onclick="App.go('${grp}')">◀ ${NAV.find(n=>n[0]===grp)[1]}へ</button></div>` : '';
-    $('#app').innerHTML=crumb+Views[this.view](p);
+    const html=Views[this.view](p);
+    const ret = RET ? `<div class="retbar"><button class="btn" onclick="App.back()">◀ ${esc(RET.label)}</button><button class="btn ghost sm" onclick="RET=null;this.parentElement.remove()" title="閉じる">✕</button></div>` : '';
+    $('#app').innerHTML=ret+crumb+html;
     if(this.view==='dncl') Dn.after();
     if(this.view==='net') Net.after();
     document.documentElement.style.setProperty('--hh', $('.sticky').offsetHeight+'px');
