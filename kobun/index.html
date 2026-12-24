@@ -7,7 +7,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1020);--ink:light-dark(#2a1430,#f6eaf3);--sub:light-dark(#6d5872,#bfa9c4);--soft:light-dark(#fbe9ee,#2c1b34);--line:light-dark(#e6cfd9,#4b3355);--hero:#4a1f52;--red:light-dark(#c92a1b,#ff8172);--ok:light-dark(#1d6b4f,#7fd6b0);--btn:light-dark(#4a1f52,#f3b8c4);--btni:light-dark(#fff,#2a1430)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
 main{max-width:720px;margin:auto;padding:0 16px 104px}
@@ -141,7 +141,7 @@ function home(){const p=phase(),l=left(),t=today(),dn=dayNo();
 function weak(){const m={};for(const id in S.c){const c=CARDS[id];if(!c)continue;const x=S.c[id],k=c.tag;m[k]=m[k]||{k,n:0,w:0};m[k].n+=x.n;m[k].w+=x.w}
   return Object.values(m).filter(x=>x.n>=4&&x.w/x.n>=.25).sort((a,b)=>b.w/b.n-a.w/a.n).slice(0,4)}
 function drill(){const w=weak();
-  show('drill',`<h1 style="padding-top:26px">練習</h1><p class="sub">思い出してから選ぶ。正解しても勘なら「勘だった」を押す。</p>
+  show('drill',`<h1 style="padding-top:26px">練習</h1><p class="sub">自分の答えを言ってから選択肢を開く。言えなかったのに選択肢で分かった時は「勘だった」を押す。</p>
   ${w.length?`<h2>いま弱いところ</h2>${w.map(x=>`<button class="li" data-tag="${esc(x.k)}"><b>${esc(x.k)}</b><span class="n">正解率 ${Math.round(100-100*x.w/x.n)}%</span></button>`).join('')}`:''}
   ${DECKS.map(d=>{const tg=[...new Set(d.cards.map(c=>c.tag))],seen=d.cards.filter(c=>!isNew(c)).length;
     return`<h2>${d.name}</h2><button class="li" data-deck="${d.id}"><b>おまかせ10問</b><small>${seen} / ${d.cards.length}問に着手</small></button>${d.id==='gram'?'<button class="li" data-go="aux"><b>助動詞カードを読む</b><small>何形につくか</small></button>':''}${tg.length>1?tg.map(t=>`<button class="li" data-tag="${esc(t)}"><span>${esc(t)}</span><small>${d.cards.filter(c=>c.tag===t).length}問</small></button>`).join(''):''}`}).join('')}
@@ -156,14 +156,18 @@ const auxAll=()=>FORM+Object.keys(AUX).map(auxCard).join('');
 function auxView(){show('aux',`<h1 style="padding-top:26px">助動詞カード</h1><p class="sub">問題の解説にも、毎回これと同じ文が出ます。まず「何形につくか」だけ見れば十分です。</p><button class="pri" data-deck="gram">助動詞を10問</button>${auxAll()}`,'drill')}
 
 let R=null;
+/* 選択肢を最初に隠すか（この端末の設定。初めはオン） */
+let hide=true;try{hide=localStorage.getItem('kobun-hide')!=='0'}catch{}
+function setOpen(o){$('#op').hidden=!o;$('#open').hidden=o}
+function toggleHide(){hide=!hide;try{localStorage.setItem('kobun-hide',hide?'1':'0')}catch{}const t=$('#tg');t.setAttribute('aria-checked',hide);t.lastChild.textContent=hide?'オン':'オフ';setOpen(!hide)}
 function start(cs){if(!cs.length)return drill();R={q:[...cs],i:0,first:{},miss:[],n:cs.length,from:view==='drill'?'drill':'home'};ask()}
 function ask(){const c=R.q[R.i];if(!c)return done();R.o=choices(c);R.ans=null;
   show('quiz',`<div class="qh"><button data-quit="1">やめる</button><span class="sub">${R.i+1} / ${R.q.length}</span></div><div class="bar"><i style="width:${100*R.i/R.q.length}%"></i></div>
   <p class="sub">${c.deck.id==='word'?'意味は？':esc(c.tag)}${R.first[c.id]!==undefined?'　もう一度':''}</p><div class="q">${mark(c.q)}</div>${c.s?`<p class="sub">例：${esc(c.s)}</p>`:''}
-  <div id="cs">${R.o.map((o,i)=>`<button class="ch" data-a="${i}">${esc(o)}</button>`).join('')}<button class="sec" data-a="-1">わからない</button></div><div id="fb" aria-live="polite"></div>`,R.from)}
+  <div id="cs"><div id="op" ${hide?'hidden':''}>${R.o.map((o,i)=>`<button class="ch" data-a="${i}">${esc(o)}</button>`).join('')}</div><div id="open" ${hide?'':'hidden'}><p class="sub" style="margin-top:14px">先に自分の答えを言ってから開く。</p><button class="pri" data-open="1">選択肢を見る</button></div><button class="sec" data-a="-1">わからない</button><button class="li" id="tg" data-hide="1" role="switch" aria-checked="${hide}"><span>選択肢を最初は隠す</span><span class="n">${hide?'オン':'オフ'}</span></button></div><div id="fb" aria-live="polite"></div>`,R.from)}
 function answer(i){const c=R.q[R.i];if(!c||R.ans!==null)return;const ok=R.o[i]===c.a;R.ans=ok;
   document.querySelectorAll('#cs .ch').forEach((b,j)=>{b.disabled=true;if(R.o[j]===c.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
-  $('#cs .sec').remove();
+  setOpen(true);$('#cs .sec').remove();$('#tg').remove();
   $('#fb').innerHTML=`<div class="ex"><strong>${ok?'正解':'正解は「'+esc(c.a)+'」'}</strong>${esc(c.ex)}${c.t?`<br>例の訳：${esc(c.t)}`:''}</div>${auxFor(c)}<div class="row act">${ok?'<button class="sec" data-r="guess">勘だった</button>':''}<button class="pri" style="margin:10px 0" data-r="${ok?'ok':'ng'}">次へ</button></div>`;
   $('#fb').scrollIntoView({block:AUXOF[c.id]?'start':'nearest'})}
 function record(r){const c=R.q[R.i];if(R.ans===null)return;R.ans=null;
@@ -223,6 +227,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(d.due)start(shuf(Object.values(CARDS).filter(isDue).sort((a,b)=>S.c[a.id].b-S.c[b.id].b).slice(0,15)));
   else if(d.mix)start(pick(Object.values(CARDS)));
   else if(d.chk){S.chk[d.chk]={v:!S.chk[d.chk]?.v,t:Date.now()};save();const y=scrollY;home();scrollTo(0,y)}
+  else if(d.open)setOpen(true);
+  else if(d.hide)toggleHide();
   else if(d.a)answer(+d.a);
   else if(d.r)record(d.r);
   else if(d.quit)GO[R.from]();
