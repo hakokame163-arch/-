@@ -39,6 +39,9 @@ nav button[aria-current=page]{color:var(--ink);border-color:var(--red)}
 .ex{background:var(--soft);padding:14px 16px;border-radius:12px;margin:14px 0}.ex strong{display:block;font-weight:900}
 .aux{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}.aux h3{margin:0;font-size:18px}.aux p{margin:3px 0}.aux .big2{font:700 20px/1.5 "Shippori Mincho",serif}.aux .big2 b{color:var(--red)}.aux small{color:var(--sub);font-size:14px;display:block}
 .act{position:sticky;bottom:calc(59px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{border:2px solid var(--line);border-radius:22px;padding:4px 14px;font-weight:700}.chips [aria-pressed=true]{background:var(--btn);color:var(--btni);border-color:var(--btn)}
+#dq{width:100%;font:inherit;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-top:10px}
+.dw summary{list-style:none;display:flex;justify-content:space-between;gap:12px;font-weight:500;line-height:1.5}.dw summary::-webkit-details-marker{display:none}.dw summary b{display:block;font:700 19px/1.5 "Shippori Mincho",serif}.dw small{flex:none;color:var(--sub);font-size:13px;padding-top:4px}.dw small.w{color:var(--red);font-weight:900}
 .v{writing-mode:vertical-rl;width:calc(100% + 32px);font:500 19px/2.15 "Shippori Mincho",serif;height:min(46vh,380px);min-height:260px;overflow-x:auto;overflow-y:hidden;background:var(--soft);padding:18px 14px;margin:10px -16px;letter-spacing:.04em}
 .v .u{text-decoration:none;border-block-start:2px solid var(--red);padding-block-start:5px}.v sup,.v sub{font-size:.52em;line-height:0;letter-spacing:0}.v sup{vertical-align:super}.v sub{vertical-align:sub}
 .stick{position:sticky;top:0;background:var(--bg);z-index:3}
@@ -114,7 +117,7 @@ function pick(cs,n=10){const due=cs.filter(isDue).sort((a,b)=>S.c[a.id].b-S.c[b.
   return shuf(r)}
 
 let view='home',clock=0;
-const TABS=[['home','今日'],['drill','練習'],['exam','演習'],['how','解き方']];
+const TABS=[['home','今日'],['drill','練習'],['exam','演習'],['dict','辞書'],['how','解き方']];
 function nav(on){$('#n').innerHTML=TABS.map(([k,t])=>`<button data-go="${k}" ${k===on?'aria-current="page"':''}>${t}</button>`).join('')}
 function show(v,html,tab){view=v;clearInterval(clock);nav(tab||v);M.innerHTML=html;scrollTo(0,0)}
 
@@ -144,9 +147,7 @@ function drill(){const w=weak();
   show('drill',`<h1 style="padding-top:26px">練習</h1><p class="sub">自分の答えを言ってから選択肢を開く。言えなかったのに選択肢で分かった時は「勘だった」を押す。</p>
   ${w.length?`<h2>いま弱いところ</h2>${w.map(x=>`<button class="li" data-tag="${esc(x.k)}"><b>${esc(x.k)}</b><span class="n">正解率 ${Math.round(100-100*x.w/x.n)}%</span></button>`).join('')}`:''}
   ${DECKS.map(d=>{const tg=[...new Set(d.cards.map(c=>c.tag))],seen=d.cards.filter(c=>!isNew(c)).length;
-    return`<h2>${d.name}</h2><button class="li" data-deck="${d.id}"><b>おまかせ10問</b><small>${seen} / ${d.cards.length}問に着手</small></button>${d.id==='gram'?'<button class="li" data-go="aux"><b>助動詞カードを読む</b><small>何形につくか</small></button>':''}${tg.length>1?tg.map(t=>`<button class="li" data-tag="${esc(t)}"><span>${esc(t)}</span><small>${d.cards.filter(c=>c.tag===t).length}問</small></button>`).join(''):''}`}).join('')}
-  <h2>単語を探す</h2><label class="sub" for="find">古語か意味を入力</label><input id="find" type="search" style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"><div id="hits"></div>`);
-  $('#find').oninput=e=>{const v=e.target.value.trim();$('#hits').innerHTML=v?words.filter(c=>(c.q+c.a).includes(v)).slice(0,20).map(c=>`<div class="li"><div><b>${esc(c.q)}</b><br>${esc(c.a)}<br><small>${esc(c.ex)}</small></div></div>`).join('')||'<p class="sub">見つかりません。ひらがなでも試してください。</p>':''}}
+    return`<h2>${d.name}</h2><button class="li" data-deck="${d.id}"><b>おまかせ10問</b><small>${seen} / ${d.cards.length}問に着手</small></button>${d.id==='gram'?'<button class="li" data-go="aux"><b>助動詞カードを読む</b><small>何形につくか</small></button>':''}${tg.length>1?tg.map(t=>`<button class="li" data-tag="${esc(t)}"><span>${esc(t)}</span><small>${d.cards.filter(c=>c.tag===t).length}問</small></button>`).join(''):''}`}).join('')}`)}
 
 /* 助動詞カード: いつも同じ文を出す */
 const auxCard=k=>{const a=AUX[k];return`<div class="aux"><h3>${a[0]}</h3><p class="big2"><b>${a[1]}</b>につく</p><p>意味：${a[2]}</p><p>例：${a[4]}</p><small>活用：${a[3]}</small></div>`};
@@ -160,7 +161,7 @@ let R=null;
 let hide=true;try{hide=localStorage.getItem('kobun-hide')!=='0'}catch{}
 function setOpen(o){$('#op').hidden=!o;$('#open').hidden=o}
 function toggleHide(){hide=!hide;try{localStorage.setItem('kobun-hide',hide?'1':'0')}catch{}const t=$('#tg');t.setAttribute('aria-checked',hide);t.lastChild.textContent=hide?'オン':'オフ';setOpen(!hide)}
-function start(cs){if(!cs.length)return drill();R={q:[...cs],i:0,first:{},miss:[],n:cs.length,from:view==='drill'?'drill':'home'};ask()}
+function start(cs){if(!cs.length)return drill();R={q:[...cs],i:0,first:{},miss:[],n:cs.length,from:view==='drill'||view==='dict'?view:'home'};ask()}
 function ask(){const c=R.q[R.i];if(!c)return done();R.o=choices(c);R.ans=null;
   show('quiz',`<div class="qh"><button data-quit="1">やめる</button><span class="sub">${R.i+1} / ${R.q.length}</span></div><div class="bar"><i style="width:${100*R.i/R.q.length}%"></i></div>
   <p class="sub">${c.deck.id==='word'?'意味は？':esc(c.tag)}${R.first[c.id]!==undefined?'　もう一度':''}</p><div class="q">${mark(c.q)}</div>${c.s?`<p class="sub">例：${esc(c.s)}</p>`:''}
@@ -203,6 +204,32 @@ function markEx(force){const e=E.e,un=e.qs.length-Object.keys(E.a).length;
   <h2>1文ずつ読む</h2><p class="sub">自分で訳してから開く。</p>${e.segs.map(g=>`<details><summary style="font-family:'Shippori Mincho',serif;font-weight:700">${esc(g[1]||g[0].replace(/〔.〕/g,''))}</summary><div>${esc(g[2])}</div></details>`).join('')}
   <button class="pri" data-go="exam">演習の一覧へ</button>`,'exam')}
 
+/* 辞書 */
+const YOMI={w4:'こころもとなし',w22:'こころぐるし',w52:'こころにくし',w69:'ねんず',w74:'みゆ',w97:'ぐす',w102:'ほい',w106:'うへ',w109:'ちぎり',w112:'ざえ',w125:'れう',w141:'としごろ',w143:'いふかひなし',w145:'よをそむく',w146:'おとにきく'};
+const yomi=c=>YOMI[c.id]||c.q.replace(/（.*/,'');
+const ROWS=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','やゆよ','らりるれろ','わゐゑをん'];
+const rowOf=c=>{const h=yomi(c)[0].normalize('NFD')[0];return ROWS.findIndex(r=>r.includes(h))};
+/* 現代の仮名づかいでも引けるように、読みをそろえる */
+const fold=t=>t.replace(/[ァ-ン]/g,x=>String.fromCharCode(x.charCodeAt(0)-96)).replace(/(?!^)[はひふへほ]/g,x=>'わいうえお'['はひふへほ'.indexOf(x)]).replace(/ゐ/g,'い').replace(/ゑ/g,'え').replace(/を/g,'お').replace(/ぢ/g,'じ').replace(/づ/g,'ず');
+const POS={a:'形容詞・形容動詞',v:'動詞',n:'名詞',d:'副詞など',r:'連語・慣用句'};
+const DSET={word:words,kanbun:DECKS.find(d=>d.id==='kanbun').cards.filter(c=>!['c24','c27','c64'].includes(c.id)),hono:DECKS.find(d=>d.id==='hono').cards.filter(c=>c.tag==='本動詞')};
+const DK=[['word','古文単語'],['kanbun','漢文'],['hono','敬語'],['aux','助動詞']];
+const D={k:'word',f:'all',s:'',kana:true,hide:false};try{D.hide=localStorage.getItem('kobun-dhide')==='1'}catch{}
+const state=c=>{const x=S.c[c.id];return!x?'new':x.b>=3?'done':x.w?'weak':'on'};
+const SN={new:'未着手',done:'定着',weak:'苦手',on:'学習中'};
+function dictList(){const v=D.s.trim(),fv=fold(v);
+  let l=DSET[D.k].filter(c=>(D.f==='all'||(POS[D.f]?c.pos===D.f:state(c)===D.f))&&(!v||(c.q.replace(/[\[\]]/g,'')+c.a).includes(v)||(c.pos&&fold(yomi(c)).includes(fv))));
+  if(D.k==='word'&&D.kana)l=[...l].sort((a,b)=>rowOf(a)-rowOf(b)||yomi(a).localeCompare(yomi(b),'ja'));
+  return l}
+function dictPaint(){const all=DSET[D.k],w=D.k==='word',f=[['all','すべて'],['weak','苦手'],['new','未着手'],['done','定着'],...(w?Object.entries(POS):[])],l=dictList();
+  $('#df').innerHTML=f.map(([k,t])=>`<button data-df="${k}" aria-pressed="${D.f===k}">${t}</button>`).join('');
+  $('#do').innerHTML=(w?`<button class="li" data-dsort="1"><span>並び順</span><span class="n">${D.kana?'五十音順':'覚える順'}</span></button>`:'')+`<button class="li" data-dhide="1" role="switch" aria-checked="${D.hide}"><span>意味を隠す（タップで表示）</span><span class="n">${D.hide?'オン':'オフ'}</span></button>`;
+  let last='';const head=c=>{const h=w?(D.kana?ROWS[rowOf(c)][0]+'行':''):c.tag;if(h===last)return'';last=h;return`<h2>${esc(h)}</h2>`};
+  $('#dl').innerHTML=`<p class="sub" style="margin-top:12px">${l.length}件</p>${l.length?'<button class="sec" data-dgo="1">この一覧から'+Math.min(10,l.length)+'問</button>':'<p>見つかりません。別の言葉か、「すべて」で試してください。</p>'}`+l.map(c=>{const t=state(c);return head(c)+`<details class="dw"><summary><span><b>${mark(c.q)}</b>${D.hide?'':esc(c.a)}</span><small class="${t==='weak'?'w':''}">${SN[t]}</small></summary><div>${D.hide?`<p><b>${esc(c.a)}</b></p>`:''}<p>${esc(c.ex)}</p>${c.s?`<p>例：${esc(c.s)}</p><p>訳：${esc(c.t)}</p>`:''}${c.pos?`<p class="sub">${POS[c.pos]}</p>`:''}</div></details>`}).join('')}
+function dict(){const aux=D.k==='aux';show('dict',`<h1 style="padding-top:26px">辞書</h1><div class="chips">${DK.map(([k,t])=>`<button data-dk="${k}" aria-pressed="${D.k===k}">${t}</button>`).join('')}</div>
+  ${aux?auxAll():`<input id="dq" type="search" aria-label="言葉か意味で探す" placeholder="言葉か意味で探す" value="${esc(D.s)}"><div class="chips" id="df"></div><div id="do"></div><div id="dl"></div>`}`);
+  if(!aux){$('#dq').oninput=e=>{D.s=e.target.value;dictPaint()};dictPaint()}}
+
 /* 解き方 */
 const HOW=[
 ['本番の流れ（90分・200点）',`<table><tr><th>大問</th><th>配点</th><th>時間の目安</th></tr><tr><td>第1問 現代文</td><td>45点</td><td>20分</td></tr><tr><td>第2問 現代文</td><td>45点</td><td>20分</td></tr><tr><td>第3問 実用文・資料</td><td>20点</td><td>12分</td></tr><tr><td>第4問 古文</td><td>45点</td><td>18分</td></tr><tr><td>第5問 漢文</td><td>45点</td><td>15分</td></tr><tr><td>見直し</td><td></td><td>5分</td></tr></table><p class="sub">時間は一例です。過去問で自分に合う配分を決め、本番で初めての順番は試さないこと。</p><ol><li>漢文が一番安定するなら、漢文から解く方法もある。マークする大問の番号を必ず確認。</li><li>1問で2分迷ったら、残った選択肢に仮マークして先へ。</li><li>大問が終わるごとに、マークのずれを確認。</li></ol>`],
@@ -219,7 +246,7 @@ const HOW=[
 ['まとめ表：漢文の句形',`<table><tr><th>形</th><th>読み</th><th>意味</th></tr>${[['未','いまだ～ず','まだ～ない'],['将・且','まさに～んとす','今にも～しようとする'],['当・応','まさに～べし','～すべきだ・きっと～だろう'],['宜','よろしく～べし','～するのがよい'],['須','すべからく～べし','～する必要がある'],['猶','なほ～ごとし','まるで～のようだ'],['盍','なんぞ～ざる','どうして～しないのか'],['不必A','必ずしもAず','Aとは限らない'],['不敢A','あへてAず','進んでAしない'],['敢不A乎','あへてAざらんや','どうしてAしないか、いやする'],['豈A乎','あにAんや','どうしてAか、いやAない'],['使AB','AをしてBしむ','AにBさせる'],['為A所B','AのBする所と為る','AにBされる'],['A不如B','AはBに如かず','AよりBがよい'],['A且B、況C乎','AすらかつB、いはんやCをや','AでさえB、ましてCならなおさら'],['雖A','Aといへども','Aだが・たとえAでも']].map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')}</table>`]];
 function how(){show('how',`<h1 style="padding-top:26px">本番での解き方</h1><p class="sub">設問の種類ごとに、手を動かす順番を決めておく。</p>${HOW.map((h,i)=>`<details ${i?'':'open'}><summary>${h[0]}</summary><div>${h[1]}</div></details>`).join('')}`)}
 
-const GO={aux:auxView,home,drill,exam:exams,how};
+const GO={aux:auxView,dict,home,drill,exam:exams,how};
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.go)GO[d.go]();
   else if(d.deck)start(pick(DECKS.find(x=>x.id===d.deck).cards));
@@ -227,6 +254,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(d.due)start(shuf(Object.values(CARDS).filter(isDue).sort((a,b)=>S.c[a.id].b-S.c[b.id].b).slice(0,15)));
   else if(d.mix)start(pick(Object.values(CARDS)));
   else if(d.chk){S.chk[d.chk]={v:!S.chk[d.chk]?.v,t:Date.now()};save();const y=scrollY;home();scrollTo(0,y)}
+  else if(d.dk){D.k=d.dk;D.f='all';D.s='';dict()}
+  else if(d.df){D.f=d.df;dictPaint()}
+  else if(d.dsort){D.kana=!D.kana;dictPaint()}
+  else if(d.dhide){D.hide=!D.hide;try{localStorage.setItem('kobun-dhide',D.hide?'1':'0')}catch{}dictPaint()}
+  else if(d.dgo)start(pick(dictList()));
   else if(d.open)setOpen(true);
   else if(d.hide)toggleHide();
   else if(d.a)answer(+d.a);
