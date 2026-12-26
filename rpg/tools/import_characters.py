@@ -2,7 +2,7 @@
 
 Usage: python3 import_characters.py OUT_DIR name=source.png[:layout] ...
 Layouts: walk (default) 4x5 frames of 80x80, feet on (40, 76). Rows: down, up, left, right, action.
-         enemies 4x5 frames of 96x96, feet on (48, 92); boss_drama 4x2 frames of 96x96.
+         enemies 4x5 frames of 96x96, feet on (48, 92); boss_drama 4x2 frames of 96x96; pair 2x1 of 80x80.
 """
 import sys
 from pathlib import Path
@@ -19,6 +19,7 @@ LAYOUTS = {
     # Drawn larger than the other sheets; the scale brings the officer back to his usual height.
     "boss_drama": dict(frame=96, foot=(48, 92), scale=8.15, soles=[858, 1768],
                        centres=[[284, 779, 1250, 1791], [270, 768, 1283, 1802]]),
+    "pair": dict(frame=80, foot=(40, 76), scale=22.7, soles=[1791], centres=[[552, 1554]]),
 }
 
 
@@ -79,7 +80,7 @@ def convert(source, target, layout="walk"):
         cells = ((abs(cx - x) + 1.5 * abs(cy + 170 - sole), (r, c))
                  for r, sole in enumerate(spec["soles"]) for c, x in enumerate(spec["centres"][r]))
         owner.setdefault(min(cells)[1], []).append(index)
-    rows, cols = len(spec["soles"]), 4
+    rows, cols = len(spec["soles"]), len(spec["centres"][0])
     out = np.zeros((frame * rows, frame * cols, 4), np.uint8)
     for (row, col), shapes in owner.items():
         mine = np.isin(labels, shapes)

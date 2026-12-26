@@ -1,0 +1,46 @@
+:root { color-scheme: dark; --ink: #efe6d4; --night: #0d0b10; --iron: #1b1820; --brass: #b98a45; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); }
+body {
+  color: var(--ink); font: 17px/1.6 "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", monospace;
+  overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+h1, p { margin: 0; }
+button {
+  min-height: 48px; padding: 8px 20px; border: 0; background: none; color: inherit; font: inherit;
+  text-align: left; cursor: pointer; touch-action: manipulation;
+}
+button:focus-visible, .window button:hover { outline: none; background: var(--brass); color: #17110a; }
+
+.window {
+  display: grid; width: min(300px, 86vw); padding: 10px; background: var(--iron);
+  border: 3px solid var(--brass); outline: 3px solid #000;
+}
+.window p { padding: 8px 20px; font-size: 15px; }
+
+.title {
+  height: 100dvh; overflow: auto; display: grid; justify-items: center; align-content: safe center; gap: 14px; padding: 20px;
+  background: radial-gradient(ellipse at 50% 58%, #4a3020 0, #1d151a 38%, var(--night) 70%);
+}
+.title h1 { font-size: clamp(32px, 9vw, 52px); font-weight: 400; line-height: 1.1; text-align: center; }
+.title .help { font-size: 14px; opacity: 0.75; text-align: center; }
+.cast { display: flex; margin: -14px 0 -4px; }
+.cast i { width: 160px; height: 160px; background-size: 640px 800px; image-rendering: pixelated; margin: 0 -26px; }
+@media (max-height: 480px) { .title { gap: 6px; } .cast { display: none; } }
+
+.field { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+.field canvas { display: block; image-rendering: pixelated; }
+.place, .menu-button {
+  position: absolute; top: calc(10px + env(safe-area-inset-top)); background: rgb(20 17 24 / 0.86); border: 2px solid var(--brass);
+}
+.place { left: calc(10px + env(safe-area-inset-left)); padding: 8px 14px; pointer-events: none; }
+.menu-button { right: calc(10px + env(safe-area-inset-right)); min-height: 44px; padding: 6px 14px; }
+.veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.55); }
+
+.pad {
+  display: none; position: absolute; left: calc(22px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 136px; height: 136px; place-items: center; touch-action: none; border-radius: 50%;
+  background: rgb(20 17 24 / 0.5); border: 3px solid rgb(239 230 212 / 0.45);
+}
+.pad-knob { width: 56px; height: 56px; border-radius: 50%; background: rgb(239 230 212 / 0.7); }
+@media (any-pointer: coarse) { .pad { display: grid; } }

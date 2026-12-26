@@ -522,6 +522,17 @@
         48,
         92
       ]
+    },
+    "elder_recovered": {
+      "src": "assets/characters/elder_recovered.png",
+      "frame": [
+        80,
+        80
+      ],
+      "foot": [
+        40,
+        76
+      ]
     }
   },
   "poses": {
@@ -826,6 +837,22 @@
           1
         ]
       }
+    },
+    "elder": {
+      "smile": {
+        "sheet": "elder_recovered",
+        "cell": [
+          0,
+          0
+        ]
+      },
+      "joy": {
+        "sheet": "elder_recovered",
+        "cell": [
+          1,
+          0
+        ]
+      }
     }
   },
   "ground": {
@@ -838,5 +865,87 @@
       "cobble",
       "iron_floor"
     ]
+  },
+  "portraits": {
+    "src": "assets/pictures/portraits.png",
+    "frame": [
+      128,
+      132
+    ],
+    "faces": {
+      "hero": {
+        "neutral": [
+          0,
+          0
+        ],
+        "narrow": [
+          1,
+          0
+        ],
+        "shadow": [
+          2,
+          0
+        ],
+        "faint_smile": [
+          3,
+          0
+        ]
+      },
+      "partner": {
+        "smile": [
+          0,
+          1
+        ],
+        "angry": [
+          1,
+          1
+        ],
+        "doubt": [
+          2,
+          1
+        ],
+        "fear": [
+          3,
+          1
+        ]
+      },
+      "boss_overseer": {
+        "sneer": [
+          0,
+          2
+        ],
+        "rage": [
+          1,
+          2
+        ],
+        "shaken": [
+          2,
+          2
+        ],
+        "blank": [
+          3,
+          2
+        ]
+      }
+    }
+  },
+  "items": {
+    "src": "assets/pictures/items.png",
+    "frame": [
+      96,
+      96
+    ],
+    "order": [
+      "drip_pipe",
+      "pulley",
+      "still",
+      "device",
+      "bandage",
+      "blueprint"
+    ]
+  },
+  "backgrounds": {
+    "town": "assets/pictures/battle_town.png",
+    "bureau": "assets/pictures/battle_bureau.png"
   }
 }

@@ -1,0 +1,10 @@
+{
+  "chapter1_boss_fate": { "type": "choice", "initial": null, "values": ["kill", "spare"] },
+  "partner_trust": { "type": "number", "initial": 50, "min": 0, "max": 100 },
+  "partner_suspicion": { "type": "number", "initial": 0, "min": 0, "max": 100 },
+  "upper_alert_level": { "type": "number", "initial": 0, "min": 0, "max": 100 },
+  "upper_alert_type": { "type": "choice", "initial": null, "values": ["fear", "order"] },
+  "rescue_farmer": { "type": "choice", "initial": null, "values": ["taught", "given"] },
+  "rescue_miner": { "type": "choice", "initial": null, "values": ["taught", "given"] },
+  "rescue_injured": { "type": "choice", "initial": null, "values": ["taught", "given"] }
+}

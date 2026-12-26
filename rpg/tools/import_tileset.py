@@ -57,6 +57,22 @@ def smooth_backdrop(rgb, pos, area):
     return nd.binary_dilation(seed, iterations=14, mask=halo & area)
 
 
+def leftover(pos, cell, xx, yy):
+    """Shaded scraps of backdrop outside the outline, which the flood fill cannot tell from stone."""
+    grey = (cell.max(2) - cell.min(2) < 30) & (cell.sum(2) > 150)
+    side = np.abs(xx - 0.5)
+    if pos == (3, 4):
+        return grey
+    if pos in {(2, 1), (2, 2), (2, 3)}:
+        above_eaves = yy < 0.055 + np.maximum(side - 0.03, 0) * 0.66
+        return grey & (above_eaves | (side > 0.462) | (side > 0.40) & (yy > 0.945))
+    if pos == (5, 1):
+        return grey & (xx < 0.085)
+    if pos in {(5, 3), (5, 4), (5, 5)}:
+        return yy < 0.052
+    return np.zeros_like(xx, bool)
+
+
 def cut(cell, pos):
     if pos in OPAQUE:
         return np.ones(cell.shape[:2], bool)
@@ -79,6 +95,7 @@ def cut(cell, pos):
         solid = ~smooth_backdrop(cell, pos, allowed_area(pos, xx, yy))
     if pos == (3, 1):
         solid &= yy < 0.90  # light spilling in from the lamp below
+    solid &= ~leftover(pos, cell, xx, yy)
     labels, _ = nd.label(solid)
     return solid & (np.bincount(labels.ravel())[labels] > 200)
 

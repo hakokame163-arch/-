@@ -1,0 +1,45 @@
+{
+  "wall": { "size": [2, 2], "parts": [["wall_a", 0, 0]], "solid": [[0, 0, 2, 2]] },
+  "wall_worn": { "size": [2, 2], "parts": [["wall_b", 0, 0]], "solid": [[0, 0, 2, 2]] },
+  "gate": { "size": [2, 2], "parts": [["gate_closed", 0, 0]], "solid": [[0, 0, 2, 2]] },
+  "bureau": {
+    "size": [6, 2],
+    "parts": [["bureau_wall", 0, 0], ["bureau_door", 2, 0], ["bureau_wall", 4, 0]],
+    "solid": [[0, 0, 6, 2]]
+  },
+  "mine": { "size": [2, 2], "parts": [["mine_entrance", 0, 0]], "solid": [[0, 0, 2, 2]] },
+  "hut_metal": {
+    "size": [2, 4],
+    "parts": [["house_door", 0, 2], ["roof_gable_metal", 0, 0]],
+    "solid": [[0, 1, 2, 3]]
+  },
+  "hut_wood": {
+    "size": [2, 4],
+    "parts": [["house_door", 0, 2], ["roof_gable_wood_b", 0, 0]],
+    "solid": [[0, 1, 2, 3]]
+  },
+  "house": {
+    "size": [4, 4],
+    "parts": [["house_window_dark", 0, 2], ["house_door", 2, 2], ["roof_flat", 0, 0], ["roof_flat", 2, 0]],
+    "solid": [[0, 1, 4, 3]]
+  },
+  "house_timber": {
+    "size": [4, 4],
+    "parts": [["house_wall_a", 0, 2], ["house_wall_b", 2, 2], ["roof_flat", 0, 0], ["roof_flat", 2, 0]],
+    "solid": [[0, 1, 4, 3]]
+  },
+  "forge": { "size": [2, 2], "parts": [["forge", 0, 0]], "solid": [[0.15, 1, 1.7, 0.95]] },
+  "watchtower": { "size": [2, 2], "parts": [["watchtower_base", 0, 0]], "solid": [[0.25, 1.2, 1.5, 0.75]] },
+  "tool_rack": { "size": [2, 2], "parts": [["tool_rack", 0, 0]], "base": 1.8, "solid": [[0.2, 1.3, 1.6, 0.45]] },
+  "well": { "size": [2, 2], "parts": [["well", 0, 0]], "base": 1.75, "solid": [[0.3, 0.9, 1.4, 0.8]] },
+  "cart": { "size": [2, 2], "parts": [["cart", 0, 0]], "base": 1.7, "solid": [[0.3, 1, 1.5, 0.65]] },
+  "laundry": { "size": [2, 2], "parts": [["laundry", 0, 0]], "base": 1.7, "solid": [[0.05, 1.45, 1.9, 0.2]] },
+  "lamp": { "size": [2, 2], "parts": [["lamp_off", 0, 0]], "base": 1.9, "solid": [[0.82, 1.65, 0.36, 0.25]] },
+  "crate": { "size": [1, 1], "parts": [["crate", 0, 0]], "base": 0.9, "solid": [[0.15, 0.4, 0.7, 0.45]] },
+  "barrel": { "size": [1, 1], "parts": [["barrel", 0, 0]], "base": 0.9, "solid": [[0.22, 0.45, 0.56, 0.4]] },
+  "sign": { "size": [1, 1], "parts": [["sign", 0, 0]], "base": 0.9, "solid": [[0.35, 0.6, 0.3, 0.25]] },
+  "rubble": { "size": [1, 1], "parts": [["rubble", 0, 0]], "base": 0.85, "solid": [[0.05, 0.4, 0.9, 0.42]] },
+  "fence": { "size": [1, 1], "parts": [["fence_rail", 0, 0]], "base": 0.8, "solid": [[0, 0.45, 1, 0.33]] },
+  "field": { "size": [1, 1], "parts": [["field_dead", 0, 0]], "flat": true, "solid": [] },
+  "canal": { "size": [1, 1], "parts": [["canal_dry", 0, 0]], "flat": true, "solid": [[0.12, 0, 0.76, 1]] }
+}
