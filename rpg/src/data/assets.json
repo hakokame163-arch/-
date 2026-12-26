@@ -1,0 +1,123 @@
+{
+  "characterSheet": {
+    "frame": [
+      80,
+      80
+    ],
+    "foot": [
+      40,
+      76
+    ],
+    "rows": {
+      "down": 0,
+      "up": 1,
+      "left": 2,
+      "right": 3,
+      "action": 4
+    },
+    "walk": {
+      "down": [
+        0,
+        1,
+        0,
+        3
+      ],
+      "up": [
+        0,
+        1,
+        0,
+        3
+      ],
+      "left": [
+        0,
+        1
+      ],
+      "right": [
+        0,
+        1
+      ]
+    }
+  },
+  "characters": {
+    "hero": {
+      "src": "assets/characters/hero.png",
+      "actions": {
+        "craft1": 0,
+        "craft2": 1,
+        "craft3": 2
+      }
+    },
+    "partner": {
+      "src": "assets/characters/partner.png",
+      "actions": {
+        "shrug": 0,
+        "rally": 1,
+        "fist": 2
+      }
+    },
+    "boss_overseer": {
+      "src": "assets/characters/boss_overseer.png",
+      "actions": {
+        "shout": 0,
+        "point": 1,
+        "arms_crossed": 2
+      }
+    },
+    "farmer": {
+      "src": "assets/characters/farmer.png",
+      "actions": {
+        "exhausted": 0,
+        "cry": 1,
+        "slump": 2
+      }
+    },
+    "woman_basket": {
+      "src": "assets/characters/woman_basket.png",
+      "actions": {
+        "worried": 0,
+        "collapsed": 1,
+        "appeal": 2
+      }
+    },
+    "elder": {
+      "src": "assets/characters/elder.png",
+      "actions": {
+        "cough": 0,
+        "bow": 1,
+        "eyes_closed": 2
+      }
+    },
+    "youth_sack": {
+      "src": "assets/characters/youth_sack.png",
+      "actions": {
+        "kneel": 0,
+        "hurt": 1,
+        "appeal": 2
+      }
+    },
+    "miner": {
+      "src": "assets/characters/miner.png",
+      "actions": {
+        "exhausted": 0,
+        "cry": 1,
+        "sit": 2
+      }
+    },
+    "blacksmith": {
+      "src": "assets/characters/blacksmith.png",
+      "actions": {
+        "forge": 0,
+        "headache": 1,
+        "sit": 2
+      }
+    },
+    "mother_baby": {
+      "src": "assets/characters/mother_baby.png",
+      "actions": {
+        "worried": 0,
+        "pray": 1,
+        "kneel": 2
+      }
+    }
+  }
+}
