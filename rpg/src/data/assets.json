@@ -488,5 +488,355 @@
     "lamp_off": "lamp_on",
     "house_window_dark": "house_window_lit",
     "gate_closed": "gate_open"
+  },
+  "poseSheets": {
+    "residents_recovered": {
+      "src": "assets/characters/residents_recovered.png",
+      "frame": [
+        80,
+        80
+      ],
+      "foot": [
+        40,
+        76
+      ]
+    },
+    "enemies": {
+      "src": "assets/characters/enemies.png",
+      "frame": [
+        96,
+        96
+      ],
+      "foot": [
+        48,
+        92
+      ]
+    },
+    "boss_drama": {
+      "src": "assets/characters/boss_drama.png",
+      "frame": [
+        96,
+        96
+      ],
+      "foot": [
+        48,
+        92
+      ]
+    }
+  },
+  "poses": {
+    "farmer": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          0,
+          0
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          1,
+          0
+        ]
+      }
+    },
+    "miner": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          2,
+          0
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          3,
+          0
+        ]
+      }
+    },
+    "blacksmith": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          0,
+          1
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          1,
+          1
+        ]
+      }
+    },
+    "mother_baby": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          2,
+          1
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          3,
+          1
+        ]
+      }
+    },
+    "injured": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          2,
+          2
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          3,
+          2
+        ]
+      }
+    },
+    "woman_basket": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          0,
+          4
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          1,
+          4
+        ]
+      }
+    },
+    "youth_sack": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          2,
+          4
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          3,
+          4
+        ]
+      }
+    },
+    "grandmother": {
+      "smile": {
+        "sheet": "residents_recovered",
+        "cell": [
+          0,
+          3
+        ]
+      },
+      "joy": {
+        "sheet": "residents_recovered",
+        "cell": [
+          1,
+          3
+        ]
+      }
+    },
+    "drone": {
+      "down": {
+        "sheet": "enemies",
+        "cell": [
+          0,
+          0
+        ]
+      },
+      "up": {
+        "sheet": "enemies",
+        "cell": [
+          1,
+          0
+        ]
+      },
+      "left": {
+        "sheet": "enemies",
+        "cell": [
+          2,
+          0
+        ]
+      },
+      "right": {
+        "sheet": "enemies",
+        "cell": [
+          3,
+          0
+        ]
+      },
+      "alert": {
+        "sheet": "enemies",
+        "cell": [
+          0,
+          1
+        ]
+      },
+      "attack": {
+        "sheet": "enemies",
+        "cell": [
+          1,
+          1
+        ]
+      },
+      "hurt": {
+        "sheet": "enemies",
+        "cell": [
+          2,
+          1
+        ]
+      },
+      "wreck": {
+        "sheet": "enemies",
+        "cell": [
+          3,
+          1
+        ]
+      }
+    },
+    "guard": {
+      "down": {
+        "sheet": "enemies",
+        "cell": [
+          0,
+          2
+        ]
+      },
+      "up": {
+        "sheet": "enemies",
+        "cell": [
+          1,
+          2
+        ]
+      },
+      "left": {
+        "sheet": "enemies",
+        "cell": [
+          2,
+          2
+        ]
+      },
+      "right": {
+        "sheet": "enemies",
+        "cell": [
+          3,
+          2
+        ]
+      },
+      "ready": {
+        "sheet": "enemies",
+        "cell": [
+          0,
+          4
+        ]
+      },
+      "attack": {
+        "sheet": "enemies",
+        "cell": [
+          1,
+          4
+        ]
+      },
+      "hurt": {
+        "sheet": "enemies",
+        "cell": [
+          2,
+          4
+        ]
+      },
+      "surrender": {
+        "sheet": "enemies",
+        "cell": [
+          3,
+          4
+        ]
+      }
+    },
+    "boss_overseer": {
+      "strike": {
+        "sheet": "boss_drama",
+        "cell": [
+          0,
+          0
+        ]
+      },
+      "hurt": {
+        "sheet": "boss_drama",
+        "cell": [
+          1,
+          0
+        ]
+      },
+      "shaken": {
+        "sheet": "boss_drama",
+        "cell": [
+          2,
+          0
+        ]
+      },
+      "rage": {
+        "sheet": "boss_drama",
+        "cell": [
+          3,
+          0
+        ]
+      },
+      "one_knee": {
+        "sheet": "boss_drama",
+        "cell": [
+          0,
+          1
+        ]
+      },
+      "both_knees": {
+        "sheet": "boss_drama",
+        "cell": [
+          1,
+          1
+        ]
+      },
+      "fallen": {
+        "sheet": "boss_drama",
+        "cell": [
+          2,
+          1
+        ]
+      },
+      "commoner": {
+        "sheet": "boss_drama",
+        "cell": [
+          3,
+          1
+        ]
+      }
+    }
+  },
+  "ground": {
+    "src": "assets/tilesets/ground.png",
+    "texture": 192,
+    "tile": 48,
+    "order": [
+      "dirt",
+      "dirt_dark",
+      "cobble",
+      "iron_floor"
+    ]
   }
 }
