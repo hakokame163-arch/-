@@ -1,0 +1,45 @@
+{
+  "id": "house_interior",
+  "name": "民家",
+  "mood": "indoor",
+  "legend": {" ": "void", "=": "wood_floor", "#": "cobble", "%": "iron_floor", "*": "rock_floor"},
+  "ground": [
+    "              ",
+    " ============ ",
+    " ============ ",
+    " ============ ",
+    " ============ ",
+    " ============ ",
+    " ============ ",
+    " ============ ",
+    " ============ ",
+    "      ==      "
+  ],
+  "props": [
+    {"prop": "wall_house", "at": [7, 2.5]},
+    {"prop": "bed", "at": [2.1, 4.2]},
+    {"prop": "cradle", "at": [4.2, 3.9]},
+    {"prop": "cupboard", "at": [7.4, 3.1]},
+    {"prop": "stove", "at": [10, 3.2]},
+    {"prop": "jar", "at": [11.6, 3.1]},
+    {"prop": "jar", "at": [12.4, 3.4]},
+    {"prop": "rug", "at": [7, 6.6]},
+    {"prop": "table", "at": [10.4, 6.6]},
+    {"prop": "chair", "at": [8.9, 6.4]},
+    {"prop": "desk_lamp", "at": [10.7, 5.85]},
+    {"prop": "crate", "at": [1.1, 7.8]},
+    {"prop": "barrel", "at": [1.9, 7.9]}
+  ],
+  "npcs": [
+    {"character": "mother_baby", "at": [5.7, 4.6]}
+  ],
+  "spawns": {
+    "entrance": {"at": [7, 9.1], "facing": "up"}
+  },
+  "exits": [
+    {"area": [6, 9.65, 2, 0.35], "to": "south_quarter", "spawn": "door_house_interior"}
+  ],
+  "lights": [
+    {"at": [10.7, 5.5], "radius": 3.8, "color": "#ffb060"}
+  ]
+}

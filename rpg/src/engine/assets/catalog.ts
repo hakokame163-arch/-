@@ -1,5 +1,6 @@
 import { z } from "zod";
 import raw from "../../data/assets.json";
+import atlasJson from "../../data/atlas.json";
 
 const Pair = z.tuple([z.number(), z.number()]);
 const Src = z.string().nullable(); // null: draw the placeholder
@@ -31,9 +32,27 @@ export const catalog = z
     ),
     tilesets: z.record(z.string(), z.object({ src: Src, cell: z.number() })),
     tiles: z.record(z.string(), z.object({ sheet: z.string(), cell: Pair })),
-    ground: z.object({ src: Src, texture: z.number(), tile: z.number(), order: z.array(z.string()) }),
+    /** Seamless square textures: where each one starts in its picture and how large it is. */
+    ground: z.record(z.string(), z.object({ src: Src, at: Pair, size: z.number(), color: z.string() })),
   })
   .parse(raw);
+
+export type Art = { src: string | null; rect: readonly [number, number, number, number] };
+
+/** Whole pictures such as buildings and furniture, written by tools/import_scenery.py. */
+const atlas = z
+  .record(z.string(), z.object({ src: z.string(), rect: z.tuple([z.number(), z.number(), z.number(), z.number()]) }))
+  .parse(atlasJson);
+
+/** Finds a picture or a tile by name. */
+export function findArt(name: string): Art | undefined {
+  if (atlas[name]) return atlas[name];
+  const tile = catalog.tiles[name];
+  const sheet = tile && catalog.tilesets[tile.sheet];
+  return sheet && { src: sheet.src, rect: [tile.cell[0] * sheet.cell, tile.cell[1] * sheet.cell, sheet.cell, sheet.cell] };
+}
+
+export const atlasSources = [...new Set(Object.values(atlas).map((a) => a.src))];
 
 export function character(id: string) {
   const found = catalog.characters[id];

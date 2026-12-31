@@ -1,5 +1,6 @@
+import { check, type Flags } from "../state/flags";
 import { TILE, type Facing, type Rect, type Vec } from "../types";
-import type { GameMap } from "./map";
+import type { Exit, GameMap, Spawn } from "./map";
 
 const SPEED = 150; // pixels per second
 const STRIDE = 21; // pixels walked per animation frame
@@ -31,9 +32,7 @@ export class World {
   partner: Walker;
   private trail: Vec[];
 
-  constructor(readonly map: GameMap, at?: { at: readonly [number, number]; facing: Facing }) {
-    const free = at && !isBlocked(map, at.at[0] * TILE, at.at[1] * TILE);
-    const { at: [tx, ty], facing } = free ? at : map.start;
+  constructor(readonly map: GameMap, { at: [tx, ty], facing }: Spawn) {
     this.hero = { x: tx * TILE, y: ty * TILE, facing, moving: false, walked: 0 };
     this.partner = { ...this.hero };
     this.trail = [{ x: this.hero.x, y: this.hero.y }];
@@ -123,6 +122,14 @@ export class World {
       if (distance > 0.5) p.facing = face(p.facing, { x: dx / distance, y: dy / distance });
     }
     if (this.trail.length === 0) this.trail.push({ x: this.hero.x, y: this.hero.y });
+  }
+
+  /** The way out the hero is standing in, if any. */
+  exit(flags: Flags): Exit | undefined {
+    const { x, y, facing } = this.hero;
+    return this.map.exits.find(({ area: [ax, ay, w, h], ...exit }) =>
+      x >= ax && x <= ax + w && y >= ay && y <= ay + h &&
+      (exit.facing === undefined || exit.facing === facing) && check(exit.when, flags));
   }
 
   position() {

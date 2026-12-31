@@ -1,10 +1,8 @@
 import { catalog, character } from "../assets/catalog";
 import type { Images } from "../assets/images";
 import { TILE, type Facing } from "../types";
-import type { GameMap } from "./map";
+import type { GameMap, Mood } from "./map";
 import { stepIndex, type Walker, type World } from "./world";
-
-type Mood = GameMap["moods"][number];
 
 const CRUMB = 3;
 
@@ -33,7 +31,7 @@ export class Renderer {
     this.standing = [
       ...map.props.filter((p) => !p.flat).map((p) => ({
         y: p.base,
-        draw: () => p.parts.forEach((part) => this.drawTile(this.context, part.tile, part.x, part.y)),
+        draw: () => p.parts.forEach((part) => this.drawPart(this.context, part)),
       })),
       ...map.npcs.map((n) => ({
         y: n.at[1] * TILE,
@@ -66,6 +64,10 @@ export class Renderer {
     c.fillStyle = "#0d0b10";
     c.fillRect(0, 0, canvas.width, canvas.height);
     c.translate(-camera.x, -camera.y);
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, map.width, map.height); // long walls may run past the edge of the map
+    c.clip();
     c.drawImage(this.ground, 0, 0);
     const walker = (id: string, w: Walker) => ({
       y: w.y,
@@ -74,6 +76,7 @@ export class Renderer {
     [...this.standing, walker("partner", partner), walker("hero", hero)]
       .sort((a, b) => a.y - b.y)
       .forEach((item) => item.draw());
+    c.restore();
     this.drawMood(mood, camera, time);
   }
 
@@ -83,40 +86,58 @@ export class Renderer {
     layer.width = map.width;
     layer.height = map.height;
     const c = layer.getContext("2d")!;
-    const { src, texture, order } = catalog.ground;
-    const image = src === null ? undefined : images.get(src);
-    const kind = (x: number, y: number) =>
-      order.indexOf(map.legend[map.ground[Math.floor(y / TILE)]?.[Math.floor(x / TILE)] ?? ""] ?? "");
-    const paint = (index: number, x: number, y: number, size: number) => {
-      if (image) c.drawImage(image, index * texture + (x % texture), y % texture, size, size, x, y, size, size);
-      else {
-        c.fillStyle = ["#80603a", "#5b4736", "#6d6f6b", "#35363b"][index] ?? "#555";
+    const [columns, rows] = [map.ground[0]!.length, map.ground.length];
+    /** The nearest ground inside the map, so that nothing happens along its edge. */
+    const kind = (x: number, y: number) => {
+      const row = map.ground[Math.min(rows - 1, Math.max(0, Math.floor(y / TILE)))]!;
+      return map.legend[row[Math.min(columns - 1, Math.max(0, Math.floor(x / TILE)))]!]!;
+    };
+    const paint = (name: string, x: number, y: number, size: number) => {
+      const texture = catalog.ground[name];
+      if (!texture) return c.clearRect(x, y, size, size); // void
+      const image = texture.src === null ? undefined : images.get(texture.src);
+      if (image) {
+        const [tx, ty] = texture.at;
+        c.drawImage(image, tx + (x % texture.size), ty + (y % texture.size), size, size, x, y, size, size);
+      } else {
+        c.fillStyle = texture.color;
         c.fillRect(x, y, size, size);
       }
     };
-    for (let y = 0; y < map.height; y += TILE) for (let x = 0; x < map.width; x += TILE) paint(kind(x, y), x, y, TILE);
+    /** Built floors end in a straight line, and so does everything but rock against the dark. */
+    const mixes = (a: string, b: string) =>
+      a !== b && ![a, b].some((name) => name === "wood_floor" || name === "iron_floor") &&
+      (![a, b].includes("void") || [a, b].includes("rock_floor"));
+    for (let y = 0; y < map.height; y += TILE) {
+      for (let x = 0; x < map.width; x += TILE) paint(kind(x, y), x, y, TILE);
+    }
     // Where two kinds of ground meet, crumbs of one spill over the other so the border is not a straight line.
-    for (let y = 0; y < map.height; y += CRUMB) {
-      for (let x = 0; x < map.width; x += CRUMB) {
-        const reach = 3 + noise(x >> 3, y >> 3) * 11;
-        const angle = noise(x, y) * Math.PI * 2;
-        const other = kind(Math.max(0, x + Math.cos(angle) * reach), Math.max(0, y + Math.sin(angle) * reach));
-        if (other >= 0 && other !== kind(x, y)) paint(other, x, y, CRUMB);
+    for (let ty = 0; ty < map.height; ty += TILE) {
+      for (let tx = 0; tx < map.width; tx += TILE) {
+        const own = kind(tx, ty);
+        const around = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => kind(tx + dx * TILE, ty + dy * TILE)));
+        if (!around.some((name) => mixes(own, name))) continue;
+        for (let y = ty; y < ty + TILE; y += CRUMB) {
+          for (let x = tx; x < tx + TILE; x += CRUMB) {
+            const reach = 3 + noise(x >> 3, y >> 3) * 11;
+            const angle = noise(x, y) * Math.PI * 2;
+            const other = kind(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);
+            if (mixes(own, other)) paint(other, x, y, CRUMB);
+          }
+        }
       }
     }
-    map.props.filter((p) => p.flat).forEach((p) => p.parts.forEach((part) => this.drawTile(c, part.tile, part.x, part.y)));
+    map.props.filter((p) => p.flat).forEach((p) => p.parts.forEach((part) => this.drawPart(c, part)));
     return layer;
   }
 
-  private drawTile(c: CanvasRenderingContext2D, name: string, x: number, y: number) {
-    const tile = catalog.tiles[name]!;
-    const sheet = catalog.tilesets[tile.sheet]!;
-    const size = sheet.cell;
-    const image = sheet.src === null ? undefined : this.images.get(sheet.src);
-    if (image) c.drawImage(image, tile.cell[0] * size, tile.cell[1] * size, size, size, x, y, size, size);
+  private drawPart(c: CanvasRenderingContext2D, { art, x, y }: GameMap["props"][number]["parts"][number]) {
+    const [sx, sy, w, h] = art.rect;
+    const image = art.src === null ? undefined : this.images.get(art.src);
+    if (image) c.drawImage(image, sx, sy, w, h, x, y, w, h);
     else {
       c.fillStyle = "#6b5a48";
-      c.fillRect(x + 2, y + 2, size - 4, size - 4);
+      c.fillRect(x + 2, y + 2, w - 4, h - 4);
     }
   }
 

@@ -856,21 +856,84 @@
     }
   },
   "ground": {
-    "src": "assets/tilesets/ground.png",
-    "texture": 192,
-    "tile": 48,
-    "order": [
-      "dirt",
-      "dirt_dark",
-      "cobble",
-      "iron_floor"
-    ]
+    "dirt": {
+      "src": "assets/tilesets/ground.png",
+      "at": [
+        0,
+        0
+      ],
+      "size": 192,
+      "color": "#80603a"
+    },
+    "dirt_dark": {
+      "src": "assets/tilesets/ground.png",
+      "at": [
+        192,
+        0
+      ],
+      "size": 192,
+      "color": "#5b4736"
+    },
+    "cobble": {
+      "src": "assets/tilesets/ground.png",
+      "at": [
+        384,
+        0
+      ],
+      "size": 192,
+      "color": "#6d6f6b"
+    },
+    "iron_floor": {
+      "src": "assets/tilesets/ground.png",
+      "at": [
+        576,
+        0
+      ],
+      "size": 192,
+      "color": "#35363b"
+    },
+    "wood_floor": {
+      "src": "assets/scenery/ground.png",
+      "at": [
+        0,
+        0
+      ],
+      "size": 288,
+      "color": "#6b523a"
+    },
+    "rock_floor": {
+      "src": "assets/scenery/ground.png",
+      "at": [
+        288,
+        0
+      ],
+      "size": 288,
+      "color": "#4a4540"
+    },
+    "gravel": {
+      "src": "assets/scenery/ground.png",
+      "at": [
+        576,
+        0
+      ],
+      "size": 288,
+      "color": "#75645a"
+    },
+    "dry_grass": {
+      "src": "assets/scenery/ground.png",
+      "at": [
+        864,
+        0
+      ],
+      "size": 288,
+      "color": "#80703e"
+    }
   },
   "portraits": {
     "src": "assets/pictures/portraits.png",
     "frame": [
       128,
-      132
+      154
     ],
     "faces": {
       "hero": {

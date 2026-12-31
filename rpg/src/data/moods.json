@@ -1,0 +1,13 @@
+{
+  "outdoor": [
+    { "when": { "flag": "rescued_count", "gte": 3 }, "overlay": "#4a2a18", "alpha": 0.12 },
+    { "when": { "flag": "rescued_count", "gte": 2 }, "overlay": "#1a1626", "alpha": 0.24 },
+    { "when": { "flag": "rescued_count", "gte": 1 }, "overlay": "#10132a", "alpha": 0.34 },
+    { "overlay": "#0a1030", "alpha": 0.46 }
+  ],
+  "indoor": [
+    { "when": { "flag": "rescued_count", "gte": 3 }, "overlay": "#3a2010", "alpha": 0.15 },
+    { "overlay": "#0c0c20", "alpha": 0.45 }
+  ],
+  "cave": [{ "overlay": "#05060f", "alpha": 0.68 }]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "smithy_interior",
+  "name": "鍛冶工房",
+  "mood": "indoor",
+  "legend": {" ": "void", "=": "wood_floor", "#": "cobble", "%": "iron_floor", "*": "rock_floor"},
+  "ground": [
+    "              ",
+    " ############ ",
+    " ############ ",
+    " ############ ",
+    " ############ ",
+    " ############ ",
+    " ############ ",
+    " ############ ",
+    " ############ ",
+    " ############ ",
+    "      ##      "
+  ],
+  "props": [
+    {"prop": "wall_smithy", "at": [7, 2.5]},
+    {"prop": "forge", "at": [5.8, 1.6]},
+    {"prop": "bellows", "at": [8.7, 3.6]},
+    {"prop": "anvil", "at": [7.2, 5.3]},
+    {"prop": "workbench", "at": [10.8, 3.6]},
+    {"prop": "rack", "at": [2, 3.1]},
+    {"prop": "tool_rack", "at": [3.2, 1.7]},
+    {"prop": "ore", "at": [2.2, 6.6]},
+    {"prop": "barrel", "at": [11.8, 5.4]},
+    {"prop": "barrel", "at": [11.9, 6.2]},
+    {"prop": "crate", "at": [1.2, 8.6]},
+    {"prop": "crate", "at": [2, 8.8]},
+    {"prop": "crate", "at": [11.6, 8.6]}
+  ],
+  "npcs": [
+    {"character": "blacksmith", "at": [5.8, 5.4], "facing": "right"}
+  ],
+  "spawns": {
+    "entrance": {"at": [7, 10.1], "facing": "up"}
+  },
+  "exits": [
+    {"area": [6, 10.65, 2, 0.35], "to": "south_quarter", "spawn": "door_smithy_interior"}
+  ],
+  "lights": [
+    {"at": [6.8, 2.9], "radius": 4.4, "color": "#ff8a3c"}
+  ]
+}

@@ -1,7 +1,7 @@
 """Convert portraits, item pictures and battle backgrounds.
 
 Usage: python3 import_pictures.py OUT_DIR portraits.jpg items.jpg name=background.jpg ...
-Output: portraits.png (4x3 of 128x132), items.png (6 of 96x96 in a row), name.png (640x360).
+Output: portraits.png (4x3 of 128x154), items.png (6 of 96x96 in a row), name.png (640x360).
 Captions painted into the sources are cropped away.
 """
 import sys
@@ -33,11 +33,12 @@ def shrink(image, size):
 
 def main(out, portraits, items, backgrounds):
     rgb = np.asarray(Image.open(portraits).convert("RGB")).astype(int)
-    sheet = Image.new("RGBA", (128 * 4, 132 * 3))
-    for row, bottom in enumerate([608, 1298, 1960]):  # where the busts end, above the captions
+    rgb = np.pad(rgb, ((16, 0), (0, 0), (0, 0)), mode="edge")
+    sheet = Image.new("RGBA", (128 * 4, 154 * 3))
+    for row, bottom in enumerate([604, 1317, 2001]):  # where the busts end
         for col in range(4):
-            box = (col * 512, bottom - 528, col * 512 + 512, bottom)
-            sheet.paste(cutout(rgb, (128, 132), box), (col * 128, row * 132))
+            box = (col * 512, bottom - 616 + 16, col * 512 + 512, bottom + 16)
+            sheet.paste(cutout(rgb, (128, 154), box), (col * 128, row * 154))
     sheet.save(out / "portraits.png", optimize=True)
 
     rgb = np.asarray(Image.open(items).convert("RGB")).astype(int)

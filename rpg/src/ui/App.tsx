@@ -1,17 +1,23 @@
 import { useEffect, useState } from "react";
-import lowerTown from "../data/chapter1/maps/lower_town.json";
 import { loadImages, type Images } from "../engine/assets/images";
-import { parseMap } from "../engine/map/map";
+import { maps, startPlace, type Place } from "../engine/map/atlas";
+import { isBlocked } from "../engine/map/world";
 import { loadSave, type SaveData } from "../engine/state/save";
 import { useGame } from "../engine/state/store";
+import { TILE } from "../engine/types";
 import { Field } from "./Field";
 
-const map = parseMap(lowerTown);
+/** The saved spot, or the start when the map has changed since and the spot is gone. */
+function savedPlace(save: SaveData | null): Place {
+  const map = save && maps.get(save.position.map);
+  if (!map || isBlocked(map, save.position.at[0] * TILE, save.position.at[1] * TILE)) return startPlace();
+  return { map, at: save.position };
+}
 
 export function App() {
   const [images, setImages] = useState<Images>();
   const [progress, setProgress] = useState("");
-  const [playing, setPlaying] = useState<{ position?: SaveData["position"] }>();
+  const [playing, setPlaying] = useState<Place>();
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
@@ -19,14 +25,14 @@ export function App() {
   }, []);
 
   if (images && playing) {
-    return <Field images={images} map={map} position={playing.position} onTitle={() => setPlaying(undefined)} />;
+    return <Field images={images} place={playing} onTitle={() => setPlaying(undefined)} />;
   }
 
   const save = loadSave();
   const start = (from: SaveData | null) => {
     useGame.getState().restore(from);
     setConfirming(false);
-    setPlaying(from?.position.map === map.id ? { position: from.position } : {});
+    setPlaying(savedPlace(from));
   };
 
   return (

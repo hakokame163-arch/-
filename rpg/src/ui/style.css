@@ -30,6 +30,8 @@ button:focus-visible, .window button:hover { outline: none; background: var(--br
 
 .field { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
 .field canvas { display: block; image-rendering: pixelated; }
+.fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 240ms linear; }
+.fade.dark { opacity: 1; }
 .place, .menu-button {
   position: absolute; top: calc(10px + env(safe-area-inset-top)); background: rgb(20 17 24 / 0.86); border: 2px solid var(--brass);
 }
