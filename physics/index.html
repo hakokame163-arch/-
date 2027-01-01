@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理ゲキムズ小問集合</title>
+<meta name="claude:search" content="共通テスト物理の第1問形式に似せた、現象理解を問う難問10問の演習アプリ。練習モードでは1問ずつ答え合わせと誤答別の解説を読み、本番モードでは25分で解いて採点する。マークシート風の朱色と白の画面。物理クイズ、問題集、模試。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1210);--ink:light-dark(#1d1716,#fbeeea);--red:light-dark(#d93a2b,#ff8370);--band:light-dark(#d93a2b,#8e2318);--pale:light-dark(#fdeae6,#33201c);--line:light-dark(#efb5ab,#6b3a32);--mid:light-dark(#6b5a56,#c9b0aa);--blue:light-dark(#1c5fa8,#8cc0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+i{font-family:"Times New Roman",serif;font-size:1.06em}sub,sup{font-size:.7em;line-height:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--band);color:#fff;padding:18px max(16px,4vw)}
+header>div,main{max-width:1160px;margin:auto}
+header>div{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(25px,4vw,36px);font-weight:900;line-height:1.15;margin:0}
+.modes{display:flex;border:2px solid #fff;border-radius:99px;overflow:hidden}
+.modes button{padding:0 20px;font-weight:700}.modes [aria-pressed=true]{background:#fff;color:#b92a1d}
+main{padding:24px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:36px;align-items:start}
+h2{font-size:24px;font-weight:900;line-height:1.35;margin:0 0 10px}h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px}
+.meta{color:var(--red);font-weight:700;margin:0}
+figure{margin:14px 0 18px;padding:12px;background:var(--pale);border-radius:6px}
+svg{display:block;width:100%;max-width:520px;margin:auto}svg text{fill:var(--ink);font-size:13.5px;text-anchor:middle}
+.ask{font-weight:700}
+.row{display:grid;gap:6px;align-items:center;width:100%;text-align:center;line-height:1.4;padding:8px 6px;border-bottom:1px solid var(--line)}
+.head{font-size:14px;color:var(--mid);font-weight:700}
+button.row:hover{background:var(--pale)}button.row:disabled{cursor:default;color:inherit}
+.b{display:grid;place-items:center;width:24px;height:34px;border:1.5px solid var(--red);border-radius:50%;color:var(--red);font-size:14px;font-weight:700;margin:auto;line-height:1}
+.on .b,.b.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.row.on{background:var(--pale);font-weight:700}
+.row.ok{box-shadow:inset 0 0 0 2.5px var(--red)}
+.graphs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.graphs .row{border:1px solid var(--line)}
+.guess{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;cursor:pointer}.guess input{width:20px;height:20px;accent-color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.btn{border:2px solid var(--red);border-radius:6px;padding:4px 20px;font-weight:700;color:var(--red)}
+.main{background:var(--band);border-color:var(--band);color:#fff}.btn:disabled{opacity:.4;cursor:default}
+.ans{margin-top:28px;border-top:4px solid var(--red);padding-top:16px}
+.verdict{font-size:26px;font-weight:900;line-height:1.3}
+.mine{background:var(--pale);padding:12px 14px;border-radius:6px}
+ul{list-style:none;padding:0;margin:0}li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+aside{border:2px solid var(--red);border-radius:6px;position:sticky;top:16px;padding:12px}
+aside h2{font-size:17px;margin:0;color:var(--red)}
+.line{display:grid;grid-template-columns:34px repeat(6,minmax(0,1fr)) 24px;align-items:center;width:100%;padding:2px;border-bottom:1px solid var(--line);line-height:1}
+.line .b{width:19px;height:27px;font-size:13px}.line[aria-current=true]{background:var(--pale)}.line strong{font-size:16px}
+.time{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.3}
+.score{font-size:64px;font-weight:900;line-height:1.1;color:var(--red)}.score small{font-size:20px;color:var(--ink)}
+.res{border-bottom:4px solid var(--red);padding-bottom:20px;margin-bottom:28px}
+.res button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;text-align:left;width:100%;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:480px){.row{font-size:14px;padding-inline:2px}.head{font-size:13px}.graphs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs></svg>
+<header><div><h1>物理ゲキムズ小問集合</h1><div class="modes" role="group" aria-label="モード"><button id="mp">練習</button><button id="me">本番 25分</button></div></div></header>
+<main><div id="view"></div><aside><h2>解答欄</h2><div class="time" id="time"></div><div id="sheet"></div><div class="acts"><button class="btn main" id="submit">提出して採点</button><button class="btn" id="reset">最初から</button></div><p id="msg" role="status" style="margin:8px 0 0;font-size:14px"></p></aside></main>
+<script>
+{
+// ---- 図の部品 ----
+const svg=(h,s,l='')=>`<svg viewBox="0 0 360 ${h}" role="img" aria-label="${l}">${s}</svg>`;
+const ln=(a,b,c,d,o='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--ink)" stroke-width="2" ${o}/>`;
+const rc=(x,y,w,h,f='var(--bg)',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="var(--ink)" stroke-width="2" ${o}/>`;
+const ci=(x,y,r,f='var(--bg)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="var(--ink)" stroke-width="2"/>`;
+const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const arr=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--red)" stroke-width="3" marker-end="url(#ar)"/>`;
+const ax=(a,b,c,d)=>ln(a,b,c,d,'marker-end="url(#ak)"');
+const curve=(f,x0,x1,c='var(--red)',o='')=>{let p='';for(let i=0;i<=120;i++){const x=x0+(x1-x0)*i/120;p+=(i?'L':'M')+x.toFixed(1)+' '+f(x).toFixed(1)}return `<path d="${p}" fill="none" stroke="${c}" stroke-width="3" ${o}/>`};
+const spring=(x0,x1,y)=>{let p=`M${x0} ${y}`;for(let i=0;i<12;i++)p+=`L${x0+(x1-x0)*(i+.5)/12} ${y+(i%2?8:-8)}`;return `<path d="${p}L${x1} ${y}" fill="none" stroke="var(--ink)" stroke-width="2"/>`};
+// 光電効果のI–V曲線。s=飽和電流 v=阻止電圧（画面上の長さ）
+const iv=(s,v,ox,oy,end,c,o)=>curve(x=>{const u=(x-ox+v)/(v+end*.45);return oy-s*(u<=0?0:u>=1?1:1-(1-u)**2)},ox-v,ox+end,c,o);
+const mini=(s,v)=>`<svg viewBox="0 0 120 92" aria-hidden="true">${ax(4,80,116,80)}${ax(50,86,50,6)}${iv(40,18,50,80,60,'var(--mid)','stroke-dasharray="4 4"')}${iv(s,v,50,80,60)}</svg>`;
+const S='変わらない';
+
+const Q=[
+{f:'力学',t:'摩擦を2倍にすると何が変わるか',
+q:`なめらかな水平面上に、上面があらい十分に長い板が静止している。小物体が速さ <i>v</i><sub>0</sub> で板に乗り、板の上を滑ったあと、板と一体になって動いた。小物体と板の間の動摩擦係数だけを2倍にして、同じ実験をする。`,
+fig:svg(120,ln(10,105,350,105)+rc(60,80,250,22)+rc(75,50,40,30,'var(--red)')+arr(120,64,175,64)+tx(150,52,'v₀','font-style="italic"')+tx(230,96,'あらい板')+tx(305,70,'床はなめらか'),'なめらかな床の上の板に小物体が乗る図'),
+ask:'一体になるまでの次の量は、はじめの実験と比べてそれぞれどうなるか。',
+cols:['発生した熱量','板の上を滑った距離','摩擦力が板にした仕事'],
+o:[['2倍',S,'2倍','「熱＝摩擦力×距離」で、距離が同じだと決めつけています。摩擦が強ければ早く一体になり、滑る距離が縮みます。'],[S,'1/2倍','2倍','板にした仕事は、板が得た運動エネルギーです。板の最終速度は同じなので、仕事も変わりません。'],['2倍','1/2倍',S,'熱量は失われた力学的エネルギーに等しく、最初と最後の速度だけで決まります。'],[S,'1/2倍',S,''],[S,S,S,'熱量が同じで摩擦力が2倍なら、滑る距離は半分でなければつじつまが合いません。'],['2倍','1/2倍','2倍','摩擦力が2倍でも、力を受けながら動く距離が半分になります。力だけを見て仕事を2倍にしてはいけません。']],a:3,
+ex:`<p>床がなめらかなので、板と小物体を合わせた系には水平方向の外力がありません。最終速度は運動量保存だけで決まり、摩擦の強さは関係しません。摩擦係数が決めるのは「どれだけ早く一体になるか」だけです。</p><p>はじめと終わりの速度が同じなら、失われる力学的エネルギー（熱）も、板が得る運動エネルギー（摩擦力が板にした仕事）も同じです。</p>`,
+eq:`<i>mv</i><sub>0</sub> = (<i>m</i>+<i>M</i>)<i>V</i> に μ は出てこない。熱量は <i>Q</i> = μ<i>mg</i>·<i>d</i> なので、<i>Q</i> が一定なら <i>d</i> は 1/μ に比例する。`,
+sim:{l:'動摩擦係数を変える',min:10,max:40,v:10,d:v=>{const t=2200/v,x=45+t;return svg(190,ax(45,160,345,160)+ax(45,165,45,15)+`<path d="M45 35L${x} 92L45 150Z" fill="var(--line)"/>`+`<path d="M45 35L${x} 92H330" fill="none" stroke="var(--red)" stroke-width="3"/><path d="M45 150L${x} 92" fill="none" stroke="var(--blue)" stroke-width="3"/>`+tx(125,38,'小物体')+tx(68,178,'板は静止から')+tx(24,20,'速度')+tx(325,180,'時間')+tx(290,82,'最終速度は同じ')+tx(235,20,`滑った距離（色の面積）：${(10/v).toFixed(2)}倍`),'速度と時間のグラフ')}}},
+
+{f:'熱',t:'同じ体積まで断熱膨張させても',
+q:`断熱容器に入った同じ状態（温度 <i>T</i><sub>0</sub>）の理想気体を、次の3通りで同じ体積まで膨張させ、落ち着くのを待つ。<br>A：仕切りを外し、真空の部分へ広げる。<br>B：なめらかで軽い断熱ピストンの固定を外し、一定の外圧に逆らって一気に膨張させ、決まった位置で止める。外圧は0ではなく、Cの終わりの圧力より低い。<br>C：断熱ピストンをゆっくり動かして膨張させる。`,
+fig:svg(130,[['A 真空へ',0],['B 一定外圧',120],['C ゆっくり',240]].map(([t,x],i)=>rc(x+8,30,100,60)+`<rect x="${x+9}" y="31" width="48" height="58" fill="var(--line)"/>`+(i?rc(x+56,31,7,58,'var(--ink)')+(i==1?arr(x+102,60,x+70,60):arr(x+66,60,x+84,60)):ln(x+58,30,x+58,90,'stroke-dasharray="5 4"')+tx(x+82,64,'真空'))+tx(x+58,115,t)).join(''),'3通りの断熱膨張'),
+ask:'膨張後の温度の大小と、Aの気体をそのあとゆっくり断熱圧縮して元の体積に戻したときの温度の組合せとして、正しいものを選べ。',
+cols:['膨張後の温度','元の体積に戻したA'],
+o:[['A = B = C','T₀ に等しい','断熱でも、気体が外にする仕事の量が違えば温度は違います。'],['A ＞ B ＞ C','T₀ に等しい','Aは広がるとき仕事をしていませんが、圧縮では仕事をされます。その分だけ熱くなり、元には戻りません。'],['A ＞ B ＞ C','T₀ より高い',''],['C ＞ B ＞ A','T₀ より高い','大小が逆です。最も大きな仕事をして内部エネルギーを失うのはCです。'],['C ＞ B ＞ A','T₀ に等しい','「激しく広がるほど冷える」という印象に引っ張られています。真空は気体の力を受け止めないので、Aの仕事は0です。'],['A = B = C','T₀ より高い','「断熱膨張なら温度低下は体積だけで決まる」と言えるのは、ゆっくり変化させるときだけです。']],a:2,
+ex:`<p>断熱なら、温度の下がり方は「気体が外にした仕事」だけで決まります。Aは押し返してくる相手がいないので仕事は0、温度は <i>T</i><sub>0</sub> のままです。Bは低い外圧に逆らった分だけ、Cは常に気体自身の圧力とつり合う力に逆らうので最も大きな仕事をします。</p><p>Aを圧縮すると、温度 <i>T</i><sub>0</sub> の状態から仕事をされるので、<i>T</i><sub>0</sub> より熱くなります。体積が戻っても状態は戻りません。自由膨張が不可逆変化である証拠です。</p>`,
+eq:`Δ<i>U</i> = −<i>W</i>。仕事は <i>W</i><sub>A</sub> = 0 ＜ <i>W</i><sub>B</sub> = <i>p</i><sub>外</sub>Δ<i>V</i> ＜ <i>W</i><sub>C</sub>（<i>p</i>–<i>V</i>図の面積）。Cでは気体の圧力が最後まで <i>p</i><sub>外</sub> より高いので、面積も大きい。`},
+
+{f:'波動',t:'空気が動く所と、圧力が変わる所',
+q:`左端Pが閉じ、右端Sが開いた気柱に定常波ができている。図は、変位が最大になった瞬間の空気の変位を表す。縦軸は<b>右向きの変位を正</b>としている。開口端補正は無視する。`,
+fig:svg(190,ax(40,95,345,95)+ax(40,175,40,12)+curve(x=>95-55*Math.sin(1.5*Math.PI*(x-40)/270),40,310)+[['P',40],['Q',130],['R',220],['S',310]].map(([t,x])=>ci(x,95,4,'var(--ink)')+tx(x+(t=='P'?-14:0),t=='R'?84:115,t)).join('')+tx(95,16,'右向きの変位')+tx(70,186,'閉口端')+tx(305,186,'開口端'),'3倍振動の変位のグラフ'),
+ask:'この瞬間に空気の密度が最も大きい点と、圧力の変化の幅が最も大きい点の組合せとして、正しいものを選べ。',
+cols:['密度が最大の点','圧力の変化が最大の点'],
+o:[['Q','QとS','変位が大きい所に空気が「集まっている」わけではありません。Qのまわりの空気は、そろって右へずれているだけです。'],['R','QとS','密度は正しいのに、圧力で変位の腹を選んでいます。圧力の変化は密度の変化と同じ場所で最大になります。'],['P','PとR','Pのすぐ右の空気は右へずれ、壁から離れています。Pは最も「疎」です。'],['P','QとS','横波のグラフを縦波に読み替えるとき、向きが逆になっています。'],['R','PとR',''],['Q','PとR','圧力は正しく選べています。密度も、両側の空気が寄ってくる点で最大になると考えましょう。']],a:4,
+ex:`<p>縦軸の「上」は「右にずれている」という意味です。Rの左側は右へ、右側は左へずれているので、Rに空気が押し寄せて最も密になります。Pでは空気が壁から離れるので最も疎です。</p><p>QやSのまわりは空気がそろって動くので、密度も圧力もほとんど変わりません。最もよく動く所（腹）では圧力が変わらず、動かない所（節）で圧力が最も激しく変わります。</p>`,
+eq:`密度の変化は「変位グラフの傾き×(−1)」に比例する。傾きが最も急な負の点がR、最も急な正の点がP。`,
+sim:{l:'時間を進める（1周期）',min:0,max:36,v:0,d:v=>{const c=Math.cos(v*Math.PI/18);let s=ln(30,20,30,100)+ln(30,20,320,20)+ln(30,100,320,100);for(let i=0;i<=48;i++){const u=i/48,x=33+u*285+21*c*Math.sin(1.5*Math.PI*u);s+=`<line x1="${x}" x2="${x}" y1="25" y2="95" stroke="${i%16==8?'var(--red)':'var(--ink)'}" stroke-width="${i%16==8?3:1.6}"/>`}return svg(140,s+[['P',33],['Q',128],['R',223],['S',318]].map(([t,x])=>tx(x,122,t)).join(''),'空気の層の動き')}}},
+
+{f:'電磁気',t:'極板を引き離すのは誰の仕事か',
+q:`平行板コンデンサーを電池で充電した。ここから極板の間隔をゆっくり2倍に広げる。<br>(a) 電池をつないだまま広げる。<br>(b) 電池を切り離してから広げる。<br>外力がする仕事をそれぞれ <i>W</i><sub>a</sub>、<i>W</i><sub>b</sub> とする。`,
+fig:svg(140,[0,185].map((x,i)=>ln(x+25,50,x+80,50)+ln(x+95,50,x+150,50)+ln(x+80,25,x+80,75,'stroke-width="5"')+ln(x+95,25,x+95,75,'stroke-width="5"')+arr(x+103,34,x+135,34)+ln(x+25,50,x+25,105)+ln(x+150,50,x+150,105)+(i?ci(x+55,105,3)+ci(x+118,105,3)+ln(x+25,105,x+52,105)+ln(x+121,105,x+150,105):ln(x+25,105,x+82,105)+ln(x+93,105,x+150,105)+ln(x+82,90,x+82,120)+ln(x+93,97,x+93,113,'stroke-width="5"'))+tx(x+87,137,i?'(b) 切り離す':'(a) つないだまま')).join(''),'電池をつないだ場合と切り離した場合'),
+ask:'(a)での静電エネルギーの変化、Wₐの符号、WₐとW_bの大小の組合せとして、正しいものを選べ。'.replace('W_b','W<sub>b</sub>').replace(/Wₐ/g,'W<sub>a</sub>'),
+cols:['(a)の静電エネルギー','<span>W<sub>a</sub></span>','大小'],
+o:[['減る','負','W<sub>a</sub> ＜ W<sub>b</sub>','「エネルギーが減ったから外力は負の仕事」としています。電池が系からエネルギーを受け取っていることを忘れています。'],['減る','正','W<sub>a</sub> ＜ W<sub>b</sub>',''],['減る','正','W<sub>a</sub> = W<sub>b</sub>','(a)では電荷が減るので、広げるほど引力が弱まります。電荷が一定の(b)とは仕事が違います。'],['増える','正','W<sub>a</sub> = W<sub>b</sub>','「仕事をしたからエネルギーが増える」が成り立つのは、電池を切り離した(b)です。'],['増える','正','W<sub>a</sub> ＜ W<sub>b</sub>','(a)は電圧が一定で電気容量が半分になるので、静電エネルギーは半分に減ります。'],['増える','正','W<sub>a</sub> ＞ W<sub>b</sub>','(a)では電荷が電池へ戻って引力が弱まります。仕事は(b)より小さくなります。']],a:1,
+ex:`<p>極板は正負の電荷で引き合うので、引き離す外力の仕事はどちらの場合も必ず正です。符号は力の向きだけで決まります。</p><p>(a)では、広げるにつれて電荷が電池へ押し戻されます。外力の仕事も、減った静電エネルギーも、行き先は電池です。(b)では電荷が逃げられないので引力が一定のまま保たれ、外力の仕事がすべて静電エネルギーになります。</p>`,
+eq:`はじめの静電エネルギーを <i>U</i> = <i>CV</i><sup>2</sup>/2 とする。(a) Δ<i>U</i> = −<i>U</i>/2、電池の仕事 = −<i>U</i>、よって <i>W</i><sub>a</sub> = −<i>U</i>/2 + <i>U</i> = +<i>U</i>/2。(b) 2<i>U</i> − <i>U</i> = +<i>U</i> = <i>W</i><sub>b</sub>。`},
+
+{f:'原子',t:'同じ強さで、振動数だけ上げる',
+q:`光電管の陰極に光を当て、陽極の電位と光電流の関係を調べた。次に、単位時間に当たる<b>光のエネルギーを変えず</b>、振動数だけを大きくした。当たった光子のうち電子を飛び出させる割合は変わらないとする。`,
+fig:svg(130,`<ellipse cx="180" cy="55" rx="130" ry="42" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+`<path d="M95 30Q75 55 95 80" fill="none" stroke="var(--ink)" stroke-width="5"/>`+ln(265,35,265,75,'stroke-width="5"')+[0,1,2].map(i=>arr(170+i*16,4,104+i*8,38+i*13)).join('')+tx(122,88,'陰極')+tx(238,60,'陽極')+tx(215,16,'光')+ln(85,55,50,55)+ln(50,55,50,112)+ln(265,55,310,55)+ln(310,55,310,112)+ln(50,112,130,112)+ln(230,112,310,112)+tx(180,117,'可変電源'),'光電管の回路'),
+ask:'横軸を陽極の電位、縦軸を光電流とするとき、変化を表すグラフはどれか。灰色の点線がはじめ、赤の実線が振動数を上げたあとを表す。',
+g:1,o:[[mini(40,18),'何も変わっていません。光子1個のエネルギーが増えるので、少なくとも阻止電圧は変わります。'],[mini(40,34),'「強さが同じなら電子の数も同じ」としています。光子1個のエネルギーが増えた分、光子の数は減っています。'],[mini(58,34),'「振動数を上げればすべて強くなる」という誤解です。振動数は光子1個のエネルギーを決めるだけです。'],[mini(25,18),'光子数の減少は見抜けています。電子の最大運動エネルギーが増えるので、阻止電圧も大きくなります。'],[mini(58,18),'振動数と電流・電圧の対応が逆です。阻止電圧を決めるのが振動数です。'],[mini(25,34),'']],a:5,
+ex:`<p>光の強さ（エネルギー）は「光子1個のエネルギー×光子の数」です。合計を一定にして1個あたりを大きくすれば、数は減ります。</p><p>電子は光子1個とだけやり取りします。1個が大きくなるので、電子は勢いよく飛び出し（阻止電圧が増加）、数が減るので、集まる電子も減ります（飽和電流が減少）。</p>`,
+eq:`<i>eV</i><sub>阻止</sub> = <i>h</i>ν − <i>W</i>、1秒あたりの光子数 = <i>P</i>/(<i>h</i>ν)。ν を上げると前者は増え、後者は減る。`,
+sim:{l:'振動数を変える',min:100,max:200,v:100,d:v=>{const n=v/100;return svg(190,ax(20,155,345,155)+ax(140,170,140,14)+iv(100,30,140,155,190,'var(--mid)','stroke-dasharray="5 5"')+iv(100/n,30+70*(n-1),140,155,190)+tx(180,18,'光電流')+tx(310,178,'陽極の電位')+tx(262,125,`光子の数 ${(1/n).toFixed(2)}倍`),'光電流のグラフ')}}},
+
+{f:'力学',t:'糸を切った瞬間、はかりはどう動く',
+q:`水の入った水槽が台はかりに載っている。水より軽い球が、水槽の底に結んだ糸で水中に静止している。このときのはかりの値を <i>N</i><sub>0</sub> とする。糸を切ると、球は加速しながら上昇し、やがて水面に浮いて静止した。水はこぼれず、糸の質量は無視できる。`,
+fig:svg(190,`<path d="M105 25V150H255V25" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="107" y="50" width="146" height="98" fill="var(--line)"/>`+ln(180,112,180,149)+ci(180,94,18)+arr(180,72,180,36)+tx(226,98,'軽い球')+tx(200,136,'糸')+rc(90,153,180,24)+tx(180,170,'台はかり'),'水槽の底に糸でつながれた軽い球'),
+ask:'球が加速しながら上昇している間と、浮いて静止したあとの、はかりの値の組合せとして、正しいものを選べ。',
+cols:['加速しながら上昇中','浮いて静止後'],
+o:[['N₀ より小さい','N₀ に等しい',''],['N₀ より大きい','N₀ に等しい','球の重心だけを見て「上へ加速するから重くなる」としています。球の跡を埋める水が、下へ加速しています。'],['N₀ に等しい','N₀ に等しい','はかりの値が全体の重さに等しいのは、全体の重心が加速していないときだけです。'],['N₀ より小さい','N₀ より小さい','静止していれば、浮いていても沈んでいても、はかりは全体の重さを支えます。'],['N₀ より大きい','N₀ より小さい','「糸が底を引き上げなくなるから重くなる」と考えたかもしれません。同時に、水が底を押す力はそれ以上に弱まります。'],['N₀ に等しい','N₀ より小さい','「浮いたものの重さははかりにかからない」は誤解です。水が球を支え、その水をはかりが支えています。']],a:0,
+ex:`<p>「水槽＋水＋球」をひとまとめに見ます。外から働く力は、重力とはかりの力だけです。</p><p>球が上がると、球と同じ体積の水が球のいた場所へ下りてきます。水のほうが重いので、全体の重心は<b>下へ</b>加速します。下降を始めたエレベーターと同じで、はかりの値は小さくなります。静止すれば重心の加速度は0なので、<i>N</i><sub>0</sub> に戻ります。</p>`,
+eq:`球の質量 <i>m</i>、同体積の水の質量 <i>m</i>′（＞<i>m</i>）、球の上向きの加速度 <i>a</i> とすると、<i>N</i> − <i>N</i><sub>0</sub> = <i>ma</i> − <i>m</i>′<i>a</i> ＜ 0。`},
+
+{f:'力学',t:'粘土をのせるタイミング',
+q:`なめらかな水平面上で、ばねにつながれたおもりが振幅 <i>A</i> で単振動している。おもりと同じ質量の粘土を、水平方向の速度がない状態でそっとのせ、一体にする。<br>P：おもりが<b>振動の端</b>にきた瞬間にのせる。<br>Q：おもりが<b>振動の中心</b>を通る瞬間にのせる。`,
+fig:svg(150,[['P 端でのせる',22,150],['Q 中心でのせる',92,110]].map(([t,y,x],i)=>ln(20,y-10,20,y+34)+ln(20,y+34,230,y+34)+spring(20,x,y+18)+rc(x,y+2,34,32)+`<ellipse cx="${x+17}" cy="${y-9}" rx="15" ry="8" fill="var(--red)"/>`+(i?arr(x+38,y+18,x+70,y+18):'')+ln(127,y+34,127,y+42)+tx(292,y+22,t)).join(''),'端と中心で粘土をのせる図'),
+ask:'粘土をのせたあとの周期の大小と、それぞれの振幅の組合せとして、正しいものを選べ。',
+cols:['周期','Pの振幅','Qの振幅'],
+o:[['P = Q','A より小','A より小','端では速さが0なので、粘土を急に動かす衝突が起きません。力学的エネルギーは失われません。'],['P = Q','A','A','中心では、動くおもりと止まった粘土が一体になります。完全非弾性衝突なので、エネルギーが減ります。'],['P ＞ Q','A','A より小','振幅は正解です。周期は振幅にも、のせるタイミングにもよらず、質量とばね定数だけで決まります。'],['P = Q','A','A より小',''],['P ＜ Q','A より小','A','PとQを取り違えています。衝突でエネルギーを失うのは、速さがある中心のほうです。'],['P = Q','A より小','A','「重くなれば振幅が縮む」と考えていませんか。端ではばねの伸びも速さ0も、そのままです。']],a:3,
+ex:`<p>端では、おもりの速さが0です。同じく速さ0の粘土をのせても、ばねの伸びも速さも変わりません。そこが新しい振動の端になるので、振幅は <i>A</i> のままです。</p><p>中心では、おもりが粘土を急に引きずって動かします。水平方向の運動量は保たれますが、速さが半分になり、力学的エネルギーも半分になります。その分、振幅が小さくなります。</p>`,
+eq:`周期はともに 2π√(2<i>m</i>/<i>k</i>)。Qでは <i>mv</i> = 2<i>mv</i>′ よりエネルギーは 2<i>m</i>(<i>v</i>/2)<sup>2</sup>/2 = <i>mv</i><sup>2</sup>/4 で半分。振幅は <i>A</i>/√2。`},
+
+{f:'熱',t:'同じ「圧力2倍」でも中身は違う',
+q:`容器に入った一定量の単原子分子理想気体の圧力を、次の2通りで2倍にする。<br>X：温度を保ったまま、体積を半分にする。<br>Y：体積を保ったまま、加熱する。`,
+fig:svg(140,[['はじめ',10,90,18],['X 等温圧縮',135,90,34],['Y 定積加熱',260,90,18]].map(([t,x,w,len],k)=>{let s=rc(x,15,w,90);const W=k==1?45:w;if(k==1)s+=rc(x+45,15,6,90,'var(--ink)');for(let i=0;i<9;i++){const a=x+9+(i*37%100)/100*(W-18),b=26+(i*53%100)/100*64;s+=`<circle cx="${a}" cy="${b}" r="3.2" fill="var(--ink)"/>`}return s+tx(x+45,128,t)}).join(''),'気体分子の様子'),
+ask:'「壁の単位面積に、単位時間あたり分子が衝突する回数」と「1回の衝突で壁が受ける平均の力積」は、それぞれはじめの何倍か。',
+cols:['X 回数','X 力積','Y 回数','Y 力積'],
+o:[['2','1','1','2','Yで、分子が速くなっても回数は同じとしています。速い分子は壁と壁の間を短い時間で往復します。'],['2','1','2','1','Yでは分子の速さが増えるので、1回ごとの力積も強くなります。'],['1','2','√2','√2','Xは温度が一定なので、分子の速さは変わりません。1回の力積も変わりません。'],['√2','√2','√2','√2','圧力の結果だけを見て、2つの過程を同じものとして扱っています。'],['2','1','√2','√2',''],['2','1','2','√2','Yの積が2√2になり、圧力が2倍という条件と合いません。回数×力積＝圧力で確かめられます。']],a:4,
+ex:`<p>圧力は「衝突の回数」×「1回の力積」です。どちらが変わったのかを分けて考えます。</p><p>Xは温度が同じなので、分子の速さも1回の力積も同じです。分子が2倍の密度で詰まった分、回数だけが2倍になります。</p><p>Yは密度が同じで、分子が速くなります。速さは「当たる頻度」と「当たる強さ」の<b>両方</b>に効きます。両方が√2倍になり、かけて2倍です。</p>`,
+eq:`回数 ∝（分子の密度）×（速さ）、力積 ∝ 速さ。Yは絶対温度が2倍で、速さは √<i>T</i> に比例するので√2倍。`},
+
+{f:'波動',t:'片方のスリットだけ弱めると',
+q:`ヤングの実験で、2つのスリットから同じ強さの単色光を出すと、スクリーンに明線と、ほぼ完全に暗い暗線が並んだ。ここで、<b>片方のスリットだけ</b>に光を弱めるフィルターをつけた。フィルターによる光の位相のずれはないとする。`,
+fig:svg(150,ln(95,10,95,48)+ln(95,60,95,92)+ln(95,104,95,142)+rc(99,44,8,20,'var(--mid)')+ln(290,10,290,130)+ln(105,54,290,72,'stroke-dasharray="4 4"')+ln(95,98,290,72,'stroke-dasharray="4 4"')+arr(30,76,82,76)+tx(54,66,'単色光')+tx(150,40,'フィルター')+[24,48,72,96,120].map(y=>`<rect x="294" y="${y-6}" width="14" height="12" fill="var(--red)"/>`).join('')+tx(300,146,'スクリーン'),'片方にフィルターをつけたヤングの実験'),
+ask:'明線の明るさ、暗線の明るさ、明線の間隔はどうなるか。',
+cols:['明線','暗線','間隔'],
+o:[['暗くなる','暗いまま',S,'暗線は「光が来ない場所」ではなく「2つの光が打ち消し合う場所」です。振幅がそろわなければ、消し残りが出ます。'],[S,'明るくなる',S,'明線では2つの波が強め合います。片方の振幅が減れば、合計の振幅も減ります。'],['暗くなる','明るくなる',S,''],['暗くなる','明るくなる','広くなる','間隔は波長とスリットの配置で決まる経路差の問題です。光の強さは関係しません。'],['暗くなる','暗いまま','広くなる','明るさと間隔を結びつけています。明線の位置は光の強さによりません。'],['暗くなる','暗いまま','狭くなる','振幅を弱めても波長は変わらないので、強め合う場所は動きません。']],a:2,
+ex:`<p>スクリーンの各点では、2つの波の振幅が足し引きされます。明線は「足し算」、暗線は「引き算」です。片方が小さくなると、足し算の結果は減り、引き算の結果は0でなくなります。光を弱めたのに、暗線は明るくなるのです。</p><p>どこで足し算になるかは経路差で決まるので、明線の位置も間隔も動きません。</p>`,
+eq:`例えば片方の振幅を1から1/2にすると、明線の明るさは (1+1)<sup>2</sup> = 4 から (1+1/2)<sup>2</sup> = 2.25 へ、暗線は (1−1)<sup>2</sup> = 0 から (1−1/2)<sup>2</sup> = 0.25 へ変わる。`,
+sim:{l:'片方の光の振幅を変える',min:0,max:100,v:100,d:v=>{const a=v/100;return svg(180,ax(25,150,345,150)+ax(25,160,25,12)+curve(x=>150-30*(1+a*a+2*a*Math.cos((x-185)/50*2*Math.PI)),30,335)+tx(58,16,'明るさ')+tx(290,172,'スクリーン上の位置')+tx(235,18,`振幅 1 と ${a.toFixed(2)}`),'明るさの分布')}}},
+
+{f:'電磁気',t:'2本の導体棒が行き着く先',
+q:`水平でなめらかな十分に長い2本の平行レールに、同じ質量で同じ抵抗値の導体棒PとQが静止している。全体に鉛直向きの一様な磁場がかかっている。Pだけに、Qへ向かう初速 <i>v</i><sub>0</sub> を与えた。棒どうしは衝突せず、レールの抵抗と、回路を流れる電流がつくる磁場は無視できる。はじめの運動エネルギーを <i>K</i><sub>0</sub> とする。`,
+fig:svg(150,ln(20,35,340,35,'stroke-width="4"')+ln(20,115,340,115,'stroke-width="4"')+[150,220,310].map(x=>ci(x,75,8)+ci(x,75,2,'var(--ink)')).join('')+`<rect x="80" y="24" width="10" height="102" fill="var(--red)"/><rect x="260" y="24" width="10" height="102" fill="var(--blue)"/>`+arr(94,58,132,58)+tx(113,50,'v₀','font-style="italic"')+tx(85,145,'P')+tx(265,145,'Q')+tx(185,100,'磁場'),'2本の導体棒を上から見た図'),
+ask:'十分に時間がたったあとの棒の運動、回路の電流、それまでに発生したジュール熱の組合せとして、正しいものを選べ。',
+cols:['棒の運動','電流','ジュール熱'],
+o:[['両方静止','0','K₀','外から水平に引き止める力はありません。全体の運動量は消えないので、両方が止まることはありません。'],['同じ速さ v₀/2','0','K₀/2',''],['同じ速さ v₀/2','一定値','K₀/2','2本が同じ速さで動くと、回路を貫く磁束は変わりません。起電力が打ち消し合い、電流は0です。'],['同じ速さ v₀/√2','0','0','エネルギー保存だけで速さを決めています。速さがそろうまでは電流が流れ、必ず熱が出ます。'],['Pが静止、Qが v₀','0','0','弾性衝突との混同です。速さがそろった時点で力がなくなり、速さの入れ替わりは起こりません。'],['同じ速さ v₀/√2','一定値','0','電流が流れ続けるのに熱が0、というのは矛盾しています。']],a:1,
+ex:`<p>Pが動くと電流が流れ、Pは減速する向き、Qは加速する向きに力を受けます。2本を流れる電流は同じ大きさで逆向きなので、力も同じ大きさで逆向きです。全体の運動量は保存されます。</p><p>速さの差が縮むほど電流も小さくなり、そろうと電流も力も0になります。その後は等速です。動いていても、磁束が変わらなければ電流は流れません。磁場を仲立ちにした<b>完全非弾性衝突</b>と見ることができます。</p>`,
+eq:`<i>mv</i><sub>0</sub> = 2<i>mV</i> より <i>V</i> = <i>v</i><sub>0</sub>/2。残るエネルギーは 2<i>m</i>(<i>v</i><sub>0</sub>/2)<sup>2</sup>/2 = <i>K</i><sub>0</sub>/2。電流は <i>I</i> = <i>Bl</i>(<i>v</i><sub>P</sub>−<i>v</i><sub>Q</sub>)/(2<i>R</i>)。問1の板と小物体と同じ構造になっている。`,
+sim:{l:'時間を進める',min:0,max:100,v:20,d:v=>{const e=x=>Math.exp(-(x-45)/55),x=45+v*2.8;return svg(190,ax(45,155,345,155)+ax(45,165,45,14)+curve(x=>95-55*e(x),45,330)+curve(x=>95+55*e(x),45,330,'var(--blue)')+ln(x,95-55*e(x),x,95+55*e(x),'stroke-dasharray="4 3"')+ci(x,95-55*e(x),5,'var(--red)')+ci(x,95+55*e(x),5,'var(--blue)')+tx(20,18,'速さ')+tx(325,175,'時間')+tx(70,32,'P')+tx(66,128,'Q')+tx(240,40,`電流は最初の${Math.round(100*e(x))}%`)+tx(240,60,'（点線の長さに比例）'),'2本の棒の速さのグラフ')}}}
+];
+
+// ---- 状態（練習と本番は別々に保持） ----
+const $=i=>document.getElementById(i),KEY='physics-gekimuzu-1',LIM=25*60e3;
+const fresh=()=>({q:0,ans:Array(10).fill(null),guess:Array(10).fill(false),shown:Array(10).fill(false),start:0,used:0,done:false});
+let st={mode:'p',p:fresh(),e:fresh(),best:null},arm=null;
+const cur=()=>st[st.mode];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const num=i=>'問'+(i+1);
+
+function finish(){const c=st.e;c.done=true;c.used=Math.min(LIM,Date.now()-c.start);c.shown.fill(true);const s=score(c);st.best=Math.max(st.best??0,s);paint();scrollTo(0,0)}
+const score=c=>Q.reduce((n,q,i)=>n+(c.ans[i]===q.a?5:0),0);
+
+function options(q,c){
+  const sel=c.ans[c.q],sh=c.shown[c.q],cls=i=>'row'+(sel===i?' on':'')+(sh&&i===q.a?' ok':'');
+  const btn=(i,inner,style='')=>`<button id="o${i}" data-o="${i}" class="${cls(i)}" style="${style}" aria-pressed="${sel===i}" ${sh?'disabled':''}><span class="b">${i+1}</span>${inner}</button>`;
+  if(q.g)return `<div class="graphs">${q.o.map((o,i)=>btn(i,o[0])).join('')}</div>`;
+  const g=`grid-template-columns:34px repeat(${q.cols.length},minmax(0,1fr))`;
+  return `<div class="row head" style="${g}"><span></span>${q.cols.map(x=>`<span>${x}</span>`).join('')}</div>`+q.o.map((o,i)=>btn(i,o.slice(0,-1).map(x=>`<span>${x}</span>`).join(''),g)).join('');
+}
+function result(c){
+  const s=score(c),m=Math.floor(c.used/6e4),fs=['力学','熱','波動','電磁気','原子'];
+  const miss=Q.map((q,i)=>i).filter(i=>c.ans[i]!==Q[i].a),luck=Q.map((q,i)=>i).filter(i=>c.ans[i]===Q[i].a&&c.guess[i]);
+  const row=(i,t)=>`<button data-go="${i}"><strong>${i+1}</strong><span>${t}</span></button>`;
+  return `<section class="res"><h2>採点結果</h2><div class="score">${s}<small> / 50点</small></div><p>解答時間 ${m}分${Math.floor(c.used/1e3)%60}秒、自己ベスト ${st.best}点</p><p>${fs.map(f=>{const a=Q.map((q,i)=>i).filter(i=>Q[i].f===f);return `${f} ${a.filter(i=>c.ans[i]===Q[i].a).length}/${a.length}`}).join('　')}</p>${miss.length?'<h3>つまずいた考え方</h3>'+miss.map(i=>row(i,c.ans[i]===null?'未解答':Q[i].o[c.ans[i]].at(-1))).join(''):''}${luck.length?'<h3>勘で当たった問題</h3>'+luck.map(i=>row(i,Q[i].t)).join(''):''}</section>`;
+}
+function paint(){
+  const c=cur(),q=Q[c.q],exam=st.mode==='e',sh=c.shown[c.q],sel=c.ans[c.q];
+  $('mp').setAttribute('aria-pressed',!exam);$('me').setAttribute('aria-pressed',exam);
+  const wait=exam&&!c.start;
+  $('submit').hidden=!exam||wait||c.done;$('reset').hidden=wait;
+  if(wait)$('view').innerHTML=`<h2>25分で10問、50点満点</h2><p>計算はほとんどいりません。何が保存され、何が一定なのかを見抜いてください。開始すると時間が進み、解説は提出後にまとめて読めます。時間になると自動で採点します。</p>${st.best!==null?`<p>自己ベスト ${st.best}点</p>`:''}<button class="btn main" id="go">開始する</button>`;
+  else{
+    const right=sel===q.a;
+    $('view').innerHTML=(c.done?result(c):'')+`<article id="art"><p class="meta">${num(c.q)}　${q.f}（5点）</p><h2>${q.t}</h2><p>${q.q}</p><figure>${q.fig}</figure><p class="ask">${q.ask}</p>${options(q,c)}
+    ${sh?'':`<label class="guess"><input type="checkbox" id="guess" ${c.guess[c.q]?'checked':''}>自信がない（勘で選んだ）</label>`}
+    <div class="acts">${!exam&&!sh?`<button class="btn main" id="check" ${sel===null?'disabled':''}>答え合わせ</button>`:''}<button class="btn" id="prev" ${c.q?'':'disabled'}>前の問題</button><button class="btn ${exam||sh?'main':''}" id="next" ${c.q<9?'':'disabled'}>次の問題</button></div>
+    ${sh?`<section class="ans"><p class="verdict">${sel===null?'未解答':right?'正解':'不正解'}${right?'':`　正解は ${q.a+1}`}</p>${sel!==null&&!right?`<p class="mine"><b>${sel+1} を選んだ人へ：</b>${q.o[sel].at(-1)}</p>`:''}<h3>何が起きているか</h3>${q.ex}${q.sim?`<h3>動かして確かめる</h3><figure><div id="simv"></div><label for="sim">${q.sim.l}</label><input type="range" id="sim" min="${q.sim.min}" max="${q.sim.max}" value="${q.sim.v}"></figure>`:''}<h3>式で確かめる</h3><p>${q.eq}</p><h3>ほかの選択肢が違う理由</h3><ul>${q.o.map((o,i)=>i===q.a||i===sel?'':`<li><span class="b">${i+1}</span><span>${o.at(-1)}</span></li>`).join('')}</ul></section>`:''}</article>`;
+    if(sh&&q.sim)$('simv').innerHTML=q.sim.d(q.sim.v);
+  }
+  $('sheet').innerHTML=Q.map((q,i)=>`<button class="line" data-go="${i}" aria-label="${num(i)}${c.ans[i]===null?' 未解答':' 解答 '+(c.ans[i]+1)}" aria-current="${i===c.q&&!wait}" ${wait?'disabled':''}><strong>${i+1}</strong>${[0,1,2,3,4,5].map(k=>`<span class="b${c.ans[i]===k?' on':''}">${k+1}</span>`).join('')}<strong>${c.shown[i]?(c.ans[i]===q.a?'○':'×'):c.guess[i]?'?':''}</strong></button>`).join('');
+  arm=null;$('msg').textContent='';$('submit').textContent='提出して採点';$('reset').textContent='最初から';
+  tick();save();
+}
+function tick(){
+  const c=st.e;let t='';
+  if(st.mode==='e'){const r=c.done?LIM-c.used:c.start?Math.max(0,LIM-(Date.now()-c.start)):LIM,s=Math.ceil(r/1e3);t=`残り ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+  else{const n=st.p.shown.filter(Boolean).length;t=`${n} / 10問`}
+  $('time').textContent=t;
+  if(c.start&&!c.done&&Date.now()-c.start>=LIM){st.mode='e';finish()}
+}
+function go(i){cur().q=i;paint();$('art').scrollIntoView({block:'start'})}
+function confirmThen(b,msg,fn){if(arm===b){arm=null;fn()}else{arm=b;$('msg').textContent=msg;$(b).textContent=b==='submit'?'提出する':'消して始める'}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const c=cur();
+  if(b.dataset.o){const i=+b.dataset.o;c.ans[c.q]=c.ans[c.q]===i?null:i;paint();$('o'+i).focus({preventScroll:true})}
+  else if(b.dataset.go)go(+b.dataset.go);
+  else switch(b.id){
+    case'mp':st.mode='p';paint();break;
+    case'me':st.mode='e';paint();break;
+    case'go':st.e.start=Date.now();paint();break;
+    case'check':c.shown[c.q]=true;paint();document.querySelector('.ans').scrollIntoView({block:'start'});break;
+    case'prev':go(c.q-1);break;
+    case'next':go(c.q+1);break;
+    case'submit':{const n=c.ans.filter(a=>a===null).length;confirmThen('submit',n?`未解答が${n}問あります。もう一度押すと提出します。`:'もう一度押すと提出します。',finish);break}
+    case'reset':confirmThen('reset','このモードの解答をすべて消します。もう一度押すと消えます。',()=>{st[st.mode]=fresh();paint()});
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='guess'){cur().guess[cur().q]=e.target.checked;paint();$('guess').focus({preventScroll:true})}});
+document.addEventListener('input',e=>{if(e.target.id==='sim')$('simv').innerHTML=Q[cur().q].sim.d(+e.target.value)});
+const hot=window.claude?.hot;
+const boot=d=>{let s=d&&d.p?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.p&&s.e)st=s;paint();setInterval(tick,500)};
+hot?.snapshot?.(()=>st);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
