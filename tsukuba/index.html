@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>筑波大 理系Ⅲ 共テ圧縮</title>
+<meta name="claude:search" content="筑波大学 総合選抜 理系Ⅲ（令和9年度・前期）の共通テスト換算点を計算するページ。各科目の素点を入れると950点満点の圧縮点と得点率が出て、目標の総合点から2次試験で必要な点数も分かる。マークシート風の赤とピンクの画面。共テ圧縮計算機、傾斜配点シミュレーター。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f1014);--ink:light-dark(#2a1218,#fbe9ed);--sub:light-dark(#7a4653,#d9a5b2);--line:light-dark(#f3b9c7,#5c2d3a);--tint:light-dark(#fdeaef,#2e181e);--red:light-dark(#c4204e,#ff8fab);--band:light-dark(#c4204e,#8f1638);--mark:light-dark(#2a1218,#fbe9ed)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+header,main,.goal,footer{padding-inline:max(16px,calc(50vw - 360px))}
+header{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding-block:12px 14px}
+h1{font-size:16px;font-weight:700;margin:0}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px}
+.total b{font-size:clamp(44px,13vw,68px);font-weight:900;line-height:1.1}
+.total strong{font-size:26px;font-weight:900}
+header p{margin:2px 0 0;font-size:14px}
+h2{font-size:22px;font-weight:900;line-height:1.2;margin:0}
+main{padding-block:12px 28px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px;gap:4px 12px;align-items:center;padding-block:12px;border-bottom:1px solid var(--line)}
+label{font-weight:700;line-height:1.3}
+label small,.goal small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+input{width:100%;height:46px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:20px;font-weight:700;text-align:right}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--red);background:var(--tint)}
+output{text-align:right;font-size:20px;font-weight:900}
+.marks{grid-column:1/-1;display:flex;gap:4px}
+.marks i{flex:1;height:10px;border:1.5px solid var(--red);border-radius:50%}
+.marks .on{background:var(--mark);border-color:var(--mark)}
+.err{grid-column:1/-1;margin:0;color:var(--red);font-size:14px;font-weight:700}
+.err:empty{display:none}
+.act{display:flex;gap:10px;margin-top:16px}
+button{min-height:44px;padding:0 18px;border:2px solid var(--red);border-radius:8px;background:none;color:var(--red);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.goal{background:var(--tint);padding-block:28px}
+.goal .row{grid-template-columns:minmax(0,1fr) 110px}
+#need{font-size:20px;font-weight:700;margin:16px 0 0}
+#need b{font-size:36px;font-weight:900;color:var(--red)}
+footer{padding-block:24px 48px;font-size:14px;color:var(--sub)}
+footer li{margin-bottom:6px}footer ul{padding-left:1.2em}a{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+<h1>筑波大 総合選抜 理系Ⅲ 共テ圧縮</h1>
+<div class="total" aria-live="polite"><span><b id="sum">0</b> / <span id="max">950</span>点</span><strong id="rate"></strong></div>
+<p id="note"></p>
+</header>
+<main>
+<form id="form" autocomplete="off"></form>
+<div class="act"><button type="button" id="clear">全部消す</button><button type="button" id="undo" hidden>元に戻す</button></div>
+</main>
+<section class="goal">
+<h2>2次で何点必要？</h2>
+<div class="row"><label for="goal">目標の総合点<small>共テ950＋2次1500＝2450点満点</small></label><input id="goal" inputmode="decimal" autocomplete="off" placeholder="例 1600"></div>
+<p id="need" aria-live="polite"></p>
+</section>
+<footer>
+<ul>
+<li>令和9年度（2027年度）前期日程の配点。英語はリーディング×1.6＋リスニング×0.4、情報は得点×0.375＋12.5で計算。</li>
+<li>地歴・公民を2科目受けた場合は、第1解答科目の点を入れる。</li>
+<li>端数処理は募集要項の配点ページに記載がないため、四捨五入せずに表示。</li>
+<li>2次の内訳は数学600・理科400・外国語500。</li>
+<li>出典：<a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2026/10/R9_kobetu_sec-v2.pdf">筑波大学 個別学力検査等学生募集要項</a>。大学公式のアプリではありません。</li>
+</ul>
+</footer>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='tsukuba-r3-r9';
+// [id, 科目, 素点の満点, 倍率, 加点, 補足]
+const S=[
+['koku','国語',200,1,0,''],
+['sha','地歴・公民',100,1,0,'1科目'],
+['ma1','数学Ⅰ・A',100,1,0,''],
+['ma2','数学Ⅱ・B・C',100,1,0,''],
+['ri1','理科 1科目め',100,1,0,''],
+['ri2','理科 2科目め',100,1,0,''],
+['eir','英語リーディング',100,1.6,0,'×1.6'],
+['eil','英語リスニング',100,.4,0,'×0.4'],
+['joho','情報Ⅰ',100,.375,12.5,'×0.375<wbr>＋12.5']];
+const f=x=>String(Math.round(x*1000)/1000);
+const num=s=>{s=s.normalize('NFKC').trim();return s===''?null:/^\d+(\.\d+)?$/.test(s)?+s:NaN};
+$('form').innerHTML=S.map(([i,n,m,k,a,t])=>`<div class="row"><label for="${i}">${n}<small>${m}点満点${t&&'・'+t}</small></label><input id="${i}" inputmode="numeric" aria-describedby="${i}-e"><output id="${i}-o" for="${i}"></output><div class="marks" id="${i}-m" aria-hidden="true">${'<i></i>'.repeat(20)}</div><p class="err" id="${i}-e"></p></div>`).join('');
+const ids=[...S.map(s=>s[0]),'goal'];
+const state=()=>Object.fromEntries(ids.map(i=>[i,$(i).value]));
+const fill=d=>ids.forEach(i=>{$(i).value=typeof d?.[i]==='string'?d[i]:''});
+function calc(){
+  let sum=0,max=0,raw=0,rawMax=0,n=0;
+  for(const [i,,m,k,a] of S){
+    const v=num($(i).value),bad=v!==null&&!(Number.isInteger(v)&&v<=m),ok=v!==null&&!bad;
+    $(i).setAttribute('aria-invalid',bad);
+    $(i+'-e').textContent=bad?`0〜${m}の整数を入れてください（合計には入れていません）`:'';
+    $(i+'-o').textContent=ok?f(v*k+a):'–';
+    [...$(i+'-m').children].forEach((e,j)=>e.className=ok&&v/m*20>=j+1?'on':'');
+    if(ok){sum+=v*k+a;max+=m*k+a;raw+=v;rawMax+=m;n++}
+  }
+  const left=S.length-n;
+  $('sum').textContent=f(sum);$('max').textContent=f(max||950);
+  $('rate').textContent=n?(sum/max*100).toFixed(1)+'%':'';
+  $('note').textContent=!n?'素点を入れると圧縮点が出ます':(left?`入力した${n}科目分・残り${left}科目`:'全科目入力済み')+`｜圧縮前 ${raw}/${rawMax}（${(raw/rawMax*100).toFixed(1)}%）`;
+  const g=num($('goal').value),bad=g!==null&&!(g<=2450),o=$('need');
+  $('goal').setAttribute('aria-invalid',bad);
+  if(bad)o.textContent='0〜2450の数字を入れてください';
+  else if(left)o.textContent='上の全科目を入れると計算できます';
+  else if(g===null)o.textContent='目標点を入れると計算できます';
+  else{
+    const r=Math.round((g-sum)*1000)/1000;
+    if(r<=0)o.textContent='共テだけで目標に届いています';
+    else if(r>1500)o.textContent=`2次が満点でも${f(r-1500)}点足りません`;
+    else o.innerHTML=`<b>${f(r)}</b> / 1500点（${(r/15).toFixed(1)}%）`;
+  }
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}window.claude?.hot?.snapshot?.(state)};
+const update=()=>{calc();save()};
+let old=null;
+document.addEventListener('input',()=>{old=null;$('undo').hidden=true;update()});
+document.addEventListener('focusin',e=>e.target.matches('input')&&e.target.select());
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const k=ids.indexOf(e.target.id);$(ids[k+1])?.focus()}});
+$('clear').onclick=()=>{old=state();fill({goal:old.goal});$('undo').hidden=false;update()};
+$('undo').onclick=()=>{fill(old);$('undo').hidden=true;update()};
+const start=d=>{
+  if(!d||!('koku' in d)){try{d=JSON.parse(localStorage.getItem(KEY))}catch{d=null}}
+  if(d)fill(d);
+  calc();
+};
+calc();
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
