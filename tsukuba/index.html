@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>筑波大 理系Ⅲ 共テ圧縮</title>
-<meta name="claude:search" content="筑波大学 総合選抜 理系Ⅲ（令和9年度・前期）の共通テスト換算点を計算するページ。各科目の素点を入れると950点満点の圧縮点と得点率が出て、目標の総合点から2次試験で必要な点数も分かる。マークシート風の赤とピンクの画面。共テ圧縮計算機、傾斜配点シミュレーター。">
+<meta name="claude:search" content="筑波大学 総合選抜 理系Ⅲ（令和9年度・前期）の共通テスト換算点を計算するページ。共テパックや模試ごとに題名を付けて素点を記録し、950点満点の圧縮点と得点率を出す。最大3回分をレーダーチャートと表で比較でき、目標点から2次の必要点も分かる。マークシート風の赤とピンクの画面。共テ圧縮計算機、成績比較。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1f1014);--ink:light-dark(#2a1218,#fbe9ed);--sub:light-dark(#7a4653,#d9a5b2);--line:light-dark(#f3b9c7,#5c2d3a);--tint:light-dark(#fdeaef,#2e181e);--red:light-dark(#c4204e,#ff8fab);--band:light-dark(#c4204e,#8f1638);--mark:light-dark(#2a1218,#fbe9ed)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f1014);--ink:light-dark(#2a1218,#fbe9ed);--sub:light-dark(#7a4653,#d9a5b2);--line:light-dark(#f3b9c7,#5c2d3a);--tint:light-dark(#fdeaef,#2e181e);--red:light-dark(#c4204e,#ff8fab);--band:light-dark(#c4204e,#8f1638);--mark:light-dark(#2a1218,#fbe9ed);--c0:light-dark(#c4204e,#ec5f9a);--c1:light-dark(#2a78d6,#3987e5);--c2:light-dark(#c98500,#c98500)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
-header,main,.goal,footer{padding-inline:max(16px,calc(50vw - 360px))}
+header,.tests,main,.cmp,.goal,footer{padding-inline:max(16px,calc(50vw - 360px))}
 header{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding-block:12px 14px}
 h1{font-size:16px;font-weight:700;margin:0}
 .total{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px}
 .total b{font-size:clamp(44px,13vw,68px);font-weight:900;line-height:1.1}
 .total strong{font-size:26px;font-weight:900}
 header p{margin:2px 0 0;font-size:14px}
+.goal b+small,.goal p small{margin-top:4px}
 h2{font-size:22px;font-weight:900;line-height:1.2;margin:0}
 main{padding-block:12px 28px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px;gap:4px 12px;align-items:center;padding-block:12px;border-bottom:1px solid var(--line)}
@@ -40,18 +41,61 @@ button{min-height:44px;padding:0 18px;border:2px solid var(--red);border-radius:
 #need b{font-size:36px;font-weight:900;color:var(--red)}
 footer{padding-block:24px 48px;font-size:14px;color:var(--sub)}
 footer li{margin-bottom:6px}footer ul{padding-left:1.2em}a{color:var(--red)}
+[hidden]{display:none!important}
+.tests{background:var(--tint);padding-block:14px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px}
+#tabs button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+#tabs button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+#tabs #add{border:2px dashed var(--red);background:none;color:var(--red)}
+.name{display:grid;gap:4px;padding-block:8px 12px;border-bottom:1px solid var(--line)}
+.name input{text-align:left}
+.act{flex-wrap:wrap}
+#save{margin:10px 0 0;font-size:13px;color:var(--sub)}
+.cmp{padding-block:28px;border-top:1px solid var(--line)}
+.cmp>p{margin:6px 0 12px;font-size:14px;color:var(--sub)}
+.pick{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:52px;padding-block:6px;cursor:pointer}
+.pick input{width:22px;height:22px;margin:0;accent-color:var(--c,var(--sub))}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick div{grid-column:2/-1;height:8px;background:var(--tint);border-radius:4px}
+.pick div i{display:block;height:100%;border-radius:4px;background:var(--c,var(--line))}
+.seg{display:flex;gap:8px;margin-top:18px}
+.seg button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+#radar{display:block;width:100%;max-width:520px;margin:12px auto 0;touch-action:manipulation}
+#radar text{fill:var(--ink);font-size:14px;font-weight:700}
+#radar .tick{fill:var(--sub);font-size:12px;font-weight:400}
+#radar .hit{fill:transparent;cursor:pointer}
+#read{min-height:3.2em;text-align:center}
+#read b{display:inline-block;color:var(--ink);margin-inline:6px}
+#read i,th i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+caption{text-align:left;font-weight:700;padding-bottom:6px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:bottom;overflow-wrap:anywhere}
+th:first-child{text-align:left}
+td.top{font-weight:900}tfoot{font-weight:900}
 </style>
 </head>
 <body>
 <header>
-<h1>筑波大 総合選抜 理系Ⅲ 共テ圧縮</h1>
+<h1>筑波大 理系Ⅲ 共テ圧縮</h1>
 <div class="total" aria-live="polite"><span><b id="sum">0</b> / <span id="max">950</span>点</span><strong id="rate"></strong></div>
 <p id="note"></p>
 </header>
+<nav class="tests" aria-label="テストを選ぶ"><div id="tabs"></div></nav>
 <main>
+<div class="name"><label for="title">題名</label><input id="title" maxlength="40" autocomplete="off" placeholder="例 共テパック 駿台"></div>
 <form id="form" autocomplete="off"></form>
-<div class="act"><button type="button" id="clear">全部消す</button><button type="button" id="undo" hidden>元に戻す</button></div>
+<div class="act"><button type="button" id="clear">点数を消す</button><button type="button" id="del">このテストを削除</button><button type="button" id="undo" hidden>元に戻す</button></div>
+<p id="save" role="status"></p>
 </main>
+<section class="cmp">
+<h2>テストを比較</h2>
+<p>比べるテストを3つまで選べます。棒は圧縮点（950点満点）。</p>
+<div id="picks"></div>
+<div class="seg" role="group" aria-label="グラフの種類"><button type="button" id="g6">6教科</button><button type="button" id="g9">9科目</button></div>
+<svg id="radar" viewBox="0 0 400 370" role="img" aria-label="科目別得点率のレーダーチャート。数値は下の表にあります"></svg>
+<p id="read" aria-live="polite"></p>
+<div id="table"></div>
+</section>
 <section class="goal">
 <h2>2次で何点必要？</h2>
 <div class="row"><label for="goal">目標の総合点<small>共テ950＋2次1500＝2450点満点</small></label><input id="goal" inputmode="decimal" autocomplete="off" placeholder="例 1600"></div>
@@ -68,7 +112,7 @@ footer li{margin-bottom:6px}footer ul{padding-left:1.2em}a{color:var(--red)}
 </footer>
 <script>
 {
-const $=i=>document.getElementById(i),KEY='tsukuba-r3-r9';
+const $=i=>document.getElementById(i),OLD='tsukuba-r3-r9',KEY='tsukuba-r3-tests';
 // [id, 科目, 素点の満点, 倍率, 加点, 補足]
 const S=[
 ['koku','国語',200,1,0,''],
@@ -80,55 +124,212 @@ const S=[
 ['eir','英語リーディング',100,1.6,0,'×1.6'],
 ['eil','英語リスニング',100,.4,0,'×0.4'],
 ['joho','情報Ⅰ',100,.375,12.5,'×0.375<wbr>＋12.5']];
+// レーダーの軸 [名前, 科目, 表の名前]
+const AX={6:[['国語',['koku']],['地歴公民',['sha']],['数学',['ma1','ma2']],['理科',['ri1','ri2']],['英語',['eir','eil']],['情報',['joho']]],
+9:[['国語',['koku']],['地歴公民',['sha']],['数ⅠA',['ma1']],['数ⅡBC',['ma2']],['理科1',['ri1']],['理科2',['ri2']],['英語R',['eir']],['英語L',['eil']],['情報',['joho']]]};
 const f=x=>String(Math.round(x*1000)/1000);
-const num=s=>{s=s.normalize('NFKC').trim();return s===''?null:/^\d+(\.\d+)?$/.test(s)?+s:NaN};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{s=String(s??'').normalize('NFKC').trim();return s===''?null:/^\d+(\.\d+)?$/.test(s)?+s:NaN};
+const ids=S.map(s=>s[0]);
 $('form').innerHTML=S.map(([i,n,m,k,a,t])=>`<div class="row"><label for="${i}">${n}<small>${m}点満点${t&&'・'+t}</small></label><input id="${i}" inputmode="numeric" aria-describedby="${i}-e"><output id="${i}-o" for="${i}"></output><div class="marks" id="${i}-m" aria-hidden="true">${'<i></i>'.repeat(20)}</div><p class="err" id="${i}-e"></p></div>`).join('');
-const ids=[...S.map(s=>s[0]),'goal'];
-const state=()=>Object.fromEntries(ids.map(i=>[i,$(i).value]));
-const fill=d=>ids.forEach(i=>{$(i).value=typeof d?.[i]==='string'?d[i]:''});
-function calc(){
+
+// T: [{id,t:題名,v:{科目:素点},c:作成時刻}]  dirty/dels: アカウントへ未保存の変更
+let T=[],cur='',goal='',sel=[],mode=6,dirty={},dels={},undo=null,pick=null,db=null,base='',ready=false,ver=0,writing=false,timer=0,status='';
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
+const now=()=>T.find(x=>x.id===cur);
+const name=x=>x.t.trim()||'無題';
+const get=(x,[i,,m])=>{const v=num(x.v[i]);return v!==null&&Number.isInteger(v)&&v<=m?v:null};
+function score(x){
   let sum=0,max=0,raw=0,rawMax=0,n=0;
-  for(const [i,,m,k,a] of S){
-    const v=num($(i).value),bad=v!==null&&!(Number.isInteger(v)&&v<=m),ok=v!==null&&!bad;
+  for(const s of S){const v=get(x,s);if(v===null)continue;sum+=v*s[3]+s[4];max+=s[2]*s[3]+s[4];raw+=v;rawMax+=s[2];n++}
+  return{sum,max,raw,rawMax,n,left:S.length-n};
+}
+// 軸の得点率（情報の一律加点は除く）と圧縮点。未入力があれば null
+function axis(x,keys){
+  let a=0,m=0,p=0;
+  for(const s of S)if(keys.includes(s[0])){const v=get(x,s);if(v===null)return null;a+=v*s[3];m+=s[2]*s[3];p+=v*s[3]+s[4]}
+  return{r:a/m,p};
+}
+const blank=()=>{
+  let n=T.length+1;while(T.some(x=>x.t==='共テパック'+n))n++;
+  return{id:uid(),t:'共テパック'+n,v:{},c:Date.now()};
+};
+const slot=()=>[0,1,2].find(i=>!sel.some(s=>s[1]===i));
+const show=id=>{const k=slot();if(k!==undefined&&!sel.some(s=>s[0]===id))sel.push([id,k])};
+function tidy(){
+  if(!T.length)T.push(blank());
+  T.sort((a,b)=>a.c-b.c||(a.id<b.id?-1:1));
+  if(!now())cur=T[T.length-1].id;
+  sel=sel.filter(s=>T.some(x=>x.id===s[0]));
+}
+function fill(){const x=now();$('title').value=x.t;ids.forEach(i=>$(i).value=x.v[i]??'');$('goal').value=goal}
+
+function calc(){
+  const x=now(),{sum,max,raw,rawMax,n,left}=score(x);
+  for(const s of S){
+    const [i,,m,k,a]=s,v=get(x,s),bad=v===null&&num(x.v[i])!==null;
     $(i).setAttribute('aria-invalid',bad);
     $(i+'-e').textContent=bad?`0〜${m}の整数を入れてください（合計には入れていません）`:'';
-    $(i+'-o').textContent=ok?f(v*k+a):'–';
-    [...$(i+'-m').children].forEach((e,j)=>e.className=ok&&v/m*20>=j+1?'on':'');
-    if(ok){sum+=v*k+a;max+=m*k+a;raw+=v;rawMax+=m;n++}
+    $(i+'-o').textContent=v!==null?f(v*k+a):'–';
+    [...$(i+'-m').children].forEach((e,j)=>e.className=v!==null&&v/m*20>=j+1?'on':'');
   }
-  const left=S.length-n;
   $('sum').textContent=f(sum);$('max').textContent=f(max||950);
   $('rate').textContent=n?(sum/max*100).toFixed(1)+'%':'';
-  $('note').textContent=!n?'素点を入れると圧縮点が出ます':(left?`入力した${n}科目分・残り${left}科目`:'全科目入力済み')+`｜圧縮前 ${raw}/${rawMax}（${(raw/rawMax*100).toFixed(1)}%）`;
-  const g=num($('goal').value),bad=g!==null&&!(g<=2450),o=$('need');
+  $('note').textContent=name(x)+'｜'+(!n?'素点を入れると圧縮点が出ます':(left?`残り${left}科目｜`:'')+`圧縮前 ${raw}/${rawMax}（${(raw/rawMax*100).toFixed(1)}%）`);
+  const g=num(goal),bad=g!==null&&!(g<=2450),o=$('need');
   $('goal').setAttribute('aria-invalid',bad);
   if(bad)o.textContent='0〜2450の数字を入れてください';
-  else if(left)o.textContent='上の全科目を入れると計算できます';
+  else if(left)o.textContent=`「${name(x)}」の全科目を入れると計算できます`;
   else if(g===null)o.textContent='目標点を入れると計算できます';
   else{
     const r=Math.round((g-sum)*1000)/1000;
-    if(r<=0)o.textContent='共テだけで目標に届いています';
+    if(r<=0)o.textContent=`「${name(x)}」の共テだけで目標に届いています`;
     else if(r>1500)o.textContent=`2次が満点でも${f(r-1500)}点足りません`;
-    else o.innerHTML=`<b>${f(r)}</b> / 1500点（${(r/15).toFixed(1)}%）`;
+    else o.innerHTML=`<b>${f(r)}</b> / 1500点（${(r/15).toFixed(1)}%）<small>「${esc(name(x))}」の点数で計算</small>`;
   }
+  $('tabs').innerHTML=T.map(t=>`<button type="button" data-id="${esc(t.id)}" aria-pressed="${t.id===cur}">${esc(name(t))}</button>`).join('')+'<button type="button" id="add">＋ テストを追加</button>';
+  compare();
 }
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}window.claude?.hot?.snapshot?.(state)};
-const update=()=>{calc();save()};
-let old=null;
-document.addEventListener('input',()=>{old=null;$('undo').hidden=true;update()});
-document.addEventListener('focusin',e=>e.target.matches('input')&&e.target.select());
-$('form').addEventListener('submit',e=>e.preventDefault());
-$('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const k=ids.indexOf(e.target.id);$(ids[k+1])?.focus()}});
-$('clear').onclick=()=>{old=state();fill({goal:old.goal});$('undo').hidden=false;update()};
-$('undo').onclick=()=>{fill(old);$('undo').hidden=true;update()};
-const start=d=>{
-  if(!d||!('koku' in d)){try{d=JSON.parse(localStorage.getItem(KEY))}catch{d=null}}
-  if(d)fill(d);
+function compare(){
+  const on=sel.map(([id,k])=>({x:T.find(t=>t.id===id),k})).sort((a,b)=>T.indexOf(a.x)-T.indexOf(b.x));
+  const keep=document.activeElement?.dataset?.pick;
+  $('picks').innerHTML=T.map(t=>{
+    const s=score(t),c=sel.find(q=>q[0]===t.id);
+    return `<label class="pick"${c?` style="--c:var(--c${c[1]})"`:''}><input type="checkbox" data-pick="${esc(t.id)}" ${c?'checked':sel.length>2?'disabled':''}><span>${esc(name(t))}</span><b>${s.n?f(s.sum)+'点':'未入力'}${s.n&&s.left?'（途中）':''}</b><div><i style="width:${s.sum/9.5}%"></i></div></label>`}).join('');
+  if(keep)[...$('picks').querySelectorAll('input')].find(e=>e.dataset.pick===keep)?.focus();
+  $('g6').setAttribute('aria-pressed',mode===6);$('g9').setAttribute('aria-pressed',mode===9);
+  const A=AX[mode],N=A.length,R=130,X=200,Y=185;
+  const pt=(i,r)=>{const t=Math.PI*2*i/N-Math.PI/2;return[X+Math.cos(t)*R*r,Y+Math.sin(t)*R*r]};
+  const P=a=>a.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ');
+  let h=[.25,.5,.75,1].map(r=>`<polygon points="${P(A.map((_,i)=>pt(i,r)))}" fill="none" stroke="var(--line)"/>`).join('');
+  h+=A.map((_,i)=>`<polyline points="${P([[X,Y],pt(i,1)])}" stroke="var(--line)"/>`).join('');
+  if(pick!==null&&pick<N)h+=`<polyline points="${P([[X,Y],pt(pick,1)])}" stroke="var(--ink)" stroke-width="2"/>`;
+  const dash=['','7 4','2 4'];
+  for(const {x,k} of on){
+    const q=A.map(([,ks],i)=>{const a=axis(x,ks);return a&&pt(i,a.r)}),c=`var(--c${k})`;
+    if(q.every(Boolean))h+=`<polygon points="${P(q)}" fill="${c}" fill-opacity=".1"/>`;
+    q.forEach((a,i)=>{const b=q[(i+1)%N];if(a&&b)h+=`<polyline points="${P([a,b])}" stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash[k]}" stroke-linecap="round"/>`});
+    q.forEach(a=>{if(a)h+=`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="4.5" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`});
+  }
+  h+=[50,100].map(v=>`<text class="tick" x="${X+4}" y="${Y-R*v/100+13}">${v}%</text>`).join('');
+  h+=A.map(([n],i)=>{const [x,y]=pt(i,1.13),d=x-X;return`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="${Math.abs(d)<5?'middle':d>0?'start':'end'}">${n}</text>`}).join('');
+  h+=A.map((_,i)=>`<polygon class="hit" data-i="${i}" points="${P([[X,Y],pt(i-.5,1.5),pt(i+.5,1.5)])}"/>`).join('');
+  $('radar').innerHTML=h;
+  const rd=$('read');
+  if(!on.length)rd.textContent='上でテストを選ぶとグラフが出ます';
+  else if(!on.some(o=>A.some(a=>axis(o.x,a[1]))))rd.textContent='点数を入れるとグラフに線が出ます';
+  else if(pick===null||pick>=N)rd.textContent='外側ほど高得点。科目をタップすると得点率が出ます';
+  else rd.innerHTML=A[pick][0]+'の得点率<br>'+on.map(({x,k})=>{const a=axis(x,A[pick][1]);return`<b><i style="background:var(--c${k})"></i>${esc(name(x))} ${a?(a.r*100).toFixed(1)+'%':'未入力'}</b>`}).join(' ');
+  const two=on.length===2,cell=v=>v===null?'–':f(v),diff=(a,b)=>{if(a===null||b===null)return'–';const d=Math.round((b-a)*1000)/1000;return(d>0?'+':d<0?'−':'±')+f(Math.abs(d))};
+  const line=(n,v,t)=>{const top=Math.max(...v.map(z=>z??-1)),many=v.filter(z=>z!==null).length>1&&new Set(v).size>1;
+    return`<tr><th scope="row">${n}</th>${v.map(z=>`<td${many&&z===top?' class="top"':''}>${cell(z)}</td>`).join('')}${two?`<td>${diff(v[0],v[1])}</td>`:''}</tr>`};
+  $('table').innerHTML=!on.length?'':`<table><caption>圧縮後の点数</caption><thead><tr><th scope="col">科目</th>${on.map(({x,k})=>`<th scope="col"><i style="background:var(--c${k})"></i>${esc(name(x))}</th>`).join('')}${two?'<th scope="col">差</th>':''}</tr></thead><tbody>${A.map(([n,ks])=>line(n,on.map(o=>axis(o.x,ks)?.p??null))).join('')}</tbody><tfoot>${line('合計',on.map(o=>{const s=score(o.x);return s.left?null:s.sum}))}</tfoot></table>`;
+}
+
+const state=()=>({T,cur,goal,sel,mode,dirty,dels});
+function local(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{ok=false}window.claude?.hot?.snapshot?.(state);return ok}
+function tell(s){if(s!==status)$('save').textContent=status=s}
+function save(id){
+  if(id){dirty[id]=++ver;delete dels[id]}
+  const ok=local();
+  if(!db)tell(ok?'このブラウザに保存しています':'この画面では保存できません');
+  clearTimeout(timer);timer=setTimeout(flush,700);
+}
+async function flush(){
+  if(!db||!ready||writing)return;
+  writing=true;
+  try{
+    while(Object.keys(dirty).length||Object.keys(dels).length){
+      tell('保存中…');
+      const d=Object.keys(dels)[0];
+      if(d){await db.doc(base+'/'+d).delete();delete dels[d];continue}
+      const id=Object.keys(dirty)[0],v=dirty[id],x=T.find(t=>t.id===id);
+      if(id==='goal')await db.doc(base+'/goal').set({goal});
+      else if(x)await db.doc(base+'/'+id).set({t:x.t,v:{...x.v},c:x.c});
+      if(dirty[id]===v)delete dirty[id];
+    }
+    tell('アカウントに保存しました（ほかの端末でも見られます）');
+  }catch{tell('アカウントに保存できませんでした。このブラウザには残っています');clearTimeout(timer);timer=setTimeout(flush,20000)}
+  writing=false;local();
+}
+function remote(snap){
+  if(snap.metadata?.fromCache)return;
+  const first=!ready,got=[];ready=true;
+  for(const d of snap.docs){
+    const o=d.data();
+    if(d.id==='goal'){if(!dirty.goal&&typeof o.goal==='string')goal=o.goal;continue}
+    if(dirty[d.id]||dels[d.id]||!o||typeof o.t!=='string')continue;
+    got.push({id:d.id,t:o.t,v:Object.fromEntries(ids.map(i=>[i,typeof o.v?.[i]==='string'?o.v[i]:''])),c:+o.c||0});
+  }
+  const mine=T.filter(x=>dirty[x.id]);
+  // 何も入れていない初期テストは、保存済みのものがなければそのまま見せる
+  const fresh=got.length||mine.length?[]:T.filter(x=>!ids.some(i=>x.v[i])).slice(0,1);
+  T=[...got,...mine,...fresh];tidy();
+  if(!sel.length&&first)T.slice(-3).forEach(x=>show(x.id));
+  if(!document.activeElement?.matches('input:not([type=checkbox])'))fill();
+  calc();local();
+  if(first&&!Object.keys(dirty).length)tell('アカウントに保存します（ほかの端末でも見られます）');
+  flush();
+}
+async function connect(){
+  try{
+    if(!window.claude?.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const id=d&&u&&await u.id();
+    if(!id)return;
+    db=d;base='data/users/'+id;
+    db.collection(base).onSnapshot(remote,()=>{db=null;tell('アカウントの保存につながりません。このブラウザに保存しています')});
+  }catch{db=null}
+}
+
+function forget(){undo=null;$('undo').hidden=true}
+function remember(...touched){undo={T:structuredClone(T),cur,sel:structuredClone(sel),touched};$('undo').hidden=false}
+const go=id=>{cur=id;fill();calc();save()};
+document.addEventListener('input',e=>{
+  const i=e.target.id,x=now();
+  if(i==='goal'){goal=e.target.value;save('goal')}
+  else if(i==='title'||ids.includes(i)){x.t=$('title').value;ids.forEach(k=>x.v[k]=$(k).value);forget();save(x.id)}
+  else return;
   calc();
+});
+document.addEventListener('focusin',e=>e.target.matches('input:not([type=checkbox])')&&e.target.select());
+$('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('main').addEventListener('keydown',e=>{const o=['title',...ids,'goal'],k=o.indexOf(e.target.id);if(e.key==='Enter'&&!e.isComposing&&k>=0){e.preventDefault();$(o[k+1])?.focus()}});
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  forget();
+  if(b.id==='add'){const x=blank();T.push(x);show(x.id);save(x.id);go(x.id);$('title').focus()}
+  else go(b.dataset.id);
+});
+$('picks').addEventListener('change',e=>{const id=e.target.dataset.pick;if(e.target.checked)show(id);else sel=sel.filter(s=>s[0]!==id);compare();save()});
+for(const m of[6,9])$('g'+m).onclick=()=>{mode=m;pick=null;compare();save()};
+const hit=e=>{const i=e.target.dataset?.i;if(i!==undefined&&+i!==pick){pick=+i;compare()}};
+$('radar').addEventListener('pointermove',hit);$('radar').addEventListener('click',hit);
+$('clear').onclick=()=>{remember(cur);now().v={};save(cur);fill();calc()};
+$('del').onclick=()=>{
+  const id=cur,k=T.indexOf(now());remember(id);
+  T.splice(k,1);delete dirty[id];dels[id]=1;
+  cur=T[Math.min(k,T.length-1)]?.id??'';tidy();if(!sel.length)show(cur);
+  save();fill();calc();
 };
-calc();
+$('undo').onclick=()=>{const u=undo;forget();for(const id of u.touched){const x=u.T.find(t=>t.id===id);T=T.filter(t=>t.id!==id);T.push(x);save(id)}cur=u.cur;sel=u.sel;tidy();fill();calc();save()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+const begin=d=>{
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+  if(!Array.isArray(d?.T)){const old=d&&'koku' in d?d:null;d=read(KEY);if(!Array.isArray(d?.T)){
+    // 前の版で入れた点数を1件目として引き継ぐ
+    const o=old||read(OLD);d=null;
+    if(o&&ids.some(i=>o[i])){const x=blank();ids.forEach(i=>x.v[i]=o[i]||'');T=[x];dirty[x.id]=++ver}
+    if(o?.goal){goal=o.goal;dirty.goal=++ver}
+  }}
+  if(d){({T,cur,goal,sel,mode,dirty,dels}=d);ver=Math.max(0,...Object.values(dirty))}
+  tidy();if(!sel.length)T.slice(-3).forEach(x=>show(x.id));
+  fill();calc();local();connect();
+};
+tidy();fill();calc();
 const hot=window.claude?.hot;
-hot?.ready?hot.ready(start):start(hot?.data);
+hot?.ready?hot.ready(d=>{T=[];sel=[];begin(d)}):(T=[],sel=[],begin(hot?.data));
 }
 </script>
 </body>
