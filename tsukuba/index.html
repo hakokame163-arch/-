@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>筑波大 理系Ⅲ 共テ圧縮</title>
-<meta name="claude:search" content="筑波大学 総合選抜 理系Ⅲ（令和9年度・前期）の共通テスト換算点を計算するページ。共テパックや模試ごとに題名を付けて素点を記録し、950点満点の圧縮点と得点率を出す。最大3回分をレーダーチャートと表で比較でき、目標点から2次の必要点も分かる。マークシート風の赤とピンクの画面。共テ圧縮計算機、成績比較。">
+<meta name="claude:search" content="筑波大学 総合選抜 理系Ⅲ（令和9年度・前期）の共通テスト換算点を計算するページ。共テパックや模試ごとに題名を付けて素点を記録し、950点満点の圧縮点と得点率を出す。最大3回分をレーダーチャートと表で比較でき、令和4〜8年度の合格最低点・平均点や自分の目標まで、2次であと何点必要かも分かる。マークシート風の赤とピンクの画面。共テ圧縮計算機、成績比較。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
@@ -11,7 +11,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
-header,.tests,main,.cmp,.goal,footer{padding-inline:max(16px,calc(50vw - 360px))}
+header,.tests,main,.past,.cmp,.goal,footer{padding-inline:max(16px,calc(50vw - 360px))}
 header{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding-block:12px 14px}
 h1{font-size:16px;font-weight:700;margin:0}
 .total{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px}
@@ -41,6 +41,17 @@ button{min-height:44px;padding:0 18px;border:2px solid var(--red);border-radius:
 #need b{font-size:36px;font-weight:900;color:var(--red)}
 footer{padding-block:24px 48px;font-size:14px;color:var(--sub)}
 footer li{margin-bottom:6px}footer ul{padding-left:1.2em}a{color:var(--red)}
+.past{padding-block:28px}
+.past>p{margin:6px 0 0;font-size:14px;color:var(--sub)}
+.past .seg{flex-wrap:wrap;margin-top:12px}
+.past .seg button{padding:0 13px}
+#pneed{font-size:20px!important;font-weight:700;color:var(--ink)!important;margin-top:18px!important}
+#pneed b{font-size:44px;font-weight:900;line-height:1.1;color:var(--red)}
+#pneed small{display:block;font-weight:400;font-size:14px;color:var(--sub)}
+.bar{display:flex;height:22px;margin:12px 0 6px;border:1.5px solid var(--red);border-radius:6px;overflow:hidden}
+.bar i:first-child{background:var(--band)}
+.bar i+i{border-left:2px solid var(--bg);background:repeating-linear-gradient(135deg,var(--red) 0 3px,var(--tint) 3px 8px)}
+.past table{margin-top:18px}.past tr.on{background:var(--tint)}
 [hidden]{display:none!important}
 .tests{background:var(--tint);padding-block:14px}
 #tabs{display:flex;flex-wrap:wrap;gap:8px}
@@ -87,6 +98,16 @@ td.top{font-weight:900}tfoot{font-weight:900}
 <div class="act"><button type="button" id="clear">点数を消す</button><button type="button" id="del">このテストを削除</button><button type="button" id="undo" hidden>元に戻す</button></div>
 <p id="save" role="status"></p>
 </main>
+<section class="past">
+<h2>過去の合格点まであと何点？</h2>
+<p>理系Ⅲ（前期）の公表値と、選んだ年度の換算ルールで計算した共テの点を比べます。</p>
+<div class="seg" id="years" role="group" aria-label="年度"></div>
+<div class="seg" id="bases" role="group" aria-label="比べる点"></div>
+<p id="pneed" aria-live="polite"></p>
+<div class="bar" id="pbar" aria-hidden="true"><i></i><i></i></div>
+<p id="pnote"></p>
+<div id="ptable"></div>
+</section>
 <section class="cmp">
 <h2>テストを比較</h2>
 <p>比べるテストを3つまで選べます。棒は圧縮点（950点満点）。</p>
@@ -97,7 +118,7 @@ td.top{font-weight:900}tfoot{font-weight:900}
 <div id="table"></div>
 </section>
 <section class="goal">
-<h2>2次で何点必要？</h2>
+<h2>自分の目標まであと何点？</h2>
 <div class="row"><label for="goal">目標の総合点<small>共テ950＋2次1500＝2450点満点</small></label><input id="goal" inputmode="decimal" autocomplete="off" placeholder="例 1600"></div>
 <p id="need" aria-live="polite"></p>
 </section>
@@ -107,7 +128,11 @@ td.top{font-weight:900}tfoot{font-weight:900}
 <li>地歴・公民を2科目受けた場合は、第1解答科目の点を入れる。</li>
 <li>端数処理は募集要項の配点ページに記載がないため、四捨五入せずに表示。</li>
 <li>2次の内訳は数学600・理科400・外国語500。</li>
-<li>出典：<a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2026/10/R9_kobetu_sec-v2.pdf">筑波大学 個別学力検査等学生募集要項</a>。大学公式のアプリではありません。</li>
+<li>情報の換算は年度で違い、令和7年度は得点×0.125＋37.5、令和8年度は×0.25＋25。令和6年度以前は情報がなく、2400点満点。</li>
+<li>令和4・5年度は、満点が同じ令和6年度と同じ配点として計算。</li>
+<li>問題の難しさは年度で違うので、過去の最低点は目安。</li>
+<li>合格点の出典：筑波大学 入学試験実施結果 <a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2026/04/R8_nyusikekka.pdf">令和8</a>・<a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2025/04/R7_nyusikekka.pdf">7</a>・<a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2024/04/4583c29e36230734ac48b58b5f824b55.pdf">6</a>・<a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2023/11/R5_nyusi-kekka-1.pdf">5</a>・<a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2023/11/R4_nyusi-kekka-1.pdf">4年度</a></li>
+<li>配点の出典：<a href="https://ac.tsukuba.ac.jp/wp/wp-content/uploads/2026/10/R9_kobetu_sec-v2.pdf">筑波大学 個別学力検査等学生募集要項</a>。大学公式のアプリではありません。</li>
 </ul>
 </footer>
 <script>
@@ -127,6 +152,9 @@ const S=[
 // レーダーの軸 [名前, 科目, 表の名前]
 const AX={6:[['国語',['koku']],['地歴公民',['sha']],['数学',['ma1','ma2']],['理科',['ri1','ri2']],['英語',['eir','eil']],['情報',['joho']]],
 9:[['国語',['koku']],['地歴公民',['sha']],['数ⅠA',['ma1']],['数ⅡBC',['ma2']],['理科1',['ri1']],['理科2',['ri2']],['英語R',['eir']],['英語L',['eil']],['情報',['joho']]]};
+// 理系Ⅲ 前期の入学試験実施結果 [令和, 満点, 最低点, 平均点, 最高点, 情報の倍率, 情報の加点]。倍率0は情報なし
+const PAST=[[8,2450,1554,1663.2,1982,.25,25],[7,2450,1547,1664,1919,.125,37.5],[6,2400,1564,1709.5,1995,0,0],[5,2400,1653,1762.8,2049,0,0],[4,2400,1459,1611.6,1942,0,0]];
+const BASE=[[2,'最低点'],[3,'平均点'],[4,'最高点']];
 const f=x=>String(Math.round(x*1000)/1000);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{s=String(s??'').normalize('NFKC').trim();return s===''?null:/^\d+(\.\d+)?$/.test(s)?+s:NaN};
@@ -134,7 +162,7 @@ const ids=S.map(s=>s[0]);
 $('form').innerHTML=S.map(([i,n,m,k,a,t])=>`<div class="row"><label for="${i}">${n}<small>${m}点満点${t&&'・'+t}</small></label><input id="${i}" inputmode="numeric" aria-describedby="${i}-e"><output id="${i}-o" for="${i}"></output><div class="marks" id="${i}-m" aria-hidden="true">${'<i></i>'.repeat(20)}</div><p class="err" id="${i}-e"></p></div>`).join('');
 
 // T: [{id,t:題名,v:{科目:素点},c:作成時刻}]  dirty/dels: アカウントへ未保存の変更
-let T=[],cur='',goal='',sel=[],mode=6,dirty={},dels={},undo=null,pick=null,db=null,base='',ready=false,ver=0,writing=false,timer=0,status='';
+let T=[],cur='',goal='',sel=[],mode=6,dirty={},dels={},undo=null,pick=null,year=8,basis=2,db=null,base='',ready=false,ver=0,writing=false,timer=0,status='';
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
 const now=()=>T.find(x=>x.id===cur);
 const name=x=>x.t.trim()||'無題';
@@ -149,6 +177,27 @@ function axis(x,keys){
   let a=0,m=0,p=0;
   for(const s of S)if(keys.includes(s[0])){const v=get(x,s);if(v===null)return null;a+=v*s[3];m+=s[2]*s[3];p+=v*s[3]+s[4]}
   return{r:a/m,p};
+}
+// その年度のルールで換算した共テの点。必要な科目が未入力なら null
+function pastScore(x,[,,,,,k,a]){
+  let p=0;
+  for(const s of S){if(s[0]==='joho'&&!k)continue;const v=get(x,s);if(v===null)return null;p+=s[0]==='joho'?v*k+a:v*s[3]}
+  return p;
+}
+function past(){
+  const x=now(),P=PAST.find(y=>y[0]===year)||PAST[0],bn=BASE.find(b=>b[0]===basis)[1];
+  const seg=(id,list,on)=>{const k=document.activeElement?.closest?.('#'+id)?document.activeElement.dataset.v:null;$(id).innerHTML=list.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${v===on}">${n}</button>`).join('');if(k)$(id).querySelector(`[data-v="${k}"]`)?.focus()};
+  seg('years',PAST.map(y=>[y[0],`令和${y[0]}（${y[0]+2018}）`]),P[0]);seg('bases',BASE,basis);
+  const left=y=>{const p=pastScore(x,y);return p===null?null:Math.round((y[basis]-p)*1000)/1000};
+  const p=pastScore(x,P),d=left(P),[i,j]=$('pbar').children;
+  $('pbar').hidden=p===null;
+  if(p===null){$('pneed').textContent=`「${name(x)}」の${P[5]?'全科目':'情報以外の全科目'}を入れると計算できます`;$('pnote').textContent=`令和${P[0]}年度の${bn}は ${P[basis]} / ${P[1]}点`}
+  else{
+    $('pneed').innerHTML=(d<=0?`共テだけで${bn}に届いています`:`2次であと <b>${f(d)}</b>点<small>1500点中 ${(d/15).toFixed(1)}%${d>1500?'（2次が満点でも届きません）':''}</small>`);
+    i.style.width=p/P[1]*100+'%';j.style.width=Math.max(0,d)/P[1]*100+'%';
+    $('pnote').textContent=`「${name(x)}」の共テ ${f(p)}点（${P[5]?'情報をこの年度のルールで換算':'情報は除く'}）→ 令和${P[0]}年度の${bn} ${P[basis]}点 / ${P[1]}点満点`;
+  }
+  $('ptable').innerHTML=`<table><caption>年度ごとの一覧</caption><thead><tr><th scope="col">年度</th><th scope="col">${bn}</th><th scope="col">共テ換算</th><th scope="col">2次で必要</th></tr></thead><tbody>${PAST.map(y=>{const q=pastScore(x,y),d=left(y);return`<tr${y===P?' class="on"':''}><th scope="row">令和${y[0]}</th><td>${y[basis]}</td><td>${q===null?'–':f(q)}</td><td class="top">${d===null?'–':f(Math.max(0,d))}</td></tr>`}).join('')}</tbody></table>`;
 }
 const blank=()=>{
   let n=T.length+1;while(T.some(x=>x.t==='共テパック'+n))n++;
@@ -188,7 +237,7 @@ function calc(){
     else o.innerHTML=`<b>${f(r)}</b> / 1500点（${(r/15).toFixed(1)}%）<small>「${esc(name(x))}」の点数で計算</small>`;
   }
   $('tabs').innerHTML=T.map(t=>`<button type="button" data-id="${esc(t.id)}" aria-pressed="${t.id===cur}">${esc(name(t))}</button>`).join('')+'<button type="button" id="add">＋ テストを追加</button>';
-  compare();
+  past();compare();
 }
 function compare(){
   const on=sel.map(([id,k])=>({x:T.find(t=>t.id===id),k})).sort((a,b)=>T.indexOf(a.x)-T.indexOf(b.x));
@@ -226,7 +275,7 @@ function compare(){
   $('table').innerHTML=!on.length?'':`<table><caption>圧縮後の点数</caption><thead><tr><th scope="col">科目</th>${on.map(({x,k})=>`<th scope="col"><i style="background:var(--c${k})"></i>${esc(name(x))}</th>`).join('')}${two?'<th scope="col">差</th>':''}</tr></thead><tbody>${A.map(([n,ks])=>line(n,on.map(o=>axis(o.x,ks)?.p??null))).join('')}</tbody><tfoot>${line('合計',on.map(o=>{const s=score(o.x);return s.left?null:s.sum}))}</tfoot></table>`;
 }
 
-const state=()=>({T,cur,goal,sel,mode,dirty,dels});
+const state=()=>({T,cur,goal,sel,mode,year,basis,dirty,dels});
 function local(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{ok=false}window.claude?.hot?.snapshot?.(state);return ok}
 function tell(s){if(s!==status)$('save').textContent=status=s}
 function save(id){
@@ -303,6 +352,8 @@ $('tabs').addEventListener('click',e=>{
 });
 $('picks').addEventListener('change',e=>{const id=e.target.dataset.pick;if(e.target.checked)show(id);else sel=sel.filter(s=>s[0]!==id);compare();save()});
 for(const m of[6,9])$('g'+m).onclick=()=>{mode=m;pick=null;compare();save()};
+$('years').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){year=+v;past();local()}});
+$('bases').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){basis=+v;past();local()}});
 const hit=e=>{const i=e.target.dataset?.i;if(i!==undefined&&+i!==pick){pick=+i;compare()}};
 $('radar').addEventListener('pointermove',hit);$('radar').addEventListener('click',hit);
 $('clear').onclick=()=>{remember(cur);now().v={};save(cur);fill();calc()};
@@ -323,7 +374,7 @@ const begin=d=>{
     if(o&&ids.some(i=>o[i])){const x=blank();ids.forEach(i=>x.v[i]=o[i]||'');T=[x];dirty[x.id]=++ver}
     if(o?.goal){goal=o.goal;dirty.goal=++ver}
   }}
-  if(d){({T,cur,goal,sel,mode,dirty,dels}=d);ver=Math.max(0,...Object.values(dirty))}
+  if(d){({T,cur,goal,sel,mode,year=8,basis=2,dirty,dels}=d);ver=Math.max(0,...Object.values(dirty))}
   tidy();if(!sel.length)T.slice(-3).forEach(x=>show(x.id));
   fill();calc();local();connect();
 };
